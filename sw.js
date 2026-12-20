@@ -1,7 +1,9 @@
 // Lightweight network-first service worker for Chaea games.
 // Online: always fetch fresh files from GitHub Pages (so updates show right away).
+// HTML pages (index.html, piano/index.html, ...) bypass the browser HTTP cache with
+// `cache: 'no-store'`, so a newly deployed version is never hidden behind a stale copy.
 // Offline: fall back to the last saved copy.
-const CACHE = 'chaea-games-v3';
+const CACHE = 'chaea-games-v4';
 const CORE = [
   './',
   './index.html',
@@ -19,6 +21,19 @@ const CORE = [
   './icons/icon-maskable-512.png',
   './icons/apple-touch-icon.png'
 ];
+
+function isHtmlRequest(req, url) {
+  if (req.mode === 'navigate') return true;
+  return url.pathname.endsWith('/') || /\.html?$/i.test(url.pathname);
+}
+
+function saveCopy(req, res) {
+  if (res && res.ok) {
+    const copy = res.clone();
+    caches.open(CACHE).then((cache) => cache.put(req, copy)).catch(() => {});
+  }
+  return res;
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -42,21 +57,25 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
+  // HTML: network-first with no-store (never serve a stale page while online).
+  if (isHtmlRequest(req, url)) {
+    event.respondWith(
+      fetch(req, { cache: 'no-store' })
+        .then((res) => saveCopy(req, res))
+        .catch(() =>
+          caches.match(req).then((cached) => {
+            if (cached) return cached;
+            return caches.match('./index.html').then((root) => root || Response.error());
+          })
+        )
+    );
+    return;
+  }
+
+  // Everything else: network-first, cache fallback when offline.
   event.respondWith(
     fetch(req)
-      .then((res) => {
-        if (res && res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE).then((cache) => cache.put(req, copy)).catch(() => {});
-        }
-        return res;
-      })
-      .catch(() =>
-        caches.match(req).then((cached) => {
-          if (cached) return cached;
-          if (req.mode === 'navigate') return caches.match('./index.html');
-          return Response.error();
-        })
-      )
+      .then((res) => saveCopy(req, res))
+      .catch(() => caches.match(req).then((cached) => cached || Response.error()))
   );
 });
