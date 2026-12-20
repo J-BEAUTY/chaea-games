@@ -150,6 +150,7 @@
 
   .room-scene {
     position: relative;
+    container-type: size; /* 자식 요소들이 cqw(방 너비 기준 %)로 같은 비율을 유지 */
     width: 100%;
     border-radius: 20px;
     overflow: hidden;
@@ -175,14 +176,27 @@
   .mannequin-wrap {
     position: relative;
     z-index: 3;
-    width: 155px;
-    height: 205px;
-    margin-bottom: 4px;
+    /* 방 너비 기준 비율(37cqw) — 평소 방과 전체화면 방꾸미기에서 같은 비율 */
+    width: 37cqw;
+    height: 49cqw;
+    margin-bottom: 1.2cqw;
     cursor: pointer;
     transition: transform 0.2s ease;
     display: flex;
     align-items: flex-end;
     justify-content: center;
+  }
+
+  .mannequin-wrap.has-gem::before {
+    content: '';
+    position: absolute;
+    inset: -4cqw -3.5cqw;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--gem-glow, #ffd6e8) 0%, transparent 68%);
+    opacity: 0.6;
+    z-index: -1;
+    pointer-events: none;
+    animation: gemPulse 2.2s ease-in-out infinite;
   }
 
   .mannequin-img {
@@ -197,13 +211,45 @@
   .doll-acc-overlay {
     position: absolute;
     pointer-events: none;
-    font-size: 30px;
     filter: drop-shadow(0 2px 4px rgba(0,0,0,0.18));
     z-index: 4;
   }
-  .doll-acc-head { top: -6px; left: 50%; transform: translateX(-50%); font-size: 30px; }
-  .doll-acc-hand { right: -6px; bottom: 58px; font-size: 28px; }
-  .doll-acc-back { left: -12px; bottom: 78px; font-size: 32px; }
+  .doll-acc-head { top: -1.8cqw; left: 50%; transform: translateX(-50%); font-size: 7.6cqw; }
+  .doll-acc-hand { right: -1.8cqw; bottom: 17.4cqw; font-size: 7cqw; }
+  .doll-acc-back { left: -3.6cqw; bottom: 23.4cqw; font-size: 8cqw; }
+
+  /* 보석함에서 고른 보석: 캐릭터 곁에서 반짝이며 떠다님 */
+  .gem-overlay {
+    position: absolute;
+    right: -4.5cqw;
+    bottom: 24cqw;
+    font-size: 9.5cqw;
+    line-height: 1;
+    z-index: 5;
+    pointer-events: none;
+    filter: drop-shadow(0 0 2.4cqw var(--gem-glow, #ffd6e8));
+    animation: gemFloat 2.4s ease-in-out infinite;
+  }
+  .gem-overlay::before, .gem-overlay::after {
+    content: '🌟';
+    position: absolute;
+    font-size: 0.42em;
+    animation: sparkleTwinkle 1.6s ease-in-out infinite;
+  }
+  .gem-overlay::before { top: -0.35em; left: -0.4em; }
+  .gem-overlay::after { bottom: -0.3em; right: -0.4em; animation-delay: 0.8s; }
+  @keyframes gemFloat {
+    0%, 100% { transform: translateY(0) rotate(-8deg); }
+    50% { transform: translateY(-1.8cqw) rotate(8deg); }
+  }
+  @keyframes gemPulse {
+    0%, 100% { opacity: 0.45; transform: scale(0.95); }
+    50% { opacity: 0.85; transform: scale(1.06); }
+  }
+  @keyframes sparkleTwinkle {
+    0%, 100% { opacity: 0.3; transform: scale(0.8); }
+    50% { opacity: 1; transform: scale(1.15); }
+  }
 
   .speak-btn {
     display: inline-flex; align-items: center; gap: 5px;
@@ -219,11 +265,62 @@
   .decor-slot {
     position: absolute;
     z-index: 2;
-    font-size: 30px;
+    transform: translate(-50%, -50%); /* left/top = 아이템 중심(%) */
+    font-size: var(--fs, 30px); /* 방 너비 기준 cqw — 두 화면에서 같은 비율 */
     line-height: 1;
-    filter: drop-shadow(0 3px 4px rgba(0,0,0,0.12));
-    transition: transform 0.2s ease;
+    filter: drop-shadow(0 3px 4px rgba(0,0,0,0.14));
+    transition: transform 0.18s ease, filter 0.18s ease;
     user-select: none;
+    -webkit-user-select: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    pointer-events: none; /* 평소 보기에서는 실수로 움직이지 않음 */
+  }
+  /* 전체화면 방꾸미기(편집)에서만: 반짝 점선 + 끌어 옮기기 */
+  .room-scene.edit-scene .decor-slot {
+    pointer-events: auto;
+    z-index: 8;
+    padding: 0.9cqw;
+    min-width: 44px;
+    min-height: 44px;
+    border: 2px dashed #ff9cc0;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.8);
+    box-shadow: 0 3px 12px rgba(255, 110, 156, 0.26);
+    cursor: grab;
+    touch-action: none;
+    animation: editGlow 1.8s ease-in-out infinite;
+  }
+  .room-scene.edit-scene .decor-slot::after {
+    content: '✥';
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #ff6e9c;
+    color: #fff;
+    font-size: 12px;
+    line-height: 20px;
+    text-align: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+  }
+  .room-scene.edit-scene .decor-slot.dragging {
+    animation: none;
+    cursor: grabbing;
+    transform: translate(-50%, -50%) scale(1.22);
+    z-index: 20;
+    background: rgba(255, 255, 255, 0.96);
+    border-color: #ff5d8f;
+    box-shadow: 0 12px 24px rgba(255, 93, 143, 0.45);
+  }
+  .room-scene.edit-scene .mannequin-wrap { pointer-events: none; z-index: 3; }
+  @keyframes editGlow {
+    0%, 100% { border-color: #ffb3cd; box-shadow: 0 3px 10px rgba(255, 110, 156, 0.18); }
+    50% { border-color: #ff6e9c; box-shadow: 0 3px 16px rgba(255, 110, 156, 0.42); }
   }
 
   /* Primary Play CTA */
@@ -475,6 +572,177 @@
 
   .footer-note { text-align: center; font-size: 12.5px; color: var(--muted); }
   .footer-note a { color: var(--pink); font-weight: 700; text-decoration: none; }
+
+  /* ===== 공간(내 방·거실·주방·화장실) 배경 ===== */
+  .room-scene.sp-living { background: linear-gradient(180deg, #fff0dc 0%, #ffe2c9 60%, #edbb8c 60.6%, #e7b17f 100%); }
+  .room-scene.sp-living::before {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background:
+      /* 창문 (창살 → 하늘빛 유리 → 흰 창틀) */
+      linear-gradient(#ffffff, #ffffff) 78% 16.5% / 1.4% 24% no-repeat,
+      linear-gradient(#ffffff, #ffffff) 78% 16.5% / 20% 2.2% no-repeat,
+      linear-gradient(180deg, #d6efff 0%, #a9d8ff 100%) 78% 16.5% / 20% 24% no-repeat,
+      linear-gradient(#ffffff, #ffffff) 78% 16% / 24% 30% no-repeat,
+      radial-gradient(circle, rgba(255,255,255,.6) 0 1.8px, transparent 2px) 0 0 / 26px 26px,
+      linear-gradient(to bottom, transparent 0 58.5%, rgba(255,255,255,.85) 58.5% 60.2%, transparent 60.2%);
+    -webkit-mask: linear-gradient(to bottom, #000 0 60%, transparent 60%);
+    mask: linear-gradient(to bottom, #000 0 60%, transparent 60%);
+  }
+  .room-scene.sp-living::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(90deg, transparent 0 44px, rgba(150,96,56,.18) 44px 46px);
+    -webkit-mask: linear-gradient(to bottom, transparent 0 60%, #000 60%);
+    mask: linear-gradient(to bottom, transparent 0 60%, #000 60%);
+  }
+
+  .room-scene.sp-kitchen { background: linear-gradient(180deg, #e8fbf5 0%, #d3f3eb 61%, #ffe8d8 61.5%, #ffd8be 100%); }
+  .room-scene.sp-kitchen::before {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background:
+      repeating-linear-gradient(0deg, transparent 0 20px, rgba(86,178,166,.16) 20px 22px),
+      repeating-linear-gradient(90deg, transparent 0 28px, rgba(86,178,166,.16) 28px 30px);
+    -webkit-mask: linear-gradient(to bottom, #000 0 61%, transparent 61%);
+    mask: linear-gradient(to bottom, #000 0 61%, transparent 61%);
+  }
+  .room-scene.sp-kitchen::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .75;
+    background: repeating-conic-gradient(#fff6ec 0% 25%, #ffd0b8 0% 50%) 0 0 / 52px 44px;
+    -webkit-mask: linear-gradient(to bottom, transparent 0 61%, #000 61%);
+    mask: linear-gradient(to bottom, transparent 0 61%, #000 61%);
+  }
+
+  .room-scene.sp-bath { background: linear-gradient(180deg, #e9f7ff 0%, #d5edff 58%, #c8e3f0 58.5%, #b9dcec 100%); }
+  .room-scene.sp-bath::before {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background:
+      repeating-linear-gradient(0deg, transparent 0 26px, rgba(255,255,255,.85) 26px 29px),
+      repeating-linear-gradient(90deg, transparent 0 26px, rgba(255,255,255,.85) 26px 29px);
+    -webkit-mask: linear-gradient(to bottom, #000 0 58%, transparent 58%);
+    mask: linear-gradient(to bottom, #000 0 58%, transparent 58%);
+  }
+  .room-scene.sp-bath::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .65;
+    background: repeating-conic-gradient(#ffffff 0% 25%, #a9d9ec 0% 50%) 0 0 / 40px 32px;
+    -webkit-mask: linear-gradient(to bottom, transparent 0 58%, #000 58%);
+    mask: linear-gradient(to bottom, transparent 0 58%, #000 58%);
+  }
+
+  /* ===== 공간 전환 탭 ===== */
+  .space-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .space-tab {
+    min-height: 44px;
+    border: 2px solid var(--border); background: var(--bg); color: var(--text);
+    border-radius: 14px; font-family: 'Jua', sans-serif; font-size: 13.5px;
+    padding: 4px 2px; cursor: pointer; white-space: nowrap;
+    touch-action: manipulation;
+  }
+  .space-tab.active { background: var(--lavender); border-color: var(--lavender); color: #fff; }
+  .space-tab:active { transform: scale(0.95); }
+
+  /* ===== 방꾸미기 버튼 / 전체화면 스튜디오 ===== */
+  .room-quick-tools { display: flex; justify-content: center; }
+  .edit-room-btn {
+    min-height: 44px;
+    border: 2px solid var(--lavender); background: var(--lavender-soft); color: var(--text);
+    font-family: 'Jua', sans-serif; font-size: 15.5px;
+    padding: 8px 22px; border-radius: 999px; cursor: pointer;
+  }
+  .edit-room-btn:active { transform: scale(0.95); }
+
+  body.studio-open { overflow: hidden; }
+  .studio-overlay {
+    position: fixed; inset: 0; z-index: 100;
+    display: none; flex-direction: column;
+    background: var(--bg);
+  }
+  .studio-overlay.open { display: flex; }
+  .studio-top {
+    flex: 0 0 60%; min-height: 0;
+    display: flex; flex-direction: column;
+    padding-top: env(safe-area-inset-top);
+    background:
+      radial-gradient(circle at 12% 8%, var(--pink-soft) 0%, transparent 34%),
+      radial-gradient(circle at 88% 12%, var(--yellow-soft) 0%, transparent 30%),
+      var(--bg);
+  }
+  .studio-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 8px 12px 4px; flex-shrink: 0;
+  }
+  .studio-title { margin: 0; font-family: 'Jua', sans-serif; font-size: 20px; color: var(--text); }
+  .studio-bar-btns { display: flex; align-items: center; gap: 8px; }
+  .studio-reset-btn {
+    min-height: 44px;
+    border: 2px solid var(--border); background: var(--card); color: var(--text);
+    font-family: 'Jua', sans-serif; font-size: 13.5px;
+    padding: 6px 12px; border-radius: 14px; cursor: pointer;
+  }
+  .studio-reset-btn:active { transform: scale(0.95); }
+  .studio-done-btn {
+    min-height: 46px;
+    border: none; background: linear-gradient(135deg, #ff6e9c, #ff9a5a); color: #fff;
+    font-family: 'Jua', sans-serif; font-size: 19px;
+    padding: 6px 26px; border-radius: 16px; cursor: pointer;
+    box-shadow: 0 6px 14px rgba(255, 110, 156, 0.4);
+  }
+  .studio-done-btn:active { transform: scale(0.95); }
+  .studio-space-tabs { padding: 2px 12px 0; flex-shrink: 0; }
+  .studio-stage {
+    flex: 1; min-height: 0;
+    display: flex; align-items: center; justify-content: center;
+    padding: 4px 10px 10px;
+  }
+  .room-scene.edit-scene {
+    width: min(760px, 100%, calc((100vh * 0.60 - 118px) * 1.6));
+    width: min(760px, 100%, calc((100dvh * 0.60 - 118px) * 1.6));
+    height: auto;
+    aspect-ratio: 16 / 10;
+    min-height: 0;
+    box-shadow: 0 10px 26px rgba(90, 56, 40, 0.16);
+  }
+  .studio-bottom {
+    flex: 1 1 40%; min-height: 0;
+    display: flex; flex-direction: column; gap: 8px;
+    background: var(--card);
+    border-top: 3px solid var(--border);
+    border-radius: 24px 24px 0 0;
+    box-shadow: 0 -8px 22px rgba(90, 56, 40, 0.12);
+    padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
+  }
+  .studio-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; flex-shrink: 0; }
+  .studio-tab {
+    min-height: 48px;
+    border: 2px solid var(--border); background: var(--bg); color: var(--text);
+    border-radius: 16px; font-family: 'Jua', sans-serif; font-size: 16.5px;
+    cursor: pointer; touch-action: manipulation;
+  }
+  .studio-tab.active { background: var(--pink); border-color: var(--pink); color: #fff; }
+  .studio-tab:active { transform: scale(0.96); }
+  .studio-hint { margin: 0 2px 6px; font-size: 12.5px; color: var(--muted); font-weight: 600; text-align: center; }
+  .studio-tray { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 2px 4px; }
+  .studio-tray .item-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  @media (min-width: 620px) { .studio-tray .item-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+  .studio-tray .col-item { min-height: 86px; justify-content: center; padding: 8px 4px; touch-action: manipulation; }
+  .studio-tray .col-emoji { font-size: 30px; }
+  .studio-tray .col-name { font-size: 13px; }
+  .studio-tray .col-state { font-size: 11.5px; }
+  .grid-heading { grid-column: 1 / -1; font-family: 'Jua', sans-serif; font-size: 12.5px; color: var(--muted); padding: 4px 2px 0; }
+
+  .col-item.owned { border-style: solid; }
+
+  .toast {
+    position: fixed;
+    left: 50%; bottom: calc(26px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 16px);
+    background: rgba(58, 45, 40, 0.94); color: #fff;
+    font-family: 'Jua', sans-serif; font-size: 15px;
+    padding: 11px 18px; border-radius: 999px;
+    white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 200;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
 </style>
 </head>
 <body>
@@ -506,17 +774,29 @@
         <span class="house-progress" id="houseProgress">다음 집까지 3개!</span>
       </div>
 
-      <div class="room-scene lv1" id="roomScene">
-        <!-- Dynamic room decor slots -->
+      <div class="space-tabs" id="homeSpaceTabs">
+        <button class="space-tab active" type="button" data-space="room">🛏️ 내 방</button>
+        <button class="space-tab" type="button" data-space="living">🛋️ 거실</button>
+        <button class="space-tab" type="button" data-space="kitchen">🍽️ 주방</button>
+        <button class="space-tab" type="button" data-space="bath">🛁 화장실</button>
+      </div>
+
+      <div class="room-scene sp-room lv1" id="roomScene">
+        <!-- Dynamic room decor slots (평소 보기: 실수로 움직이지 않음) -->
         <div id="roomDecors"></div>
 
         <!-- Princess Character (Chaea) -->
-        <div class="mannequin-wrap" onclick="openQuiz('math')" title="채아 공주님">
-          <img id="mannequinImg" class="mannequin-img" src="doll_pink.png" alt="채아 공주님">
-          <span id="accHeadOverlay" class="doll-acc-overlay doll-acc-head"></span>
-          <span id="accHandOverlay" class="doll-acc-overlay doll-acc-hand"></span>
-          <span id="accBackOverlay" class="doll-acc-overlay doll-acc-back"></span>
+        <div class="mannequin-wrap" id="homeMannequin" data-role="mannequin" onclick="openQuiz('math')" title="채아 공주님">
+          <img class="mannequin-img" data-role="dollImg" src="doll_pink.png" alt="채아 공주님">
+          <span class="doll-acc-overlay doll-acc-head" data-role="accHead"></span>
+          <span class="doll-acc-overlay doll-acc-hand" data-role="accHand"></span>
+          <span class="doll-acc-overlay doll-acc-back" data-role="accBack"></span>
+          <span class="gem-overlay" data-role="gemOverlay" aria-hidden="true" style="display:none"></span>
         </div>
+      </div>
+
+      <div class="room-quick-tools">
+        <button class="edit-room-btn" id="roomEditBtn" type="button">✏️ 방꾸미기</button>
       </div>
 
       <button class="play-cta" type="button" onclick="openQuiz('math')">
@@ -540,7 +820,7 @@
     </section>
 
     <div class="footer-note">
-      새로운 옷·가구나 다른 문제 유형을 더 추가하고 싶다면 소달에게 부탁해 주세요!
+      새로운 옷·가구나 다른 문제 유형을 추가하고 싶다면 소달에게 부탁해 주세요!
     </div>
   </main>
 
@@ -577,6 +857,51 @@
   </section>
 </div>
 
+  <!-- Fullscreen room decorating studio (방꾸미기) -->
+  <div class="studio-overlay" id="studioOverlay" aria-hidden="true">
+    <div class="studio-top">
+      <div class="studio-bar">
+        <h2 class="studio-title">✏️ 방꾸미기</h2>
+        <div class="studio-bar-btns">
+          <button class="studio-reset-btn" id="studioResetBtn" type="button">↩️ 원래대로</button>
+          <button class="studio-done-btn" id="studioDoneBtn" type="button">확인</button>
+        </div>
+      </div>
+      <div class="studio-space-tabs">
+        <div class="space-tabs" id="studioSpaceTabs">
+          <button class="space-tab" type="button" data-space="room">🛏️ 내 방</button>
+          <button class="space-tab" type="button" data-space="living">🛋️ 거실</button>
+          <button class="space-tab" type="button" data-space="kitchen">🍽️ 주방</button>
+          <button class="space-tab" type="button" data-space="bath">🛁 화장실</button>
+        </div>
+      </div>
+      <div class="studio-stage">
+        <div class="room-scene edit-scene sp-room lv1" id="editRoomScene">
+          <div id="editRoomDecors"></div>
+          <div class="mannequin-wrap" data-role="mannequin">
+            <img class="mannequin-img" data-role="dollImg" src="doll_pink.png" alt="채아 공주님">
+            <span class="doll-acc-overlay doll-acc-head" data-role="accHead"></span>
+            <span class="doll-acc-overlay doll-acc-hand" data-role="accHand"></span>
+            <span class="doll-acc-overlay doll-acc-back" data-role="accBack"></span>
+            <span class="gem-overlay" data-role="gemOverlay" aria-hidden="true" style="display:none"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="studio-bottom">
+      <div class="studio-tabs" id="studioTabs">
+        <button class="studio-tab active" type="button" data-tab="closet">👗 옷장</button>
+        <button class="studio-tab" type="button" data-tab="furniture">🛋️ 가구</button>
+        <button class="studio-tab" type="button" data-tab="gems">💖 보석함</button>
+      </div>
+      <div class="studio-tray">
+        <p class="studio-hint" id="studioHint"></p>
+        <div class="item-grid" id="studioGrid"></div>
+      </div>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <script>
   const OWNED_KEY = 'chaea_owned_items';
   const EQUIPPED_KEY = 'chaea_equipped_items';
@@ -599,41 +924,109 @@
     { id: 'acc_wing', slot: 'acc', name: '천사 날개', emoji: '🪽', color: '#ffffff' }
   ];
 
-  // Room furniture (pos in room-scene %)
+  // Spaces (방꾸미기 공간)
+  const SPACES = [
+    { id: 'room', name: '내 방', emoji: '🛏️' },
+    { id: 'living', name: '거실', emoji: '🛋️' },
+    { id: 'kitchen', name: '주방', emoji: '🍽️' },
+    { id: 'bath', name: '화장실', emoji: '🛁' }
+  ];
+  const SPACE_IDS = SPACES.map(s => s.id);
+
+  // Room furniture
+  // space: 어울리는 공간, size: 방 너비 기준 cqw(1cqw = 방 너비의 1% → 평소 방·전체화면 방꾸미기에서 같은 비율),
+  // def: 기본 위치 {x, y} = 방 안 % 좌표(아이템 중심)
   const FURNITURE_ITEMS = [
-    { id: 'furn_bed', name: '포근 핑크 침대', emoji: '🛏️', style: 'left: 6%; bottom: 14%; font-size: 46px;' },
-    { id: 'furn_plant', name: '초록 화분', emoji: '🪴', style: 'left: 24%; bottom: 27%; font-size: 30px;' },
-    { id: 'furn_bear', name: '왕곰돌이 인형', emoji: '🧸', style: 'right: 12%; bottom: 14%; font-size: 38px;' },
-    { id: 'furn_lamp', name: '별빛 스탠드', emoji: '🛋️', style: 'right: 26%; bottom: 20%; font-size: 36px;' },
-    { id: 'furn_mirror', name: '하트 거울', emoji: '🪞', style: 'right: 10%; top: 18%; font-size: 32px;' },
-    { id: 'furn_balloon', name: '무지개 풍선', emoji: '🎈', style: 'left: 30%; top: 14%; font-size: 30px;' },
-    { id: 'furn_cake', name: '티타임 케이크', emoji: '🍰', style: 'left: 18%; bottom: 10%; font-size: 26px;' },
-    { id: 'furn_rainbow', name: '반짝 무지개', emoji: '🌈', style: 'left: 43%; top: 10%; font-size: 34px;' },
-    { id: 'furn_piano', name: '미니 피아노', emoji: '🎹', style: 'right: 4%; bottom: 26%; font-size: 34px;' }
+    // 내 방
+    { id: 'furn_bed', space: 'room', name: '포근 핑크 침대', emoji: '🛏️', size: 23.4, def: { x: 13, y: 76 } },
+    { id: 'furn_plant', space: 'room', name: '초록 화분', emoji: '🪴', size: 13.8, def: { x: 27, y: 58 } },
+    { id: 'furn_bear', space: 'room', name: '왕곰돌이 인형', emoji: '🧸', size: 18.6, def: { x: 87, y: 80 } },
+    { id: 'furn_lamp', space: 'room', name: '별빛 스탠드', emoji: '💡', size: 15, def: { x: 70, y: 83 } },
+    { id: 'furn_mirror', space: 'room', name: '하트 거울', emoji: '🪞', size: 15, def: { x: 85, y: 21 } },
+    { id: 'furn_balloon', space: 'room', name: '무지개 풍선', emoji: '🎈', size: 13.8, def: { x: 27, y: 21 } },
+    { id: 'furn_cake', space: 'room', name: '티타임 케이크', emoji: '🍰', size: 12.6, def: { x: 36, y: 88 } },
+    { id: 'furn_rainbow', space: 'room', name: '반짝 무지개', emoji: '🌈', size: 16.8, def: { x: 50, y: 13 } },
+    { id: 'furn_piano', space: 'room', name: '미니 피아노', emoji: '🎹', size: 16.5, def: { x: 90, y: 53 } },
+    // 거실
+    { id: 'liv_sofa', space: 'living', name: '포근한 소파', emoji: '🛋️', size: 22, def: { x: 22, y: 76 } },
+    { id: 'liv_tv', space: 'living', name: 'TV 장식장', emoji: '📺', size: 17, def: { x: 84, y: 46 } },
+    { id: 'liv_plant', space: 'living', name: '몬스테라 화분', emoji: '🪴', size: 14.5, def: { x: 93, y: 75 } },
+    { id: 'liv_table', space: 'living', name: '티테이블', emoji: '🍵', size: 13.5, def: { x: 46, y: 86 } },
+    { id: 'liv_moon', space: 'living', name: '달빛 무드등', emoji: '🌙', size: 13.5, def: { x: 48, y: 14 } },
+    { id: 'liv_frame', space: 'living', name: '가족 액자', emoji: '🖼️', size: 14, def: { x: 15, y: 26 } },
+    { id: 'liv_cat', space: 'living', name: '고양이 인형', emoji: '🐈', size: 15, def: { x: 72, y: 85 } },
+    // 주방
+    { id: 'kit_fridge', space: 'kitchen', name: '꽁꽁 냉장고', emoji: '🧊', size: 17, def: { x: 10, y: 46 } },
+    { id: 'kit_sink', space: 'kitchen', name: '물 나오는 싱크대', emoji: '🚰', size: 16, def: { x: 30, y: 42 } },
+    { id: 'kit_table', space: 'kitchen', name: '행복한 식탁', emoji: '🍽️', size: 17, def: { x: 60, y: 86 } },
+    { id: 'kit_chair', space: 'kitchen', name: '포근 의자', emoji: '🪑', size: 15, def: { x: 76, y: 86 } },
+    { id: 'kit_cake', space: 'kitchen', name: '딸기 케이크', emoji: '🍰', size: 12.6, def: { x: 44, y: 86 } },
+    { id: 'kit_kettle', space: 'kitchen', name: '초록 주전자', emoji: '🫖', size: 14, def: { x: 30, y: 84 } },
+    { id: 'kit_pan', space: 'kitchen', name: '프라이팬', emoji: '🍳', size: 14, def: { x: 86, y: 40 } },
+    // 화장실
+    { id: 'bath_tub', space: 'bath', name: '거품 욕조', emoji: '🛁', size: 22, def: { x: 22, y: 72 } },
+    { id: 'bath_sink', space: 'bath', name: '비누 세면대', emoji: '🧼', size: 14.5, def: { x: 77, y: 52 } },
+    { id: 'bath_toilet', space: 'bath', name: '아기 변기', emoji: '🚽', size: 16, def: { x: 86, y: 78 } },
+    { id: 'bath_mirror', space: 'bath', name: '동그란 거울', emoji: '🪞', size: 14, def: { x: 84, y: 22 } },
+    { id: 'bath_shower', space: 'bath', name: '반짝 샤워기', emoji: '🚿', size: 15, def: { x: 64, y: 22 } },
+    { id: 'bath_duck', space: 'bath', name: '고무오리 인형', emoji: '🦆', size: 13, def: { x: 40, y: 88 } },
+    { id: 'bath_brush', space: 'bath', name: '반짝 칫솔', emoji: '🪥', size: 12, def: { x: 58, y: 88 } }
   ];
 
+  // 하트·보석 상자(보석함) — 고르면 캐릭터 곁에서 반짝이며 빛남
   const GEM_CATALOG = [
-    { id: 'pink_heart', emoji: '💗', name: '분홍 하트' },
-    { id: 'sky_dia', emoji: '💎', name: '하늘 다이아' },
-    { id: 'sparkle_heart', emoji: '💖', name: '반짝 루비 하트' },
-    { id: 'purple_gem', emoji: '🔮', name: '보라 수정구' },
-    { id: 'gold_heart', emoji: '💛', name: '황금 하트' },
-    { id: 'mint_heart', emoji: '💚', name: '에메랄드 하트' },
-    { id: 'ribbon_heart', emoji: '💝', name: '리본 선물 하트' },
-    { id: 'unicorn', emoji: '🦄', name: '유니콘 보석' },
-    { id: 'crown_gem', emoji: '👑', name: '공주 왕관 보석' }
+    { id: 'pink_heart', emoji: '🩷', name: '분홍 하트', glow: '#ff8fb8' },
+    { id: 'sky_dia', emoji: '💎', name: '하늘 다이아', glow: '#7cc9ff' },
+    { id: 'sparkle_heart', emoji: '💖', name: '반짝 루비 하트', glow: '#ff5d8f' },
+    { id: 'purple_gem', emoji: '🔮', name: '보라 수정구', glow: '#b28dff' },
+    { id: 'gold_heart', emoji: '💛', name: '황금 하트', glow: '#ffd166' },
+    { id: 'mint_heart', emoji: '💚', name: '에메랄드 하트', glow: '#5fe0bd' },
+    { id: 'ribbon_heart', emoji: '💝', name: '리본 선물 하트', glow: '#ff9ec4' },
+    { id: 'unicorn', emoji: '🦄', name: '유니콘 보석', glow: '#ffb3e6' },
+    { id: 'crown_gem', emoji: '👑', name: '공주 왕관 보석', glow: '#ffe08a' }
   ];
 
-  let ownedItems = ['dress_pink', 'furn_bed']; // 시작 기본 아이템
-  let equipped = { head: '', dress: 'dress_pink', acc: '', room: ['furn_bed'] };
+  // 공간마다 기본으로 하나씩 열어 주는 시작 아이템(기존 저장값에도 빠진 것만 더해 줌)
+  const STARTER_ITEMS = ['dress_pink', 'furn_bed', 'liv_sofa', 'kit_table', 'bath_tub'];
+
+  function emptySpaces() {
+    const sp = {};
+    SPACE_IDS.forEach(id => { sp[id] = []; });
+    return sp;
+  }
+
+  let ownedItems = STARTER_ITEMS.slice(); // 시작 기본 아이템
+  let equipped = Object.assign({ head: '', dress: 'dress_pink', acc: '', gem: '' }, { spaces: Object.assign(emptySpaces(), { room: ['furn_bed'], living: ['liv_sofa'], kitchen: ['kit_table'], bath: ['bath_tub'] }) });
   let unlockedGems = [];
   let soundOn = (localStorage.getItem(SOUND_KEY) || 'on') !== 'off';
 
   try {
     const o = JSON.parse(localStorage.getItem(OWNED_KEY) || 'null');
-    if (Array.isArray(o) && o.length) ownedItems = o;
+    if (Array.isArray(o) && o.length) ownedItems = o.slice();
+    STARTER_ITEMS.forEach(id => { if (!ownedItems.includes(id)) ownedItems.push(id); });
+
     const eq = JSON.parse(localStorage.getItem(EQUIPPED_KEY) || 'null');
-    if (eq && typeof eq === 'object') equipped = { head: eq.head || '', dress: eq.dress || 'dress_pink', acc: eq.acc || '', room: Array.isArray(eq.room) ? eq.room : ['furn_bed'] };
+    if (eq && typeof eq === 'object') {
+      const sp = emptySpaces();
+      if (eq.spaces && typeof eq.spaces === 'object') {
+        SPACE_IDS.forEach(sid => {
+          if (Array.isArray(eq.spaces[sid])) sp[sid] = eq.spaces[sid].filter(id => FURNITURE_ITEMS.some(f => f.id === id));
+        });
+      } else if (Array.isArray(eq.room)) {
+        // 이전 버전(equipped.room) 저장값 이어받기 + 새 공간(거실·주방·화장실) 첫 아이템은 기본으로 놓아 둠
+        sp.room = eq.room.filter(id => FURNITURE_ITEMS.some(f => f.id === id));
+        sp.living = ['liv_sofa'];
+        sp.kitchen = ['kit_table'];
+        sp.bath = ['bath_tub'];
+      }
+      equipped = {
+        head: eq.head || '',
+        dress: eq.dress || 'dress_pink',
+        acc: eq.acc || '',
+        gem: eq.gem || '',
+        spaces: sp
+      };
+    }
     const gm = JSON.parse(localStorage.getItem(GEMS_KEY) || 'null');
     if (Array.isArray(gm)) unlockedGems = gm;
   } catch (e) {}
@@ -643,7 +1036,15 @@
   let lvMemory = Math.min(3, Math.max(1, Number(localStorage.getItem(LV_MEM_KEY) || '1')));
 
   let currentTab = 'closet';
+  let currentSpace = 'room'; // 지금 보고 있는 공간(내 방·거실·주방·화장실)
   let audioCtx = null;
+
+  // ---- 방꾸미기(전체화면 편집) 상태 ----
+  let studioOpen = false;
+  let studioTab = 'furniture';
+  let draftPos = {};   // "공간::아이템" -> {x, y} | null(기본 자리로 되돌림) — 확인 누를 때 저장
+  let dragState = null;
+  let toastTimer = null;
 
   function saveAll() {
     localStorage.setItem(OWNED_KEY, JSON.stringify(ownedItems));
@@ -680,63 +1081,118 @@
     if (soundOn) playTone(523.25, 0.1);
   });
 
+  function getHouseInfo() {
+    const count = ownedItems.length;
+    let houseLv = 1;
+    let houseName = '🏠 1단계 아담한 다락방';
+    let nextMsg = `다음 집(공주방)까지 ${Math.max(0, 8 - count)}개!`;
+    if (count >= 28) {
+      houseLv = 4; houseName = '🏰 4단계 반짝 무지개 성'; nextMsg = '최고 크기 궁전 완성!';
+    } else if (count >= 16) {
+      houseLv = 3; houseName = '🏡 3단계 넓은 이층집'; nextMsg = `무지개 성까지 ${28 - count}개!`;
+    } else if (count >= 8) {
+      houseLv = 2; houseName = '🎀 2단계 햇살 공주방'; nextMsg = `이층집까지 ${16 - count}개!`;
+    }
+    return { houseLv, houseName, nextMsg };
+  }
+
+  function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+
+  function defaultPos(item) { return { x: item.def.x, y: item.def.y }; }
+
+  function posKey(space, id) { return `chaea_item_pos_${space}_${id}`; }
+
+  function loadSavedPos(space, id) {
+    try {
+      const raw = localStorage.getItem(posKey(space, id));
+      if (!raw) return null;
+      const p = JSON.parse(raw);
+      if (p && Number.isFinite(Number(p.x)) && Number.isFinite(Number(p.y))) {
+        return { x: clamp(Number(p.x), 4, 96), y: clamp(Number(p.y), 6, 94) };
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  // 편집 중 임시 위치(draftPos) → 저장값 → 기본값 (로드 시 기본값으로 저장값을 덮어쓰지 않음)
+  function getItemPos(space, item) {
+    const k = space + '::' + item.id;
+    if (Object.prototype.hasOwnProperty.call(draftPos, k)) {
+      return draftPos[k] ? draftPos[k] : defaultPos(item);
+    }
+    return loadSavedPos(space, item.id) || defaultPos(item);
+  }
+
+  function renderDecorsInto(decorsEl, space, draggable) {
+    decorsEl.innerHTML = '';
+    const list = equipped.spaces[space] || [];
+    list.forEach(fid => {
+      const f = FURNITURE_ITEMS.find(x => x.id === fid);
+      if (!f) return;
+      const pos = getItemPos(space, f);
+      const div = document.createElement('div');
+      div.className = 'decor-slot';
+      div.dataset.furn = f.id;
+      div.style.left = pos.x + '%';
+      div.style.top = pos.y + '%';
+      div.style.setProperty('--fs', f.size + 'cqw');
+      div.textContent = f.emoji;
+      div.setAttribute('aria-label', f.name);
+      if (draggable) attachDecorDrag(div, f, space);
+      decorsEl.appendChild(div);
+    });
+  }
+
+  function renderMannequinInto(root) {
+    const dress = CLOSET_ITEMS.find(x => x.id === equipped.dress) || CLOSET_ITEMS[0];
+    const dollImg = root.querySelector('[data-role="dollImg"]');
+    if (dollImg) {
+      if (dress.id === 'dress_sky') dollImg.src = 'doll_sky.png';
+      else if (dress.id === 'dress_lav') dollImg.src = 'doll_lav.png';
+      else dollImg.src = 'doll_pink.png';
+    }
+    const headItem = CLOSET_ITEMS.find(x => x.id === equipped.head);
+    const accItem = CLOSET_ITEMS.find(x => x.id === equipped.acc);
+    const setRole = (role, text) => {
+      const el = root.querySelector(`[data-role="${role}"]`);
+      if (el) el.textContent = text;
+    };
+    setRole('accHead', headItem ? headItem.emoji : '');
+    if (accItem && accItem.id === 'acc_wing') { setRole('accBack', '🪽'); setRole('accHand', ''); }
+    else { setRole('accBack', ''); setRole('accHand', accItem ? accItem.emoji : ''); }
+
+    // 보석함에서 고른 보석: 캐릭터 곁에 반짝이며 떠다님 + 빛무리
+    const wrap = root.querySelector('[data-role="mannequin"]');
+    const gemOverlay = root.querySelector('[data-role="gemOverlay"]');
+    const gem = GEM_CATALOG.find(g => g.id === equipped.gem && unlockedGems.includes(g.id));
+    if (wrap) {
+      wrap.classList.toggle('has-gem', !!gem);
+      if (gem) wrap.style.setProperty('--gem-glow', gem.glow);
+      else wrap.style.removeProperty('--gem-glow');
+    }
+    if (gemOverlay) {
+      gemOverlay.textContent = gem ? gem.emoji : '';
+      gemOverlay.style.display = gem ? '' : 'none';
+    }
+  }
+
   function renderHome() {
     document.getElementById('statItems').textContent = String(ownedItems.length);
     document.getElementById('statGems').textContent = String(unlockedGems.length);
     document.getElementById('soundToggle').textContent = soundOn ? '🔊' : '🔇';
 
-    // House size calculation based on ownedItems count
-    const count = ownedItems.length;
-    let houseLv = 1;
-    let houseName = '🏠 1단계 아담한 다락방';
-    let nextMsg = `다음 집(공주방)까지 ${Math.max(0, 5 - count)}개!`;
-    if (count >= 14) {
-      houseLv = 4; houseName = '🏰 4단계 반짝 무지개 성'; nextMsg = '최고 크기 궁전 완성!';
-    } else if (count >= 9) {
-      houseLv = 3; houseName = '🏡 3단계 넓은 이층집'; nextMsg = `무지개 성까지 ${14 - count}개!`;
-    } else if (count >= 5) {
-      houseLv = 2; houseName = '🎀 2단계 햇살 공주방'; nextMsg = `이층집까지 ${9 - count}개!`;
-    }
+    const { houseLv, houseName, nextMsg } = getHouseInfo();
     const scene = document.getElementById('roomScene');
-    scene.className = `room-scene lv${houseLv}`;
+    scene.className = `room-scene sp-${currentSpace} lv${houseLv}`;
     document.getElementById('houseBadge').textContent = houseName;
     document.getElementById('houseProgress').textContent = nextMsg;
 
-    // Render room furnitures
-    const decorWrap = document.getElementById('roomDecors');
-    decorWrap.innerHTML = '';
-    equipped.room.forEach(fid => {
-      const f = FURNITURE_ITEMS.find(x => x.id === fid);
-      if (!f) return;
-      const div = document.createElement('div');
-      div.className = 'decor-slot';
-      div.setAttribute('style', f.style);
-      div.textContent = f.emoji;
-      decorWrap.appendChild(div);
-    });
+    document.querySelectorAll('#homeSpaceTabs .space-tab').forEach(b => b.classList.toggle('active', b.dataset.space === currentSpace));
 
-    renderMannequin();
+    // 평소 방 화면: 드래그 비활성(실수로 움직이지 않음)
+    renderDecorsInto(document.getElementById('roomDecors'), currentSpace, false);
+    renderMannequinInto(scene);
     renderCollection();
-  }
-
-  function renderMannequin() {
-    const dress = CLOSET_ITEMS.find(x => x.id === equipped.dress) || CLOSET_ITEMS[0];
-    const imgEl = document.getElementById('mannequinImg');
-    if (dress.id === 'dress_sky') imgEl.src = 'doll_sky.png';
-    else if (dress.id === 'dress_lav') imgEl.src = 'doll_lav.png';
-    else imgEl.src = 'doll_pink.png';
-
-    const headItem = CLOSET_ITEMS.find(x => x.id === equipped.head);
-    document.getElementById('accHeadOverlay').textContent = headItem ? headItem.emoji : '';
-
-    const accItem = CLOSET_ITEMS.find(x => x.id === equipped.acc);
-    if (accItem && accItem.id === 'acc_wing') {
-      document.getElementById('accBackOverlay').textContent = '🪽';
-      document.getElementById('accHandOverlay').textContent = '';
-    } else {
-      document.getElementById('accBackOverlay').textContent = '';
-      document.getElementById('accHandOverlay').textContent = accItem ? accItem.emoji : '';
-    }
   }
 
   function speakText(text, btn) {
@@ -765,71 +1221,266 @@
     renderCollection();
   }
 
-  function renderCollection() {
-    const grid = document.getElementById('collectionGrid');
-    const hint = document.getElementById('collectionHint');
-    grid.innerHTML = '';
+  function spaceName(id) {
+    const s = SPACES.find(x => x.id === id);
+    return s ? `${s.emoji} ${s.name}` : '';
+  }
 
-    if (currentTab === 'closet') {
-      hint.textContent = '옷과 머리띠를 눌러 채아 마네킹에게 입혀 보세요!';
+  function setSpace(spaceId) {
+    if (!SPACE_IDS.includes(spaceId) || currentSpace === spaceId) return;
+    currentSpace = spaceId;
+    playTone(523.25, 0.08);
+    if (studioOpen) { dragState = null; refreshStudio(); }
+    renderHome();
+  }
+
+  function furnitureForSpace() {
+    return {
+      mine: FURNITURE_ITEMS.filter(f => f.space === currentSpace),
+      others: FURNITURE_ITEMS.filter(f => f.space !== currentSpace)
+    };
+  }
+
+  function renderCollection() {
+    const hint = document.getElementById('collectionHint');
+    if (currentTab === 'closet') hint.textContent = '옷과 머리띠를 눌러 채아 마네킹에게 입혀 보세요!';
+    else if (currentTab === 'furniture') hint.textContent = `${spaceName(currentSpace)}에 놓을 가구를 눌러 보세요! (방꾸미기에서 끌어 옮길 수 있어요)`;
+    else hint.textContent = '모은 보석을 누르면 채아 곁에서 반짝반짝 빛나요!';
+    renderCollectionGrid(document.getElementById('collectionGrid'), currentTab, false);
+  }
+
+  function afterEquipChange(isStudio, freq) {
+    playTone(freq, 0.1);
+    if (isStudio) {
+      refreshStudio();
+    } else {
+      saveAll();
+      renderHome();
+    }
+  }
+
+  function makeFurnitureButton(item, isStudio, lockedTap) {
+    const has = ownedItems.includes(item.id);
+    const inHere = (equipped.spaces[currentSpace] || []).includes(item.id);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.dataset.itemId = item.id;
+    btn.className = `col-item ${has ? (inHere ? 'equipped' : 'owned') : 'locked'}`;
+    btn.innerHTML = has
+      ? `<span class="col-emoji">${item.emoji}</span><span class="col-name">${item.name}</span><span class="col-state">${inHere ? '여기에 놓였어요 ✓' : '여기에 놓기'}</span>`
+      : `<span class="col-emoji">🔒</span><span class="col-name">비밀 가구</span><span class="col-state">문제 풀면 열려요</span>`;
+    btn.addEventListener('click', () => {
+      if (!has) { lockedTap(); return; }
+      if (!Array.isArray(equipped.spaces[currentSpace])) equipped.spaces[currentSpace] = [];
+      if (inHere) equipped.spaces[currentSpace] = equipped.spaces[currentSpace].filter(x => x !== item.id);
+      else equipped.spaces[currentSpace].push(item.id);
+      afterEquipChange(isStudio, 523.25);
+    });
+    return btn;
+  }
+
+  function renderCollectionGrid(grid, tab, isStudio) {
+    grid.innerHTML = '';
+    const lockedTap = () => {
+      playOops();
+      if (isStudio) showToast('🔒 문제를 풀면 열려요!');
+    };
+
+    if (tab === 'closet') {
       CLOSET_ITEMS.forEach(item => {
         const has = ownedItems.includes(item.id);
-        const eq = equipped[item.slot] === item.id;
+        const applied = equipped[item.slot] === item.id;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `col-item ${has ? (eq ? 'equipped' : '') : 'locked'}`;
+        btn.dataset.itemId = item.id;
+        btn.className = `col-item ${has ? (applied ? 'equipped' : 'owned') : 'locked'}`;
         btn.innerHTML = has
-          ? `<span class="col-emoji">${item.emoji}</span><span class="col-name">${item.name}</span><span class="col-state">${eq ? '입고 있어요 ✓' : '입혀보기'}</span>`
-          : `<span class="col-emoji">🔒</span><span class="col-name">비밀 옷</span><span class="col-state">문제 풀고 열기</span>`;
+          ? `<span class="col-emoji">${item.emoji}</span><span class="col-name">${item.name}</span><span class="col-state">${applied ? (item.slot === 'dress' ? '입고 있어요 ✓' : '착용 중 ✓') : '입혀보기'}</span>`
+          : `<span class="col-emoji">🔒</span><span class="col-name">비밀 옷</span><span class="col-state">문제 풀면 열려요</span>`;
         btn.addEventListener('click', () => {
-          if (!has) { playOops(); return; }
-          if (item.slot === 'dress') {
-            equipped.dress = item.id;
-          } else {
-            equipped[item.slot] = eq ? '' : item.id;
-          }
-          playTone(587.33, 0.1);
-          saveAll();
-          renderHome();
+          if (!has) { lockedTap(); return; }
+          if (item.slot === 'dress') equipped.dress = item.id;
+          else equipped[item.slot] = (equipped[item.slot] === item.id) ? '' : item.id;
+          afterEquipChange(isStudio, 587.33);
         });
         grid.appendChild(btn);
       });
-    } else if (currentTab === 'furniture') {
-      hint.textContent = '가구를 눌러 방에 놓거나 치울 수 있어요!';
-      FURNITURE_ITEMS.forEach(item => {
-        const has = ownedItems.includes(item.id);
-        const eq = equipped.room.includes(item.id);
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `col-item ${has ? (eq ? 'equipped' : '') : 'locked'}`;
-        btn.innerHTML = has
-          ? `<span class="col-emoji">${item.emoji}</span><span class="col-name">${item.name}</span><span class="col-state">${eq ? '방에 놓였어요 ✓' : '방에 놓기'}</span>`
-          : `<span class="col-emoji">🔒</span><span class="col-name">비밀 가구</span><span class="col-state">문제 풀고 열기</span>`;
-        btn.addEventListener('click', () => {
-          if (!has) { playOops(); return; }
-          if (eq) equipped.room = equipped.room.filter(x => x !== item.id);
-          else equipped.room.push(item.id);
-          playTone(523.25, 0.1);
-          saveAll();
-          renderHome();
-        });
-        grid.appendChild(btn);
-      });
+    } else if (tab === 'furniture') {
+      const { mine, others } = furnitureForSpace();
+      const head1 = document.createElement('div');
+      head1.className = 'grid-heading';
+      head1.textContent = `${spaceName(currentSpace)} 가구`;
+      grid.appendChild(head1);
+      mine.forEach(item => grid.appendChild(makeFurnitureButton(item, isStudio, lockedTap)));
+
+      const head2 = document.createElement('div');
+      head2.className = 'grid-heading';
+      head2.textContent = '다른 공간 가구 (여기에 놓아도 돼요!)';
+      grid.appendChild(head2);
+      others.forEach(item => grid.appendChild(makeFurnitureButton(item, isStudio, lockedTap)));
     } else {
-      hint.textContent = '레벨이 오를 때마다 반짝이는 하트와 보석이 모여요!';
       GEM_CATALOG.forEach(gem => {
         const has = unlockedGems.includes(gem.id);
+        const applied = has && equipped.gem === gem.id;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `col-item ${has ? 'equipped' : 'locked'}`;
+        btn.dataset.itemId = gem.id;
+        btn.className = `col-item ${has ? (applied ? 'equipped' : 'owned') : 'locked'}`;
         btn.innerHTML = has
-          ? `<span class="col-emoji">${gem.emoji}</span><span class="col-name">${gem.name}</span><span class="col-state">반짝반짝 ✓</span>`
+          ? `<span class="col-emoji">${gem.emoji}</span><span class="col-name">${gem.name}</span><span class="col-state">${applied ? '반짝 적용 중 ✓' : '눌러서 반짝이기'}</span>`
           : `<span class="col-emoji">🔒</span><span class="col-name">숨은 보석</span><span class="col-state">레벨 업 선물</span>`;
-        btn.addEventListener('click', () => { if (has) playSuccess(); else playOops(); });
+        btn.addEventListener('click', () => {
+          if (!has) { lockedTap(); return; }
+          equipped.gem = (equipped.gem === gem.id) ? '' : gem.id;
+          playSuccess();
+          afterEquipChange(isStudio, 783.99);
+        });
         grid.appendChild(btn);
       });
     }
   }
+
+  /* ---------------- 전체화면 방꾸미기 스튜디오 ---------------- */
+  function renderStudioRoom() {
+    const scene = document.getElementById('editRoomScene');
+    const { houseLv } = getHouseInfo();
+    scene.className = `room-scene edit-scene sp-${currentSpace} lv${houseLv}`;
+    document.querySelectorAll('#studioSpaceTabs .space-tab').forEach(b => b.classList.toggle('active', b.dataset.space === currentSpace));
+    renderDecorsInto(document.getElementById('editRoomDecors'), currentSpace, true);
+    renderMannequinInto(scene);
+  }
+
+  function renderStudioTray() {
+    document.querySelectorAll('#studioTabs .studio-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === studioTab));
+    const hint = document.getElementById('studioHint');
+    if (studioTab === 'closet') hint.textContent = '옷·머리장식·요술봉을 눌러 바로 입혀 보세요! (다시 누르면 벗어요)';
+    else if (studioTab === 'furniture') hint.textContent = `${spaceName(currentSpace)}에 놓을 거예요. 위쪽 방에서 손가락으로 끌어 옮겨 보세요!`;
+    else hint.textContent = '보석을 누르면 채아 곁에서 반짝반짝 빛나요! (다시 누르면 꺼져요)';
+    renderCollectionGrid(document.getElementById('studioGrid'), studioTab, true);
+  }
+
+  function refreshStudio() {
+    if (!studioOpen) return;
+    renderStudioRoom();
+    renderStudioTray();
+  }
+
+  function openStudio() {
+    studioOpen = true;
+    draftPos = {};
+    dragState = null;
+    studioTab = 'furniture';
+    const overlay = document.getElementById('studioOverlay');
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('studio-open');
+    renderStudioRoom();
+    renderStudioTray();
+    playTone(659.25, 0.1);
+  }
+
+  function closeStudio(save) {
+    if (!studioOpen) return;
+    if (save) {
+      // 확인: 드래그한 위치·초기화를 공간별 키(chaea_item_pos_<공간>_<아이템>)로 저장 + 장착/배치 상태 저장
+      Object.keys(draftPos).forEach(k => {
+        const idx = k.indexOf('::');
+        const space = k.slice(0, idx);
+        const id = k.slice(idx + 2);
+        const p = draftPos[k];
+        if (p === null) localStorage.removeItem(posKey(space, id));
+        else localStorage.setItem(posKey(space, id), JSON.stringify({ x: Math.round(p.x * 10) / 10, y: Math.round(p.y * 10) / 10 }));
+      });
+      saveAll();
+    }
+    draftPos = {};
+    dragState = null;
+    studioOpen = false;
+    const overlay = document.getElementById('studioOverlay');
+    overlay.classList.remove('open');
+    overlay.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('studio-open');
+    renderHome();
+    if (save) { playSuccess(); showToast('예쁘게 꾸몄어요! ✨'); }
+  }
+
+  function resetStudioPositions() {
+    if (!studioOpen) return;
+    // 지금 공간에 놓인 아이템을 기본 자리로 되돌림(확인 누르면 저장값도 비움)
+    (equipped.spaces[currentSpace] || []).forEach(fid => { draftPos[currentSpace + '::' + fid] = null; });
+    FURNITURE_ITEMS.filter(f => f.space === currentSpace).forEach(f => { draftPos[currentSpace + '::' + f.id] = null; });
+    dragState = null;
+    renderStudioRoom();
+    playTone(523.25, 0.1);
+    showToast(`${spaceName(currentSpace)}를 원래 자리로 돌렸어요! ↩️`);
+  }
+
+  function showToast(msg, ms = 1900) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), ms);
+  }
+
+  function attachDecorDrag(el, item, space) {
+    el.addEventListener('pointerdown', (e) => {
+      if (!studioOpen) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const scene = document.getElementById('editRoomScene');
+      const rect = scene.getBoundingClientRect();
+      const pos = getItemPos(space, item);
+      dragState = {
+        el, item, space, rect,
+        pointerId: e.pointerId,
+        startX: e.clientX, startY: e.clientY,
+        origX: pos.x, origY: pos.y
+      };
+      el.classList.add('dragging');
+      try { el.setPointerCapture(e.pointerId); } catch (err) {}
+      playTone(659.25, 0.06);
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (!dragState || dragState.el !== el || dragState.pointerId !== e.pointerId) return;
+      e.preventDefault();
+      const r = dragState.rect;
+      const dx = ((e.clientX - dragState.startX) / r.width) * 100;
+      const dy = ((e.clientY - dragState.startY) / r.height) * 100;
+      const x = clamp(dragState.origX + dx, 4, 96);
+      const y = clamp(dragState.origY + dy, 6, 94);
+      draftPos[space + '::' + item.id] = { x, y };
+      el.style.left = x + '%';
+      el.style.top = y + '%';
+    });
+    const end = (e) => {
+      if (!dragState || dragState.el !== el) return;
+      if (e && e.pointerId !== undefined && dragState.pointerId !== e.pointerId) return;
+      const pid = dragState.pointerId;
+      el.classList.remove('dragging');
+      dragState = null;
+      try { el.releasePointerCapture(pid); } catch (err) {}
+      playTone(783.99, 0.06);
+    };
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+  }
+
+  // 스튜디오 버튼·탭 연결
+  document.getElementById('roomEditBtn').addEventListener('click', openStudio);
+  document.getElementById('studioResetBtn').addEventListener('click', resetStudioPositions);
+  document.getElementById('studioDoneBtn').addEventListener('click', () => closeStudio(true));
+  document.querySelectorAll('#studioTabs .studio-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      studioTab = btn.dataset.tab;
+      playTone(523.25, 0.06);
+      renderStudioTray();
+    });
+  });
+  document.querySelectorAll('#homeSpaceTabs .space-tab, #studioSpaceTabs .space-tab').forEach(btn => {
+    btn.addEventListener('click', () => setSpace(btn.dataset.space));
+  });
 
   /* ---------------- QUIZ & REWARDS ---------------- */
   let quizMode = 'math';
@@ -1113,8 +1764,11 @@
     if (lockedItems.length > 0) {
       newItem = lockedItems[Math.floor(Math.random() * lockedItems.length)];
       ownedItems.push(newItem.id);
-      if (newItem.id.startsWith('furn_')) equipped.room.push(newItem.id);
-      else if (newItem.slot && !equipped[newItem.slot]) equipped[newItem.slot] = newItem.id;
+      if (newItem.space) {
+        const sp = newItem.space;
+        if (!Array.isArray(equipped.spaces[sp])) equipped.spaces[sp] = [];
+        if (!equipped.spaces[sp].includes(newItem.id)) equipped.spaces[sp].push(newItem.id);
+      } else if (newItem.slot && !equipped[newItem.slot]) equipped[newItem.slot] = newItem.id;
     }
 
     // If leveled up, also award a heart/gem!
