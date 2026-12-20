@@ -1,0 +1,2048 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ff8fb8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%B9%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<title>채아의 반짝 피아노</title>
+<style>
+  :root {
+    --text: #46354f;
+    --muted: #8a7694;
+    --line: #f3d9ea;
+    --card: #ffffff;
+    --shadow: 0 8px 20px rgba(120, 76, 120, 0.10);
+    --rainbow: linear-gradient(90deg, #ff6b7a, #ffa257, #ffd633, #63d98a, #5aaeff, #6d7dff, #b07bff, #ff8cc8);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    overflow: hidden;
+    background: #fff5fb;
+    color: var(--text);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    color-scheme: light;
+  }
+
+  body {
+    background:
+      radial-gradient(circle at 10% 4%, #ffe0ef 0%, transparent 32%),
+      radial-gradient(circle at 92% 8%, #e4dcff 0%, transparent 32%),
+      radial-gradient(circle at 50% 105%, #d9efff 0%, transparent 46%),
+      linear-gradient(160deg, #fff7fc 0%, #f7f2ff 55%, #eef8ff 100%);
+    background-attachment: fixed;
+  }
+
+  button {
+    font-family: inherit;
+    color: inherit;
+    touch-action: manipulation;
+  }
+  button:focus-visible { outline: 3px solid #8f7bff; outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  .app {
+    height: 100vh;
+    height: 100dvh;
+    max-width: 980px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding:
+      calc(8px + env(safe-area-inset-top))
+      calc(10px + env(safe-area-inset-right))
+      0
+      calc(10px + env(safe-area-inset-left));
+  }
+
+  /* ---------- Top bar ---------- */
+  .topbar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 20px;
+    padding: 5px 9px;
+    box-shadow: var(--shadow);
+  }
+  .brand { display: flex; align-items: center; gap: 5px; min-width: 0; flex: 1 1 auto; }
+  .brand-logo { font-size: 20px; line-height: 1; flex-shrink: 0; }
+  .brand h1 {
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-weight: 400;
+    font-size: clamp(14px, 3.8vw, 22px);
+    margin: 0;
+    color: #5a3a6b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    letter-spacing: -0.2px;
+  }
+  .stats { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    border: 2px solid #ffc6de;
+    background: #fff2f8;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 13.5px;
+    line-height: 1.1;
+    color: #5a3a6b;
+    white-space: nowrap;
+  }
+  .pill.lv { background: #f3ecff; border-color: #c9b4ff; }
+  .pill.gem { background: #eaf4ff; border-color: #a9d6ff; }
+  .pill.bump { animation: bump 0.32s ease; }
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 2px solid #d9c7f5;
+    background: #fff;
+    font-size: 16px;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    padding: 0;
+  }
+  .icon-btn:active { transform: scale(0.92); }
+
+  /* ---------- Mode tabs ---------- */
+  .mode-tabs { flex: 0 0 auto; display: flex; gap: 6px; }
+  .mode-tab {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 42px;
+    border-radius: 16px;
+    border: 2.5px solid #f0d8e8;
+    background: #fff;
+    padding: 6px 4px;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: clamp(12.5px, 3.5vw, 17px);
+    color: #77607f;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: 0 3px 0 rgba(214, 170, 198, 0.35);
+    transition: transform 0.1s ease;
+  }
+  .mode-tab:active { transform: scale(0.97); }
+  .mode-tab.active[data-mode="free"] {
+    background: linear-gradient(135deg, #ff7fb0, #ffb86b);
+    border-color: #fff;
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(255, 126, 168, 0.45);
+  }
+  .mode-tab.active[data-mode="song"] {
+    background: linear-gradient(135deg, #f59e0b, #fbbf24);
+    border-color: #fff;
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.45);
+  }
+  .mode-tab.active[data-mode="quiz"] {
+    background: linear-gradient(135deg, #4f9dff, #8f7bff);
+    border-color: #fff;
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(111, 140, 255, 0.45);
+  }
+
+  /* ---------- Stage panels ---------- */
+  .stage { flex: 0 0 auto; }
+  .panel { display: none; flex-direction: column; gap: 6px; }
+  .panel.active { display: flex; }
+  .card {
+    background: var(--card);
+    border: 2.5px solid var(--line);
+    border-radius: 22px;
+    padding: 10px 12px;
+    box-shadow: var(--shadow);
+  }
+
+  /* Free play ribbon */
+  .ribbon {
+    position: relative;
+    min-height: 108px;
+    border-radius: 22px;
+    padding: 10px 12px;
+    border: 2.5px solid var(--line);
+    box-shadow: var(--shadow);
+    background:
+      linear-gradient(160deg, #fff6fb 0%, #f3f0ff 55%, #eaf7ff 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .ribbon::before {
+    content: '';
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    top: 50%;
+    height: 60px;
+    transform: translateY(-50%);
+    border-radius: 10px;
+    background: repeating-linear-gradient(to bottom, rgba(150, 122, 190, 0.16) 0 1.5px, transparent 1.5px 12px);
+    pointer-events: none;
+  }
+  .ribbon-empty {
+    position: relative;
+    z-index: 1;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 15px;
+    color: #a48fb3;
+    text-align: center;
+    padding: 6px;
+    word-break: keep-all;
+  }
+  .beads {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    max-width: 100%;
+  }
+  .bead {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 16px;
+    line-height: 1;
+    color: var(--cd, #5a3a6b);
+    background: var(--cs, #fff);
+    border: 2.5px solid var(--c, #ffc6de);
+    box-shadow: 0 3px 0 var(--c, #ffc6de);
+    flex-shrink: 0;
+  }
+  .bead.new { animation: beadPop 0.3s cubic-bezier(0.2, 1.6, 0.4, 1); }
+
+  .tone-row { display: flex; gap: 6px; align-items: center; }
+  .tone-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 42px;
+    border-radius: 14px;
+    border: 2.5px solid #eadcf5;
+    background: #fff;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 14.5px;
+    color: #6c5677;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .tone-btn.active {
+    background: linear-gradient(135deg, #e9e0ff, #ffd9ee);
+    border-color: #b99cff;
+    color: #4a3370;
+    box-shadow: 0 3px 0 #cdb8ff;
+  }
+  .tone-btn:active { transform: scale(0.96); }
+
+  /* Song follow */
+  .song-card { display: flex; flex-direction: column; gap: 7px; }
+  .song-head { display: flex; align-items: center; gap: 8px; }
+  .song-title-wrap { display: flex; align-items: center; gap: 5px; min-width: 0; flex: 1 1 auto; }
+  .song-title {
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: clamp(16px, 4.6vw, 21px);
+    color: #7a4a10;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .song-stars { font-size: 12px; letter-spacing: -1px; flex-shrink: 0; white-space: nowrap; }
+  .song-stars .on { color: #f5a300; }
+  .song-stars .off { color: #e6d9ee; }
+  .song-progress {
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 13.5px;
+    color: #8a7694;
+    flex-shrink: 0;
+  }
+  .listen-btn {
+    flex-shrink: 0;
+    min-height: 38px;
+    border-radius: 13px;
+    border: 2.5px solid #8fc7ff;
+    background: #eaf5ff;
+    color: #245d9c;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 13.5px;
+    padding: 4px 10px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .listen-btn.playing {
+    background: #4f9dff;
+    border-color: #4f9dff;
+    color: #fff;
+  }
+  .listen-btn:active { transform: scale(0.95); }
+
+  .seq {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 3px 0;
+  }
+  .seq-dot {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 13.5px;
+    line-height: 1;
+    border: 2px solid #eadcf5;
+    background: #fff;
+    color: #b6a6c4;
+    flex-shrink: 0;
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+  .seq-dot.done {
+    background: var(--c);
+    border-color: var(--c);
+    color: #fff;
+    opacity: 0.72;
+    transform: scale(0.9);
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.15);
+  }
+  .seq-dot.current {
+    background: var(--cs);
+    border: 2.5px solid var(--c);
+    color: var(--cd);
+    transform: scale(1.22);
+    box-shadow: 0 0 0 3px #fff4c2, 0 0 12px 2px rgba(255, 200, 60, 0.65);
+    animation: dotPulse 0.9s ease-in-out infinite;
+  }
+  .song-hint {
+    text-align: center;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 13.5px;
+    color: #a07828;
+    min-height: 18px;
+  }
+  .song-chips { display: flex; gap: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .song-chips::-webkit-scrollbar { display: none; }
+  .song-chip {
+    flex: 1 0 auto;
+    min-height: 38px;
+    border-radius: 13px;
+    border: 2.5px solid #f3e2c4;
+    background: #fffaf0;
+    color: #7a5a2a;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 13.5px;
+    padding: 4px 9px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .song-chip .chip-star { font-size: 10.5px; color: #f5a300; letter-spacing: -1px; }
+  .song-chip .chip-star .off { color: #e8dcc4; }
+  .song-chip.active {
+    background: linear-gradient(135deg, #fff0c4, #ffe0ef);
+    border-color: #f5b942;
+    color: #6a4208;
+    box-shadow: 0 3px 0 #f0cf8a;
+  }
+  .song-chip:active { transform: scale(0.96); }
+
+  /* Quiz */
+  .quiz-card { display: flex; flex-direction: column; gap: 7px; }
+  .quiz-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .quiz-badge {
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 12.5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #eaf2ff;
+    border: 2px solid #b7d5ff;
+    color: #2c5f9e;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .quiz-combo {
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 14px;
+    color: #e85a2a;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  .quiz-combo.show { opacity: 1; animation: bump 0.3s ease; }
+  .quiz-main { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  .quiz-prompt {
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: clamp(16px, 4.5vw, 20px);
+    color: #3f4f86;
+    text-align: center;
+  }
+  .quiz-prompt.playing { animation: promptPulse 0.66s ease-in-out infinite; }
+  .quiz-slots { display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .slot {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 19px;
+    background: #f7f3ff;
+    border: 2.5px dashed #cbbcf0;
+    color: #b3a2d2;
+  }
+  .slot.ok {
+    background: var(--cs);
+    border: 2.5px solid var(--c);
+    border-style: solid;
+    color: var(--cd);
+    box-shadow: 0 3px 0 var(--c);
+  }
+  .slot.bad {
+    background: #ffe4e9;
+    border: 2.5px solid #ff8098;
+    border-style: solid;
+    color: #c9314a;
+    animation: wiggle 0.35s ease;
+  }
+  .slot-arrow { font-family: 'Jua', sans-serif; color: #a999c9; font-size: 18px; }
+  .quiz-actions { display: flex; gap: 6px; justify-content: center; }
+  .quiz-btn {
+    flex: 1 1 0;
+    min-height: 40px;
+    border-radius: 13px;
+    border: 2.5px solid #c9b4ff;
+    background: #f3edff;
+    color: #4a3370;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 14.5px;
+    padding: 4px 8px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .quiz-btn.primary {
+    border-color: #6faeff;
+    background: linear-gradient(135deg, #5fa8ff, #8f7bff);
+    color: #fff;
+    box-shadow: 0 3px 8px rgba(111, 140, 255, 0.35);
+  }
+  .quiz-btn:active { transform: scale(0.96); }
+  .quiz-feedback {
+    text-align: center;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 14px;
+    min-height: 19px;
+    color: #8a7694;
+  }
+  .quiz-feedback.correct { color: #d23f8c; animation: bump 0.3s ease; }
+  .quiz-feedback.oops { color: #b0772a; }
+  .quiz-feedback.good { color: #2a9a6a; }
+
+  /* ---------- Key bar ---------- */
+  .keybar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 4px;
+  }
+  .keybar-tip {
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 12.5px;
+    color: #937fa2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+  .label-toggle {
+    flex-shrink: 0;
+    min-height: 32px;
+    border-radius: 999px;
+    border: 2px solid #e2d0f2;
+    background: #fff;
+    color: #6c5677;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 12.5px;
+    padding: 2px 11px;
+    cursor: pointer;
+  }
+  .label-toggle[aria-pressed="true"] { background: #f1e8ff; border-color: #c3a8f5; }
+  .label-toggle:active { transform: scale(0.95); }
+
+  /* ---------- Keyboard ---------- */
+  .keyboard-wrap {
+    flex: 1 1 auto;
+    min-height: 190px;
+    display: flex;
+    padding-bottom: calc(8px + env(safe-area-inset-bottom));
+  }
+  .keyboard {
+    position: relative;
+    flex: 1 1 auto;
+    display: flex;
+    align-items: stretch;
+    padding: 8px 0 10px;
+    border-radius: 24px;
+    border: 3px solid #fff;
+    background: linear-gradient(180deg, #ffe9f4 0%, #ece4ff 55%, #dff1ff 100%);
+    box-shadow: 0 10px 24px rgba(110, 70, 130, 0.20), inset 0 2px 0 rgba(255, 255, 255, 0.8);
+    touch-action: none;
+  }
+  .key {
+    padding: 0;
+    margin: 0;
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: none;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+  }
+  .white-key {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    margin: 0 1.5px;
+    border-radius: 10px 10px 20px 20px;
+    border: 2px solid #f0e2f2;
+    background: linear-gradient(180deg, #ffffff 0%, #ffffff 46%, var(--cs) 100%);
+    box-shadow: 0 6px 0 var(--cb), 0 9px 14px rgba(120, 80, 130, 0.18);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 6px 2px 24px;
+    transition: transform 0.06s ease, box-shadow 0.06s ease, filter 0.08s ease;
+    overflow: hidden;
+  }
+  .white-key .key-band {
+    position: absolute;
+    left: 16%;
+    right: 16%;
+    bottom: 7px;
+    height: 9px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--c), var(--cs));
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset;
+    pointer-events: none;
+  }
+  .white-key .key-name {
+    font-size: clamp(22px, 5.8vw, 44px);
+    line-height: 1;
+    color: var(--cd);
+    text-shadow: 0 1px 0 #fff;
+    transition: opacity 0.15s ease;
+    pointer-events: none;
+  }
+  .white-key .key-high-tag {
+    font-size: clamp(9px, 2.2vw, 13px);
+    color: var(--cd);
+    opacity: 0.85;
+    margin-bottom: 2px;
+    transition: opacity 0.15s ease;
+    pointer-events: none;
+  }
+  .white-key.pressed, .white-key:active {
+    transform: translateY(4px) scale(0.985);
+    box-shadow: 0 1px 0 var(--cb), 0 3px 6px rgba(120, 80, 130, 0.18);
+    filter: brightness(0.97) saturate(1.15);
+  }
+  .white-key.playing {
+    transform: translateY(3px);
+    box-shadow: 0 0 0 3px #fff, 0 0 18px 6px rgba(110, 160, 255, 0.85), 0 2px 0 var(--cb);
+    filter: brightness(1.05);
+  }
+  .white-key.target {
+    animation: targetPulse 0.9s ease-in-out infinite;
+    box-shadow: 0 0 0 4px #ffe066, 0 0 24px 8px rgba(255, 208, 64, 0.85), 0 5px 0 var(--cb);
+    z-index: 4;
+  }
+  .white-key.wiggle { animation: wiggle 0.38s ease; }
+
+  .black-key {
+    position: absolute;
+    top: 8px;
+    width: 7.4%;
+    height: 54%;
+    z-index: 5;
+    border-radius: 6px 6px 12px 12px;
+    border: 2px solid #7c69a0;
+    background: linear-gradient(180deg, #6a568c 0%, #3d3058 55%, #2a2140 100%);
+    box-shadow: 0 5px 0 #1b1428, 0 7px 10px rgba(30, 10, 50, 0.30);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 4px 1px 8px;
+    transition: transform 0.06s ease, box-shadow 0.06s ease, filter 0.08s ease;
+  }
+  .black-key .key-name {
+    font-size: clamp(10px, 2.4vw, 15px);
+    line-height: 1;
+    color: #ffe6ff;
+    opacity: 0.92;
+    transition: opacity 0.15s ease;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .black-key.pressed, .black-key:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #1b1428, 0 2px 4px rgba(30, 10, 50, 0.3);
+    filter: brightness(1.35);
+  }
+  .black-key.playing {
+    filter: brightness(1.5);
+    box-shadow: 0 0 0 3px #fff, 0 0 16px 5px rgba(110, 160, 255, 0.85), 0 2px 0 #1b1428;
+  }
+  .black-key.target {
+    animation: targetPulseDark 0.9s ease-in-out infinite;
+    box-shadow: 0 0 0 4px #ffe066, 0 0 20px 6px rgba(255, 208, 64, 0.85);
+  }
+  .black-key.wiggle { animation: wiggle 0.38s ease; }
+
+  .keyboard.hide-labels .key-name,
+  .keyboard.hide-labels .key-high-tag { opacity: 0; }
+
+  .target-arrow {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    z-index: 9;
+    font-size: clamp(26px, 7vw, 46px);
+    line-height: 1;
+    pointer-events: none;
+    filter: drop-shadow(0 3px 3px rgba(150, 90, 0, 0.35));
+    animation: arrowBounce 0.7s ease-in-out infinite;
+  }
+
+  /* ---------- FX ---------- */
+  #fxLayer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 60;
+  }
+  .spark {
+    position: fixed;
+    transform: translate(-50%, -50%);
+    animation: sparkFly 0.8s ease-out forwards;
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+  .confetti {
+    position: fixed;
+    top: -8vh;
+    animation: confettiFall 1.8s ease-in forwards;
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+
+  /* ---------- Overlay ---------- */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(84, 56, 110, 0.42);
+    backdrop-filter: blur(3px);
+    animation: fadeIn 0.2s ease;
+  }
+  .overlay-card {
+    width: min(420px, 100%);
+    background: linear-gradient(160deg, #fff8fd 0%, #fff1d9 100%);
+    border: 3px solid #fff;
+    border-radius: 28px;
+    padding: 20px 18px 18px;
+    box-shadow: 0 20px 50px rgba(70, 40, 100, 0.35);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    animation: popIn 0.34s cubic-bezier(0.2, 1.5, 0.4, 1);
+  }
+  .overlay-emoji { font-size: 44px; line-height: 1; }
+  .overlay-card h2 {
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-weight: 400;
+    font-size: clamp(22px, 6vw, 28px);
+    margin: 0;
+    color: #7a3f78;
+  }
+  .overlay-stars { display: flex; gap: 6px; }
+  .overlay-stars .star {
+    font-size: clamp(38px, 10vw, 50px);
+    line-height: 1;
+    color: #ffb400;
+    text-shadow: 0 3px 0 #e08e00, 0 0 14px rgba(255, 190, 0, 0.65);
+    animation: starLand 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+  }
+  .overlay-stars .star.dim { color: #e9dced; text-shadow: none; opacity: 0.85; }
+  .overlay-sub { margin: 0; font-size: 14px; color: #8a6790; word-break: keep-all; font-weight: 700; }
+  .overlay-rewards {
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 16px;
+    color: #5a3a6b;
+    background: #fff;
+    border: 2px solid #ffd9ee;
+    border-radius: 999px;
+    padding: 6px 14px;
+  }
+  .overlay-actions { display: flex; flex-direction: column; gap: 8px; width: 100%; margin-top: 4px; }
+  .big-btn {
+    min-height: 50px;
+    border-radius: 16px;
+    border: 2.5px solid #e8d5f3;
+    background: #fff;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 17px;
+    color: #6c4a7a;
+    cursor: pointer;
+  }
+  .big-btn.primary {
+    border-color: #ff9cc4;
+    background: linear-gradient(135deg, #ff7fb0, #ffb86b);
+    color: #fff;
+    box-shadow: 0 4px 0 #e98aa6;
+  }
+  .big-btn:active { transform: scale(0.97); }
+
+  /* ---------- Toasts ---------- */
+  #toastLayer {
+    position: fixed;
+    left: 50%;
+    top: calc(12px + env(safe-area-inset-top));
+    transform: translateX(-50%);
+    z-index: 80;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    pointer-events: none;
+    width: max-content;
+    max-width: 92vw;
+  }
+  .toast {
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 15px;
+    background: #fff;
+    color: #5a3a6b;
+    border: 2.5px solid #ffc6de;
+    border-radius: 999px;
+    padding: 7px 16px;
+    box-shadow: 0 8px 20px rgba(90, 50, 120, 0.22);
+    white-space: nowrap;
+    animation: toastIn 0.25s cubic-bezier(0.2, 1.5, 0.4, 1);
+  }
+
+  /* ---------- Animations ---------- */
+  @keyframes bump { 0% { transform: scale(1); } 45% { transform: scale(1.3); } 100% { transform: scale(1); } }
+  @keyframes popIn { 0% { transform: scale(0.7); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes beadPop { 0% { transform: scale(0.2); opacity: 0; } 70% { transform: scale(1.2); opacity: 1; } 100% { transform: scale(1); } }
+  @keyframes dotPulse { 0%, 100% { transform: scale(1.18); } 50% { transform: scale(1.32); } }
+  @keyframes targetPulse {
+    0%, 100% { filter: brightness(1); box-shadow: 0 0 0 4px #ffe066, 0 0 20px 6px rgba(255, 208, 64, 0.72), 0 5px 0 var(--cb); }
+    50% { filter: brightness(1.08); box-shadow: 0 0 0 6px #ffd633, 0 0 30px 12px rgba(255, 208, 64, 0.95), 0 5px 0 var(--cb); }
+  }
+  @keyframes targetPulseDark {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.5); }
+  }
+  @keyframes arrowBounce {
+    0%, 100% { transform: translateX(-50%) translateY(0) scale(1); }
+    50% { transform: translateX(-50%) translateY(12px) scale(1.12); }
+  }
+  @keyframes wiggle {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-3.5deg); }
+    50% { transform: rotate(3.5deg); }
+    75% { transform: rotate(-2deg); }
+  }
+  @keyframes promptPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+  @keyframes sparkFly {
+    0% { transform: translate(-50%, -50%) scale(0.4) rotate(0deg); opacity: 1; }
+    100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.25) rotate(25deg); opacity: 0; }
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    80% { opacity: 1; }
+    100% { transform: translateY(118vh) rotate(560deg); opacity: 0; }
+  }
+  @keyframes starLand {
+    0% { transform: scale(0) rotate(-40deg); opacity: 0; }
+    70% { transform: scale(1.25) rotate(6deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+  @keyframes toastIn { 0% { transform: translateY(-16px) scale(0.8); opacity: 0; } 100% { transform: translateY(0) scale(1); opacity: 1; } }
+
+  /* ---------- Narrow portrait ---------- */
+  @media (max-width: 380px) {
+    .topbar { padding: 5px 8px; gap: 4px; }
+    .brand-logo { font-size: 18px; }
+    .brand h1 { font-size: 14px; }
+    .pill { padding: 3px 6px; font-size: 13px; }
+    .icon-btn { width: 32px; height: 32px; font-size: 15px; }
+    .mode-tab { font-size: 12px; }
+    .bead { width: 34px; height: 34px; font-size: 14px; }
+  }
+
+  /* ---------- Landscape phones: bigger keys, compact top ---------- */
+  @media (orientation: landscape) and (max-height: 540px) {
+    .app { gap: 4px; padding-top: calc(3px + env(safe-area-inset-top)); }
+    .topbar { padding: 2px 8px; border-radius: 13px; border-width: 2px; }
+    .brand-logo { font-size: 17px; }
+    .brand h1 { font-size: 15px; }
+    .pill { padding: 2px 7px; font-size: 12.5px; border-width: 2px; }
+    .icon-btn { width: 29px; height: 29px; font-size: 14px; border-width: 2px; }
+    .mode-tabs { gap: 4px; }
+    .mode-tab { min-height: 30px; padding: 2px 4px; font-size: 12.5px; border-radius: 11px; border-width: 2px; box-shadow: 0 2px 0 rgba(214, 170, 198, 0.35); }
+    .panel { gap: 4px; }
+    .card { padding: 4px 8px; border-radius: 14px; border-width: 2px; }
+    .ribbon { min-height: 48px; padding: 3px 8px; border-radius: 14px; border-width: 2px; }
+    .ribbon::before { height: 34px; top: 50%; }
+    .ribbon-empty { font-size: 12.5px; padding: 2px; }
+    .beads { gap: 4px; flex-wrap: nowrap; overflow: hidden; }
+    .bead { width: 26px; height: 26px; font-size: 12px; border-width: 2px; box-shadow: 0 2px 0 var(--c, #ffc6de); }
+    .tone-row { gap: 4px; }
+    .tone-btn { min-height: 28px; font-size: 12px; border-radius: 9px; border-width: 2px; }
+    .song-card { gap: 3px; }
+    .song-head { gap: 6px; }
+    .song-title { font-size: 15px; }
+    .song-stars { font-size: 10px; }
+    .song-progress { font-size: 12px; }
+    .listen-btn { min-height: 28px; font-size: 12px; padding: 2px 8px; border-radius: 9px; border-width: 2px; }
+    .seq { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; gap: 3px; padding: 1px 0; scrollbar-width: none; }
+    .seq::-webkit-scrollbar { display: none; }
+    .seq-dot { width: 22px; height: 22px; font-size: 11px; border-width: 1.5px; }
+    .seq-dot.current { border-width: 2px; }
+    .song-hint { display: none; }
+    .song-chips { gap: 4px; }
+    .song-chip { min-height: 26px; font-size: 11.5px; padding: 2px 7px; border-radius: 9px; border-width: 2px; }
+    .song-chip .chip-star { font-size: 9px; }
+    .quiz-card { gap: 3px; }
+    .quiz-top { gap: 4px; }
+    .quiz-badge { font-size: 11px; padding: 1px 7px; border-width: 1.5px; }
+    .quiz-combo { font-size: 12px; }
+    .quiz-main { gap: 6px; }
+    .quiz-prompt { font-size: 13.5px; }
+    .quiz-slots { gap: 4px; }
+    .slot { width: 32px; height: 32px; font-size: 14px; border-width: 2px; }
+    .slot-arrow { font-size: 14px; }
+    .quiz-buttons-row { display: flex; align-items: center; gap: 6px; }
+    .quiz-actions { flex: 1 1 auto; }
+    .quiz-btn { min-height: 28px; font-size: 12px; padding: 2px 6px; border-radius: 9px; border-width: 2px; }
+    .quiz-feedback { font-size: 11.5px; min-height: 14px; }
+    .keybar { padding: 0 2px; }
+    .keybar-tip { display: none; }
+    .label-toggle { min-height: 24px; font-size: 11px; padding: 1px 9px; margin-left: auto; border-width: 1.5px; }
+    .keyboard-wrap { min-height: 120px; padding-bottom: calc(4px + env(safe-area-inset-bottom)); }
+    .keyboard { padding: 4px 0 6px; border-radius: 16px; border-width: 2.5px; }
+    .white-key { border-radius: 7px 7px 14px 14px; padding-bottom: 15px; border-width: 1.5px; }
+    .white-key .key-name { font-size: clamp(20px, 4.6vw, 38px); }
+    .white-key .key-high-tag { font-size: 8.5px; margin-bottom: 1px; }
+    .white-key .key-band { bottom: 4px; height: 6px; left: 20%; right: 20%; }
+    .white-key { box-shadow: 0 4px 0 var(--cb), 0 6px 10px rgba(120, 80, 130, 0.18); }
+    .black-key { top: 4px; height: 52%; border-radius: 4px 4px 9px 9px; padding-bottom: 4px; border-width: 1.5px; box-shadow: 0 3px 0 #1b1428, 0 5px 7px rgba(30, 10, 50, 0.3); }
+    .black-key .key-name { font-size: 10px; }
+    .target-arrow { font-size: 24px; top: -2px; }
+    .overlay-card { padding: 14px 16px; gap: 6px; }
+    .overlay-emoji { font-size: 32px; }
+    .overlay-actions { flex-direction: row; }
+    .big-btn { flex: 1; min-height: 42px; font-size: 15px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.001s !important; animation-iteration-count: 1 !important; transition-duration: 0.001s !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-logo" aria-hidden="true">🎹</span>
+      <h1>채아의 반짝 피아노</h1>
+    </div>
+    <div class="stats">
+      <span class="pill lv" id="levelPill" title="레벨">Lv.<span id="lvlVal">1</span></span>
+      <span class="pill" id="heartPill" title="하트">💖 <span id="heartVal">0</span></span>
+      <span class="pill gem" id="gemPill" title="보석">💎 <span id="gemVal">0</span></span>
+      <button class="icon-btn" id="soundToggle" type="button" aria-label="소리 끄기" aria-pressed="true">🔊</button>
+    </div>
+  </header>
+
+  <nav class="mode-tabs" role="tablist" aria-label="놀이 고르기">
+    <button class="mode-tab active" type="button" role="tab" data-mode="free" aria-selected="true">🎹 자유 연주</button>
+    <button class="mode-tab" type="button" role="tab" data-mode="song" aria-selected="false">⭐ 동요 따라 치기</button>
+    <button class="mode-tab" type="button" role="tab" data-mode="quiz" aria-selected="false">👂 소리 맞추기</button>
+  </nav>
+
+  <main class="stage">
+    <!-- 자유 연주 -->
+    <section class="panel active" id="panel-free" role="tabpanel" aria-label="자유 연주">
+      <div class="ribbon" id="freeRibbon">
+        <div class="ribbon-empty" id="freeEmpty">건반을 눌러 마음대로 연주해 봐! 🎶<br>누른 소리가 색깔 음표로 차곡차곡 쌓여요</div>
+        <div class="beads" id="freeBeads"></div>
+      </div>
+      <div class="tone-row" role="group" aria-label="음색 고르기">
+        <button class="tone-btn active" type="button" data-tone="piano">🎹 피아노</button>
+        <button class="tone-btn" type="button" data-tone="xylo">🎵 실로폰</button>
+        <button class="tone-btn" type="button" data-tone="musicbox">🔔 오르골</button>
+      </div>
+    </section>
+
+    <!-- 동요 따라 치기 -->
+    <section class="panel" id="panel-song" role="tabpanel" aria-label="동요 따라 치기">
+      <div class="card song-card">
+        <div class="song-head">
+          <div class="song-title-wrap">
+            <span class="song-title" id="songTitle">반짝반짝 작은 별</span>
+            <span class="song-stars" id="songStars" aria-label="모은 별"></span>
+          </div>
+          <span class="song-progress" id="songProgress">0 / 14</span>
+          <button class="listen-btn" id="btnListen" type="button">🔊 노래 듣기</button>
+        </div>
+        <div class="seq" id="songSeq" aria-label="동요 계이름 순서"></div>
+        <div class="song-hint" id="songHint">👇 반짝이는 건반을 눌러 보세요!</div>
+      </div>
+      <div class="song-chips" id="songChips" role="group" aria-label="동요 고르기"></div>
+    </section>
+
+    <!-- 소리 맞추기 -->
+    <section class="panel" id="panel-quiz" role="tabpanel" aria-label="소리 맞추기">
+      <div class="card quiz-card">
+        <div class="quiz-top">
+          <span class="quiz-badge" id="quizLevelBadge">귀 열기 Lv.1 · 한 음 (도~솔)</span>
+          <span class="quiz-combo" id="quizCombo"></span>
+        </div>
+        <div class="quiz-main">
+          <span class="quiz-prompt" id="quizPrompt">어떤 소리일까요?</span>
+          <div class="quiz-slots" id="quizSlots"></div>
+        </div>
+        <div class="quiz-feedback" id="quizFeedback"></div>
+        <div class="quiz-actions">
+          <button class="quiz-btn primary" id="btnQuizReplay" type="button">🔊 다시 듣기</button>
+          <button class="quiz-btn" id="btnQuizNew" type="button">🔄 새 문제</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="keybar">
+    <span class="keybar-tip" id="keybarTip">🎵 건반을 눌러 마음대로 연주해요!</span>
+    <button class="label-toggle" id="btnLabels" type="button" aria-pressed="true">계이름 숨기기</button>
+  </div>
+
+  <div class="keyboard-wrap">
+    <div class="keyboard" id="keyboard" role="group" aria-label="피아노 건반"></div>
+  </div>
+</div>
+
+<div id="fxLayer" aria-hidden="true"></div>
+<div id="toastLayer" aria-live="polite"></div>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="overlay-card" role="dialog" aria-modal="true" aria-labelledby="overlayTitle">
+    <div class="overlay-emoji" aria-hidden="true">🎉</div>
+    <h2 id="overlayTitle">동요 완성!</h2>
+    <div class="overlay-stars" id="overlayStars"></div>
+    <p class="overlay-sub" id="overlaySub">참 잘했어요!</p>
+    <div class="overlay-rewards" id="overlayRewards">💖 +2 · 💎 +1</div>
+    <div class="overlay-actions">
+      <button class="big-btn primary" id="btnReplaySong" type="button">🔁 다시 하기</button>
+      <button class="big-btn" id="btnCloseOverlay" type="button">🎵 다른 곡 고르기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ================= 음표 데이터 ================= */
+  const WHITE = [
+    { id: 'C4', ko: '도', col: 0, freq: 261.63, c: '#ff6b7a', cs: '#ffe3e6', cd: '#b0233d', cb: '#f3a9b3' },
+    { id: 'D4', ko: '레', col: 1, freq: 293.66, c: '#ffa257', cs: '#ffecdb', cd: '#a8500a', cb: '#f5c396' },
+    { id: 'E4', ko: '미', col: 2, freq: 329.63, c: '#ffd633', cs: '#fff6cf', cd: '#8a6400', cb: '#eed26a' },
+    { id: 'F4', ko: '파', col: 3, freq: 349.23, c: '#63d98a', cs: '#ddf8e6', cd: '#177a3b', cb: '#9fdcb4' },
+    { id: 'G4', ko: '솔', col: 4, freq: 392.00, c: '#5aaeff', cs: '#deefff', cd: '#1463b4', cb: '#a3cef7' },
+    { id: 'A4', ko: '라', col: 5, freq: 440.00, c: '#6d7dff', cs: '#e3e6ff', cd: '#2b3cb8', cb: '#a9b3f7' },
+    { id: 'B4', ko: '시', col: 6, freq: 493.88, c: '#b07bff', cs: '#f0e3ff', cd: '#6329c4', cb: '#ccb0f7' },
+    { id: 'C5', ko: '도', col: 7, freq: 523.25, c: '#ff8cc8', cs: '#ffe4f3', cd: '#a82a74', cb: '#f6b3d6', high: true }
+  ];
+  const BLACK = [
+    { id: 'C#4', ko: '도#', boundary: 1, freq: 277.18, c: '#8a6fe8', cs: '#ebe3ff', cd: '#5334b0', cb: '#3b2a5c' },
+    { id: 'D#4', ko: '레#', boundary: 2, freq: 311.13, c: '#8a6fe8', cs: '#ebe3ff', cd: '#5334b0', cb: '#3b2a5c' },
+    { id: 'F#4', ko: '파#', boundary: 4, freq: 369.99, c: '#8a6fe8', cs: '#ebe3ff', cd: '#5334b0', cb: '#3b2a5c' },
+    { id: 'G#4', ko: '솔#', boundary: 5, freq: 415.30, c: '#8a6fe8', cs: '#ebe3ff', cd: '#5334b0', cb: '#3b2a5c' },
+    { id: 'A#4', ko: '라#', boundary: 6, freq: 466.16, c: '#8a6fe8', cs: '#ebe3ff', cd: '#5334b0', cb: '#3b2a5c' }
+  ];
+  const NOTES = {};
+  WHITE.forEach(function (n) { NOTES[n.id] = n; });
+  BLACK.forEach(function (n) { NOTES[n.id] = n; });
+
+  const SONGS = [
+    {
+      id: 'star', emoji: '⭐', title: '반짝반짝 작은 별',
+      notes: ['C4', 'C4', 'G4', 'G4', 'A4', 'A4', 'G4', 'F4', 'F4', 'E4', 'E4', 'D4', 'D4', 'C4']
+    },
+    {
+      id: 'butterfly', emoji: '🦋', title: '나비야',
+      notes: ['G4', 'E4', 'E4', 'F4', 'D4', 'D4', 'C4', 'D4', 'E4', 'F4', 'G4', 'G4', 'G4']
+    },
+    {
+      id: 'school', emoji: '🔔', title: '학교 종',
+      notes: ['G4', 'G4', 'A4', 'A4', 'G4', 'G4', 'E4', 'G4', 'G4', 'E4', 'E4', 'D4']
+    },
+    {
+      id: 'bears', emoji: '🐻', title: '곰 세 마리',
+      notes: ['C4', 'C4', 'C4', 'C4', 'C4', 'E4', 'G4', 'G4', 'E4', 'C4', 'G4', 'G4', 'E4', 'G4', 'G4', 'E4', 'C4', 'C4', 'C4']
+    }
+  ];
+
+  /* ================= 저장소 (항목별 키) ================= */
+  function readInt(key, def) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw === null || raw === '') return def;
+      const n = Number(raw);
+      return Number.isFinite(n) ? Math.max(0, Math.floor(n)) : def;
+    } catch (e) { return def; }
+  }
+  function readStr(key, def) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw === null ? def : raw;
+    } catch (e) { return def; }
+  }
+  function save(key, value) {
+    try { localStorage.setItem(key, String(value)); } catch (e) {}
+  }
+
+  const store = {
+    hearts: readInt('piano_hearts', 0),
+    gems: readInt('piano_gems', 0),
+    level: Math.max(1, readInt('piano_level', 1)),
+    xp: readInt('piano_xp', 0),
+    soundOn: readStr('piano_sound', 'on') !== 'off',
+    tone: ['piano', 'xylo', 'musicbox'].indexOf(readStr('piano_tone', 'piano')) >= 0 ? readStr('piano_tone', 'piano') : 'piano',
+    showLabels: readStr('piano_show_labels', '1') !== '0'
+  };
+
+  function xpNeed(lv) { return 40 + (lv - 1) * 20; }
+  function readSongStars(id) {
+    const v = readInt('piano_stars_' + id, 0);
+    return Math.max(0, Math.min(3, v));
+  }
+  function saveSongStars(id, n) { save('piano_stars_' + id, n); }
+
+  /* ================= 오디오 ================= */
+  let audioCtx = null;
+  let masterGain = null;
+
+  function getCtx() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) {
+        audioCtx = new Ctx();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0.55;
+        masterGain.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === 'suspended' && audioCtx.resume) {
+        audioCtx.resume().catch(function () {});
+      }
+      return audioCtx;
+    } catch (e) { return null; }
+  }
+
+  function synthNote(freq, when, dur, tone, vol) {
+    if (!audioCtx || !masterGain) return;
+    vol = (typeof vol === 'number') ? vol : 1;
+    try {
+      const t = Math.max(when, audioCtx.currentTime + 0.001);
+      if (tone === 'xylo') {
+        const o = audioCtx.createOscillator();
+        o.type = 'sine';
+        o.frequency.value = freq;
+        const g = audioCtx.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.42 * vol, t + 0.004);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+        o.connect(g); g.connect(masterGain);
+        const o2 = audioCtx.createOscillator();
+        o2.type = 'sine';
+        o2.frequency.value = freq * 3.01;
+        const g2 = audioCtx.createGain();
+        g2.gain.setValueAtTime(0.0001, t);
+        g2.gain.linearRampToValueAtTime(0.10 * vol, t + 0.003);
+        g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+        o2.connect(g2); g2.connect(masterGain);
+        o.start(t); o.stop(t + 0.55);
+        o2.start(t); o2.stop(t + 0.12);
+      } else if (tone === 'musicbox') {
+        const parts = [[1, 0.34, 1.35], [2.0, 0.10, 0.72], [4.02, 0.05, 0.36]];
+        parts.forEach(function (p) {
+          const o = audioCtx.createOscillator();
+          o.type = 'sine';
+          o.frequency.value = freq * p[0];
+          const g = audioCtx.createGain();
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(p[1] * vol, t + 0.006);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + p[2]);
+          o.connect(g); g.connect(masterGain);
+          o.start(t); o.stop(t + p[2] + 0.05);
+        });
+      } else {
+        const pianoDur = Math.max(0.7, dur * 1.6);
+        const o1 = audioCtx.createOscillator();
+        o1.type = 'triangle';
+        o1.frequency.value = freq;
+        const g1 = audioCtx.createGain();
+        g1.gain.setValueAtTime(0.0001, t);
+        g1.gain.linearRampToValueAtTime(0.46 * vol, t + 0.012);
+        g1.gain.exponentialRampToValueAtTime(0.0001, t + pianoDur);
+        o1.connect(g1); g1.connect(masterGain);
+        const o2 = audioCtx.createOscillator();
+        o2.type = 'sine';
+        o2.frequency.value = freq * 2;
+        const g2 = audioCtx.createGain();
+        g2.gain.setValueAtTime(0.0001, t);
+        g2.gain.linearRampToValueAtTime(0.08 * vol, t + 0.01);
+        g2.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(0.35, dur * 0.7));
+        o2.connect(g2); g2.connect(masterGain);
+        o1.start(t); o1.stop(t + pianoDur + 0.08);
+        o2.start(t); o2.stop(t + Math.max(0.45, dur) + 0.05);
+      }
+    } catch (e) {}
+  }
+
+  function playNoteSound(noteId, delay, dur) {
+    if (!store.soundOn) return;
+    const n = NOTES[noteId];
+    if (!n) return;
+    const ctx = getCtx();
+    if (!ctx) return;
+    synthNote(n.freq, ctx.currentTime + (delay || 0) + 0.01, dur || 1.0, store.tone, 1);
+  }
+
+  function playJingle(kind) {
+    if (!store.soundOn) return;
+    const ctx = getCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime + 0.02;
+    if (kind === 'success') {
+      const seq = [[523.25, 0], [659.25, 0.09], [783.99, 0.18], [1046.5, 0.28]];
+      seq.forEach(function (p) { synthNote(p[0], now + p[1], 0.7, 'musicbox', 0.9); });
+    } else if (kind === 'levelup') {
+      const seq = [[523.25, 0], [659.25, 0.08], [783.99, 0.16], [1046.5, 0.24], [1318.5, 0.34]];
+      seq.forEach(function (p) { synthNote(p[0], now + p[1], 0.8, 'musicbox', 0.9); });
+    } else if (kind === 'oops') {
+      synthNote(329.63, now, 0.25, 'piano', 0.42);
+      synthNote(293.66, now + 0.13, 0.3, 'piano', 0.42);
+    }
+  }
+
+  function speak(text) {
+    if (!store.soundOn) return;
+    if (!('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ko-KR';
+      u.rate = 0.95;
+      u.pitch = 1.2;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  function cancelSpeech() {
+    if ('speechSynthesis' in window) {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
+  }
+
+  /* ================= DOM 참조 ================= */
+  const keyboard = document.getElementById('keyboard');
+  const fxLayer = document.getElementById('fxLayer');
+  const toastLayer = document.getElementById('toastLayer');
+  const overlay = document.getElementById('overlay');
+  const keyEls = {};
+
+  /* ================= 건반 만들기 ================= */
+  let targetArrow = null;
+
+  function buildKeyboard() {
+    WHITE.forEach(function (w) {
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.className = 'key white-key';
+      el.dataset.note = w.id;
+      el.style.setProperty('--c', w.c);
+      el.style.setProperty('--cs', w.cs);
+      el.style.setProperty('--cd', w.cd);
+      el.style.setProperty('--cb', w.cb);
+      el.setAttribute('aria-label', (w.high ? '높은 ' : '') + w.ko + ' 건반');
+
+      const band = document.createElement('span');
+      band.className = 'key-band';
+      el.appendChild(band);
+
+      if (w.high) {
+        const tag = document.createElement('span');
+        tag.className = 'key-high-tag';
+        tag.textContent = '높은';
+        el.appendChild(tag);
+      }
+      const name = document.createElement('span');
+      name.className = 'key-name';
+      name.textContent = w.ko;
+      el.appendChild(name);
+
+      keyboard.appendChild(el);
+      keyEls[w.id] = el;
+    });
+
+    BLACK.forEach(function (b) {
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.className = 'key black-key';
+      el.dataset.note = b.id;
+      el.style.left = 'calc(' + (b.boundary * 12.5) + '% - 3.7%)';
+      el.setAttribute('aria-label', b.ko + ' 건반');
+
+      const name = document.createElement('span');
+      name.className = 'key-name';
+      name.textContent = b.ko;
+      el.appendChild(name);
+
+      keyboard.appendChild(el);
+      keyEls[b.id] = el;
+    });
+
+    targetArrow = document.createElement('div');
+    targetArrow.className = 'target-arrow';
+    targetArrow.textContent = '👇';
+    targetArrow.hidden = true;
+    targetArrow.setAttribute('aria-hidden', 'true');
+    keyboard.appendChild(targetArrow);
+  }
+
+  /* ================= FX ================= */
+  const SPARK_EMOJI = ['✨', '⭐', '🎵', '💫', '🌟'];
+  const CONFETTI_EMOJI = ['⭐', '💖', '💎', '✨', '🌟', '🎉', '🎈', '💫'];
+
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function rand(min, max) { return min + Math.random() * (max - min); }
+
+  function spawnSparks(x, y, count) {
+    const n = count || 3;
+    for (let i = 0; i < n; i++) {
+      const s = document.createElement('span');
+      s.className = 'spark';
+      s.textContent = pick(SPARK_EMOJI);
+      s.style.left = (x + rand(-14, 14)) + 'px';
+      s.style.top = (y + rand(-8, 8)) + 'px';
+      s.style.fontSize = rand(14, 24).toFixed(0) + 'px';
+      s.style.setProperty('--dx', rand(-28, 28).toFixed(0) + 'px');
+      s.style.setProperty('--dy', rand(-78, -34).toFixed(0) + 'px');
+      fxLayer.appendChild(s);
+      (function (node) { setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 820); })(s);
+    }
+  }
+  function sparkAtKey(keyEl, count) {
+    if (!keyEl) return;
+    const r = keyEl.getBoundingClientRect();
+    spawnSparks(r.left + r.width / 2, r.top + r.height * 0.35, count || 3);
+  }
+  function sparkAtElement(el, count) {
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    spawnSparks(r.left + r.width / 2, r.top + r.height / 2, count || 6);
+  }
+  function fireConfetti(count) {
+    for (let i = 0; i < count; i++) {
+      const p = document.createElement('span');
+      p.className = 'confetti';
+      p.textContent = pick(CONFETTI_EMOJI);
+      p.style.left = rand(2, 96).toFixed(1) + 'vw';
+      p.style.fontSize = rand(16, 32).toFixed(0) + 'px';
+      p.style.animationDelay = rand(0, 0.35).toFixed(2) + 's';
+      p.style.animationDuration = rand(1.5, 2.4).toFixed(2) + 's';
+      fxLayer.appendChild(p);
+      (function (node) { setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 3300); })(p);
+    }
+  }
+  function showToast(text) {
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = text;
+    toastLayer.appendChild(el);
+    setTimeout(function () {
+      el.style.transition = 'opacity .3s ease, transform .3s ease';
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(-10px)';
+    }, 1500);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 1900);
+  }
+  function bump(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.remove('bump');
+    void el.offsetWidth;
+    el.classList.add('bump');
+  }
+  function wiggleKey(keyEl) {
+    if (!keyEl) return;
+    keyEl.classList.remove('wiggle');
+    void keyEl.offsetWidth;
+    keyEl.classList.add('wiggle');
+    setTimeout(function () { keyEl.classList.remove('wiggle'); }, 420);
+  }
+  function flashKey(noteId, cls, ms) {
+    const el = keyEls[noteId];
+    if (!el) return;
+    el.classList.add(cls);
+    setTimeout(function () { el.classList.remove(cls); }, ms);
+  }
+
+  /* ================= 보상 & 상태 ================= */
+  function addHearts(n) {
+    if (n <= 0) return;
+    store.hearts += n;
+    save('piano_hearts', store.hearts);
+    renderStats();
+    bump('heartPill');
+  }
+  function addGems(n) {
+    if (n <= 0) return;
+    store.gems += n;
+    save('piano_gems', store.gems);
+    renderStats();
+    bump('gemPill');
+  }
+  function addXp(n) {
+    if (n <= 0) return 0;
+    store.xp += n;
+    let ups = 0;
+    while (store.xp >= xpNeed(store.level)) {
+      store.xp -= xpNeed(store.level);
+      store.level += 1;
+      store.hearts += 1;
+      store.gems += 1;
+      ups += 1;
+    }
+    save('piano_xp', store.xp);
+    if (ups > 0) {
+      save('piano_level', store.level);
+      save('piano_hearts', store.hearts);
+      save('piano_gems', store.gems);
+      showToast('🎉 레벨 업! Lv.' + store.level + ' · 💖+1 💎+1');
+      playJingle('levelup');
+      fireConfetti(16);
+      bump('levelPill');
+      bump('heartPill');
+      bump('gemPill');
+      if (currentMode === 'quiz') { renderQuiz(); }
+    }
+    renderStats();
+    return ups;
+  }
+
+  function renderStats() {
+    document.getElementById('lvlVal').textContent = String(store.level);
+    document.getElementById('heartVal').textContent = String(store.hearts);
+    document.getElementById('gemVal').textContent = String(store.gems);
+    const st = document.getElementById('soundToggle');
+    st.textContent = store.soundOn ? '🔊' : '🔇';
+    st.setAttribute('aria-label', store.soundOn ? '소리 끄기' : '소리 켜기');
+    st.setAttribute('aria-pressed', store.soundOn ? 'true' : 'false');
+
+    document.querySelectorAll('.tone-btn').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.tone === store.tone);
+    });
+    const lb = document.getElementById('btnLabels');
+    lb.textContent = store.showLabels ? '계이름 숨기기' : '계이름 보이기';
+    lb.setAttribute('aria-pressed', store.showLabels ? 'true' : 'false');
+    keyboard.classList.toggle('hide-labels', !store.showLabels);
+  }
+
+  /* ================= 자유 연주 ================= */
+  let freeBeads = [];
+  function addFreeBead(noteId) {
+    freeBeads.push(noteId);
+    if (freeBeads.length > 12) freeBeads.shift();
+    renderFreeBeads();
+  }
+  function renderFreeBeads() {
+    const wrap = document.getElementById('freeBeads');
+    const empty = document.getElementById('freeEmpty');
+    wrap.innerHTML = '';
+    empty.hidden = freeBeads.length > 0;
+    freeBeads.forEach(function (id, i) {
+      const n = NOTES[id];
+      if (!n) return;
+      const b = document.createElement('span');
+      b.className = 'bead' + (i === freeBeads.length - 1 ? ' new' : '');
+      b.style.setProperty('--c', n.c);
+      b.style.setProperty('--cs', n.cs);
+      b.style.setProperty('--cd', n.cd);
+      b.textContent = n.ko;
+      wrap.appendChild(b);
+    });
+  }
+
+  /* ================= 동요 따라 치기 ================= */
+  let songIdx = 0;
+  let songPos = 0;
+  let songMistakes = 0;
+  let songDone = false;
+  let songHintTimer = null;
+  let previewTimers = [];
+  let previewing = false;
+  let previewToken = 0;
+
+  function defaultSongHint() {
+    if (songDone) return '🎉 다 쳤어요! 다른 동요도 골라 봐!';
+    return '👇 반짝이는 건반을 눌러 보세요!';
+  }
+  function setSongHint(text, revertMs) {
+    const el = document.getElementById('songHint');
+    el.textContent = text;
+    if (songHintTimer) { clearTimeout(songHintTimer); songHintTimer = null; }
+    if (revertMs) {
+      songHintTimer = setTimeout(function () {
+        el.textContent = defaultSongHint();
+        songHintTimer = null;
+      }, revertMs);
+    }
+  }
+
+  function updateListenBtn() {
+    const btn = document.getElementById('btnListen');
+    btn.textContent = previewing ? '⏹ 멈추기' : '🔊 노래 듣기';
+    btn.classList.toggle('playing', previewing);
+  }
+  function stopPreview() {
+    previewToken++;
+    previewTimers.forEach(function (t) { clearTimeout(t); });
+    previewTimers = [];
+    previewing = false;
+    document.querySelectorAll('.key.playing').forEach(function (k) { k.classList.remove('playing'); });
+    updateListenBtn();
+    if (currentMode === 'song') updateSongTarget();
+  }
+  function playSongPreview() {
+    if (previewing) { stopPreview(); return; }
+    if (!store.soundOn) { showToast('🔇 소리를 켜야 노래가 들려요!'); return; }
+    const ctx = getCtx();
+    if (!ctx) { showToast('이 기기에서는 소리를 낼 수 없어요 🥲'); return; }
+
+    clearTarget();
+    const song = SONGS[songIdx];
+    const beat = 0.42;
+    previewing = true;
+    updateListenBtn();
+    const token = ++previewToken;
+    const t0 = ctx.currentTime + 0.06;
+    let t = 0;
+    song.notes.forEach(function (nid, i) {
+      const n = NOTES[nid];
+      if (!n) return;
+      const isLast = i === song.notes.length - 1;
+      const dur = isLast ? 0.85 : beat * 0.92;
+      synthNote(n.freq, t0 + t, dur, store.tone, 0.95);
+      const ms = (t + 0.03) * 1000;
+      const tm = setTimeout(function () {
+        if (token !== previewToken) return;
+        flashKey(nid, 'playing', 260);
+        const dot = document.querySelectorAll('#songSeq .seq-dot')[i];
+        if (dot) {
+          document.querySelectorAll('#songSeq .seq-dot.current').forEach(function (d) { d.classList.remove('current'); });
+          dot.classList.add('current');
+        }
+      }, ms);
+      previewTimers.push(tm);
+      t += isLast ? 0.9 : beat;
+    });
+    const endTimer = setTimeout(function () {
+      if (token !== previewToken) return;
+      previewing = false;
+      previewTimers = [];
+      updateListenBtn();
+      renderSongPanel();
+      updateSongTarget();
+    }, (t + 0.12) * 1000);
+    previewTimers.push(endTimer);
+  }
+
+  function renderSongChips() {
+    const wrap = document.getElementById('songChips');
+    wrap.innerHTML = '';
+    SONGS.forEach(function (song, i) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'song-chip' + (i === songIdx ? ' active' : '');
+      btn.dataset.song = song.id;
+      const stars = readSongStars(song.id);
+      let starHtml = '<span class="chip-star">';
+      for (let s = 0; s < 3; s++) {
+        starHtml += '<span class="' + (s < stars ? '' : 'off') + '">★</span>';
+      }
+      starHtml += '</span>';
+      btn.innerHTML = '<span>' + song.emoji + '</span><span>' + song.title + '</span>' + starHtml;
+      btn.addEventListener('click', function () {
+        getCtx();
+        loadSong(i);
+      });
+      wrap.appendChild(btn);
+    });
+  }
+
+  function renderSongPanel() {
+    const song = SONGS[songIdx];
+    document.getElementById('songTitle').textContent = song.emoji + ' ' + song.title;
+    document.getElementById('songProgress').textContent = songPos + ' / ' + song.notes.length;
+
+    const best = readSongStars(song.id);
+    const starsEl = document.getElementById('songStars');
+    starsEl.innerHTML = '';
+    for (let s = 0; s < 3; s++) {
+      const sp = document.createElement('span');
+      sp.className = s < best ? 'on' : 'off';
+      sp.textContent = '★';
+      starsEl.appendChild(sp);
+    }
+
+    const seq = document.getElementById('songSeq');
+    seq.innerHTML = '';
+    song.notes.forEach(function (nid, i) {
+      const n = NOTES[nid];
+      const dot = document.createElement('span');
+      dot.className = 'seq-dot' + (i < songPos ? ' done' : '') + (!songDone && i === songPos && !previewing ? ' current' : '');
+      if (n) {
+        dot.style.setProperty('--c', n.c);
+        dot.style.setProperty('--cs', n.cs);
+        dot.style.setProperty('--cd', n.cd);
+        dot.textContent = n.ko;
+      }
+      seq.appendChild(dot);
+    });
+
+    if (!songHintTimer) setSongHint(defaultSongHint());
+  }
+
+  function clearTarget() {
+    document.querySelectorAll('.key.target').forEach(function (k) { k.classList.remove('target'); });
+    if (targetArrow) targetArrow.hidden = true;
+  }
+
+  function updateSongTarget() {
+    clearTarget();
+    if (currentMode !== 'song' || songDone || previewing) return;
+    const song = SONGS[songIdx];
+    const nid = song.notes[songPos];
+    if (!nid) return;
+    const el = keyEls[nid];
+    if (el) el.classList.add('target');
+    const n = NOTES[nid];
+    if (targetArrow && n) {
+      let pct;
+      if (typeof n.col === 'number') pct = (n.col + 0.5) * 12.5;
+      else pct = n.boundary * 12.5;
+      targetArrow.style.left = pct + '%';
+      targetArrow.hidden = false;
+    }
+  }
+
+  function loadSong(idx) {
+    stopPreview();
+    if (songHintTimer) { clearTimeout(songHintTimer); songHintTimer = null; }
+    songIdx = Math.max(0, Math.min(SONGS.length - 1, idx));
+    songPos = 0;
+    songMistakes = 0;
+    songDone = false;
+    updateListenBtn();
+    renderSongChips();
+    renderSongPanel();
+    updateSongTarget();
+  }
+
+  function handleSongPress(noteId, keyEl) {
+    if (songDone) return;
+    if (previewing) stopPreview();
+    const song = SONGS[songIdx];
+    const expect = song.notes[songPos];
+    if (noteId === expect) {
+      songPos += 1;
+      addXp(2);
+      sparkAtKey(keyEl, 3);
+      if (songPos >= song.notes.length) {
+        completeSong();
+      } else {
+        renderSongPanel();
+        setSongHint('좋아! 👇 반짝이는 건반을 눌러 봐!', 1100);
+        updateSongTarget();
+      }
+    } else {
+      songMistakes += 1;
+      wiggleKey(keyEl);
+      playJingle('oops');
+      setSongHint('앗! 👇 반짝이는 건반을 다시 눌러 보자 💛', 1600);
+      setTimeout(function () {
+        if (currentMode === 'song' && !previewing && !songDone && song.notes[songPos] === expect) {
+          playNoteSound(expect, 0, 0.9);
+        }
+      }, 420);
+    }
+  }
+
+  function completeSong() {
+    songDone = true;
+    stopPreview();
+    const song = SONGS[songIdx];
+    const stars = songMistakes === 0 ? 3 : (songMistakes <= 2 ? 2 : 1);
+    const prev = readSongStars(song.id);
+    const best = Math.max(prev, stars);
+    if (stars > prev) saveSongStars(song.id, stars);
+
+    clearTarget();
+    renderSongPanel();
+    renderSongChips();
+    addHearts(2);
+    addGems(1);
+    addXp(20);
+    playJingle('success');
+    fireConfetti(34);
+    speak('참 잘했어요!');
+    openSongOverlay(song, stars, best);
+  }
+
+  function openSongOverlay(song, stars, best) {
+    document.getElementById('overlayTitle').textContent = song.emoji + ' ' + song.title + ' 완성!';
+    const starsEl = document.getElementById('overlayStars');
+    starsEl.innerHTML = '';
+    for (let i = 0; i < 3; i++) {
+      const sp = document.createElement('span');
+      sp.className = 'star' + (i < stars ? '' : ' dim');
+      sp.textContent = '★';
+      sp.style.animationDelay = (0.12 + i * 0.16) + 's';
+      starsEl.appendChild(sp);
+    }
+    document.getElementById('overlaySub').textContent =
+      stars === 3 ? '틀린 곳 없이 반짝반짝! 정말 잘했어요!' :
+      (stars === 2 ? '거의 다 맞혔어요! 멋져요!' : '끝까지 해냈어요! 최고예요!');
+    document.getElementById('overlayRewards').textContent = '💖 +2  ·  💎 +1  ·  ⭐ 최고 별 ' + best + '개';
+    overlay.hidden = false;
+  }
+  function closeOverlay() {
+    overlay.hidden = true;
+  }
+
+  /* ================= 소리 맞추기 ================= */
+  const quiz = { notes: [], pressed: [], stage: 0, combo: 0, locked: false };
+  let quizTimers = [];
+  let quizSeq = 0;
+
+  function resetQuizTimers() {
+    quizSeq += 1;
+    quizTimers.forEach(function (t) { clearTimeout(t); });
+    quizTimers = [];
+  }
+  function quizSpec() {
+    const lv = store.level;
+    if (lv <= 1) return { len: 1, pool: WHITE.slice(0, 5), badge: '귀 열기 Lv.1 · 한 음 (도~솔)' };
+    if (lv === 2) return { len: 1, pool: WHITE.slice(0, 8), badge: '귀 열기 Lv.2 · 한 음 (도~높은도)' };
+    return { len: 2, pool: WHITE.slice(0, 8), badge: '귀 열기 Lv.' + lv + ' · 두 음 순서!' };
+  }
+
+  function setQuizFeedback(text, type) {
+    const el = document.getElementById('quizFeedback');
+    el.textContent = text;
+    el.className = 'quiz-feedback' + (type ? ' ' + type : '');
+  }
+
+  function renderQuizSlots() {
+    const wrap = document.getElementById('quizSlots');
+    wrap.innerHTML = '';
+    const len = quiz.notes.length;
+    for (let i = 0; i < len; i++) {
+      if (i > 0) {
+        const ar = document.createElement('span');
+        ar.className = 'slot-arrow';
+        ar.textContent = '→';
+        wrap.appendChild(ar);
+      }
+      const s = document.createElement('span');
+      s.className = 'slot';
+      const pressedId = quiz.pressed[i];
+      if (pressedId) {
+        const n = NOTES[pressedId];
+        s.classList.add(pressedId === quiz.notes[i] ? 'ok' : 'bad');
+        if (n) {
+          s.style.setProperty('--c', n.c);
+          s.style.setProperty('--cs', n.cs);
+          s.style.setProperty('--cd', n.cd);
+          s.textContent = n.ko;
+        }
+      } else {
+        s.textContent = '?';
+      }
+      wrap.appendChild(s);
+    }
+  }
+
+  function renderQuiz() {
+    const spec = quizSpec();
+    document.getElementById('quizLevelBadge').textContent = spec.badge;
+    document.getElementById('quizPrompt').textContent =
+      quiz.notes.length === 1 ? '어떤 소리일까요?' : '두 소리를 순서대로 눌러 보세요!';
+    const combo = document.getElementById('quizCombo');
+    if (quiz.combo >= 2) {
+      combo.textContent = '🔥 연속 ' + quiz.combo + '개!';
+      combo.classList.add('show');
+    } else {
+      combo.textContent = '';
+      combo.classList.remove('show');
+    }
+    renderQuizSlots();
+  }
+
+  function playQuizQuestion() {
+    const prompt = document.getElementById('quizPrompt');
+    if (!store.soundOn) { prompt.classList.remove('playing'); return; }
+    const ctx = getCtx();
+    if (!ctx) return;
+    const gap = 0.66;
+    const t0 = ctx.currentTime + 0.06;
+    quiz.notes.forEach(function (nid, i) {
+      const n = NOTES[nid];
+      if (n) synthNote(n.freq, t0 + i * gap, 0.9, store.tone, 1);
+    });
+    prompt.classList.add('playing');
+    const my = quizSeq;
+    const tm = setTimeout(function () {
+      if (my !== quizSeq) return;
+      prompt.classList.remove('playing');
+    }, quiz.notes.length * gap * 1000 + 120);
+    quizTimers.push(tm);
+  }
+
+  function queueQuizSpeech() {
+    const gap = 0.66;
+    const wait = quiz.notes.length * gap * 1000 + 260;
+    const my = quizSeq;
+    const tm = setTimeout(function () {
+      if (my !== quizSeq || currentMode !== 'quiz') return;
+      speak(quiz.notes.length === 1 ? '어떤 소리였을까요?' : '두 소리를 순서대로 눌러 보세요');
+    }, wait);
+    quizTimers.push(tm);
+  }
+
+  function newQuizQuestion(opts) {
+    opts = opts || {};
+    resetQuizTimers();
+    cancelSpeech();
+    document.getElementById('quizPrompt').classList.remove('playing');
+    const spec = quizSpec();
+    const pool = spec.pool;
+    const picked = [];
+    let guard = 0;
+    while (picked.length < spec.len && guard < 100) {
+      guard += 1;
+      const id = pool[Math.floor(Math.random() * pool.length)].id;
+      if (spec.len === 2 && picked.length === 1 && id === picked[0]) continue;
+      picked.push(id);
+    }
+    quiz.notes = picked;
+    quiz.pressed = [];
+    quiz.stage = 0;
+    quiz.locked = false;
+    renderQuiz();
+    setQuizFeedback('', '');
+    if (opts.autoplay) {
+      getCtx();
+      playQuizQuestion();
+      if (opts.speak) queueQuizSpeech();
+    }
+  }
+
+  function quizCorrect() {
+    quiz.locked = true;
+    quiz.combo += 1;
+    renderQuiz();
+    setQuizFeedback('정답이야! 참 잘했어요! 🎉', 'correct');
+    playJingle('success');
+    sparkAtElement(document.getElementById('quizSlots'), 8);
+    addHearts(1);
+    addXp(10);
+    if (quiz.combo % 3 === 0) {
+      addGems(1);
+      showToast('💎 연속 ' + quiz.combo + '개 보너스!');
+    }
+    const my = quizSeq;
+    const tm = setTimeout(function () {
+      if (my !== quizSeq || currentMode !== 'quiz') return;
+      quiz.combo = quiz.combo; // keep combo
+      const keepCombo = quiz.combo;
+      newQuizQuestion({ autoplay: true, speak: false });
+      quiz.combo = keepCombo;
+      renderQuiz();
+    }, 1400);
+    quizTimers.push(tm);
+  }
+
+  function quizWrong(keyEl) {
+    quiz.combo = 0;
+    quiz.locked = true;
+    wiggleKey(keyEl);
+    playJingle('oops');
+    setQuizFeedback('앗, 다시 들어볼까요? 🎧', 'oops');
+    renderQuiz();
+    const my = quizSeq;
+    const tm = setTimeout(function () {
+      if (my !== quizSeq || currentMode !== 'quiz') return;
+      quiz.stage = 0;
+      quiz.pressed = [];
+      quiz.locked = false;
+      renderQuiz();
+      setQuizFeedback('잘 들어 보아요 🎧', '');
+      getCtx();
+      playQuizQuestion();
+    }, 1100);
+    quizTimers.push(tm);
+  }
+
+  function handleQuizPress(noteId, keyEl) {
+    if (quiz.locked) return;
+    const expect = quiz.notes[quiz.stage];
+    if (!expect) return;
+    quiz.pressed.push(noteId);
+    if (noteId === expect) {
+      quiz.stage += 1;
+      if (quiz.stage >= quiz.notes.length) {
+        quizCorrect();
+      } else {
+        renderQuiz();
+        setQuizFeedback('좋아! 다음 소리는? 🎧', 'good');
+      }
+    } else {
+      quizWrong(keyEl);
+    }
+  }
+
+  /* ================= 모드 전환 ================= */
+  let currentMode = 'free';
+  const TIPS = {
+    free: '🎵 건반을 눌러 마음대로 연주해요!',
+    song: '👇 반짝이는 건반을 차례대로 눌러요!',
+    quiz: '👂 들은 소리와 같은 건반을 눌러요!'
+  };
+
+  function updateListenBtnSafe() { updateListenBtn(); }
+
+  function setMode(mode) {
+    if (['free', 'song', 'quiz'].indexOf(mode) < 0) mode = 'free';
+    currentMode = mode;
+    document.querySelectorAll('.mode-tab').forEach(function (b) {
+      const on = b.dataset.mode === mode;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    document.querySelectorAll('.panel').forEach(function (p) {
+      p.classList.toggle('active', p.id === 'panel-' + mode);
+    });
+    stopPreview();
+    resetQuizTimers();
+    cancelSpeech();
+    clearTarget();
+    document.getElementById('keybarTip').textContent = TIPS[mode];
+
+    if (mode === 'song') {
+      loadSong(songIdx);
+    } else if (mode === 'quiz') {
+      newQuizQuestion({ autoplay: true, speak: true });
+    }
+  }
+
+  /* ================= 건반 입력 ================= */
+  function pressNote(noteId, keyEl, ev) {
+    const n = NOTES[noteId];
+    if (!n) return;
+    getCtx();
+
+    if (keyEl) {
+      keyEl.classList.add('pressed');
+      setTimeout(function () { keyEl.classList.remove('pressed'); }, 140);
+    }
+
+    let x, y;
+    if (ev && typeof ev.clientX === 'number' && (ev.clientX > 0 || ev.clientY > 0)) {
+      x = ev.clientX; y = ev.clientY;
+    } else if (keyEl) {
+      const r = keyEl.getBoundingClientRect();
+      x = r.left + r.width / 2; y = r.top + r.height * 0.4;
+    } else { x = window.innerWidth / 2; y = window.innerHeight / 2; }
+    spawnSparks(x, y, 3);
+
+    if (store.soundOn) playNoteSound(noteId, 0, 1.0);
+
+    if (currentMode === 'free') {
+      addFreeBead(noteId);
+    } else if (currentMode === 'song') {
+      handleSongPress(noteId, keyEl);
+    } else if (currentMode === 'quiz') {
+      handleQuizPress(noteId, keyEl);
+    }
+  }
+
+  keyboard.addEventListener('pointerdown', function (e) {
+    const k = e.target && e.target.closest ? e.target.closest('.key') : null;
+    if (!k) return;
+    e.preventDefault();
+    pressNote(k.dataset.note, k, e);
+  }, { passive: false });
+  keyboard.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+  const KEYMAP = {
+    KeyA: 'C4', KeyW: 'C#4', KeyS: 'D4', KeyE: 'D#4', KeyD: 'E4',
+    KeyF: 'F4', KeyT: 'F#4', KeyG: 'G4', KeyY: 'G#4', KeyH: 'A4',
+    KeyU: 'A#4', KeyJ: 'B4', KeyK: 'C5'
+  };
+  window.addEventListener('keydown', function (e) {
+    if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+    const nid = KEYMAP[e.code];
+    if (!nid) return;
+    e.preventDefault();
+    pressNote(nid, keyEls[nid], null);
+  });
+
+  /* ================= 버튼 연결 ================= */
+  document.querySelectorAll('.mode-tab').forEach(function (b) {
+    b.addEventListener('click', function () {
+      getCtx();
+      setMode(b.dataset.mode);
+    });
+  });
+
+  document.querySelectorAll('.tone-btn').forEach(function (b) {
+    b.addEventListener('click', function () {
+      store.tone = b.dataset.tone;
+      save('piano_tone', store.tone);
+      if (previewing) stopPreview();
+      renderStats();
+      getCtx();
+      playNoteSound('C5', 0, 0.8);
+    });
+  });
+
+  document.getElementById('soundToggle').addEventListener('click', function () {
+    store.soundOn = !store.soundOn;
+    save('piano_sound', store.soundOn ? 'on' : 'off');
+    if (!store.soundOn) {
+      stopPreview();
+      cancelSpeech();
+      if (audioCtx && audioCtx.suspend) { try { audioCtx.suspend(); } catch (e) {} }
+    } else {
+      getCtx();
+      playNoteSound('C5', 0, 0.6);
+    }
+    renderStats();
+  });
+
+  document.getElementById('btnLabels').addEventListener('click', function () {
+    store.showLabels = !store.showLabels;
+    save('piano_show_labels', store.showLabels ? '1' : '0');
+    renderStats();
+  });
+
+  document.getElementById('btnListen').addEventListener('click', function () {
+    getCtx();
+    playSongPreview();
+  });
+
+  document.getElementById('btnQuizReplay').addEventListener('click', function () {
+    if (!store.soundOn) { showToast('🔇 소리를 켜야 들려요!'); return; }
+    getCtx();
+    playQuizQuestion();
+  });
+  document.getElementById('btnQuizNew').addEventListener('click', function () {
+    getCtx();
+    newQuizQuestion({ autoplay: true, speak: false });
+  });
+
+  document.getElementById('btnReplaySong').addEventListener('click', function () {
+    closeOverlay();
+    loadSong(songIdx);
+  });
+  document.getElementById('btnCloseOverlay').addEventListener('click', function () {
+    closeOverlay();
+  });
+  overlay.addEventListener('click', function (e) {
+    if (e.target === overlay) closeOverlay();
+  });
+
+  /* ================= 시작 ================= */
+  buildKeyboard();
+  renderStats();
+  renderFreeBeads();
+  renderSongChips();
+  updateListenBtn();
+  setMode('free');
+
+  // 테스트·확인용 읽기 전용 상태 노출
+  window.__pianoDebug = function () {
+    const song = SONGS[songIdx];
+    return {
+      mode: currentMode,
+      store: { hearts: store.hearts, gems: store.gems, level: store.level, xp: store.xp, soundOn: store.soundOn, tone: store.tone, showLabels: store.showLabels },
+      freeBeads: freeBeads.slice(),
+      song: { idx: songIdx, id: song.id, pos: songPos, len: song.notes.length, done: songDone, mistakes: songMistakes, target: songDone ? null : song.notes[songPos], stars: readSongStars(song.id), previewing: previewing },
+      quiz: { notes: quiz.notes.slice(), pressed: quiz.pressed.slice(), stage: quiz.stage, combo: quiz.combo, locked: quiz.locked, badge: quizSpec().badge, len: quizSpec().len }
+    };
+  };
+})();
+</script>
+</body>
+</html>

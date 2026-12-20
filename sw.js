@@ -1,12 +1,14 @@
 // Lightweight network-first service worker for Chaea games.
 // Online: always fetch fresh files from GitHub Pages (so updates show right away).
 // Offline: fall back to the last saved copy.
-const CACHE = 'chaea-games-v1';
+const CACHE = 'chaea-games-v2';
 const CORE = [
   './',
   './index.html',
   './quiz/',
   './play/',
+  './piano/',
+  './piano/index.html',
   './play/room_bg.jpg',
   './play/doll_pink.png',
   './play/doll_sky.png',
