@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#8ab8ff">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<title>채아의 반짝 두뇌 게임</title>
+<style>
+  :root {
+    --bg: #f4f9ff;
+    --card: #ffffff;
+    --border: #d8e7fb;
+    --text: #2a3342;
+    --muted: #6e7f98;
+    --pink: #ff6e9c;
+    --pink-soft: #ffe4ee;
+    --mint: #2ec4a0;
+    --mint-soft: #dcf8f0;
+    --yellow: #ffb62e;
+    --yellow-soft: #fff2cc;
+    --sky: #4ba3ff;
+    --sky-soft: #e2f0ff;
+    --lavender: #9170ff;
+    --lavender-soft: #eee8ff;
+    --shadow: 0 8px 20px rgba(42, 68, 110, 0.08);
+    --radius: 22px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1a212e;
+      --card: #242d3d;
+      --border: #3a4861;
+      --text: #f4f8ff;
+      --muted: #aab8cf;
+      --pink: #ff7ea8;
+      --pink-soft: #4d2a3a;
+      --mint: #4ad9b8;
+      --mint-soft: #21443c;
+      --yellow: #ffc54d;
+      --yellow-soft: #4a3c1d;
+      --sky: #6cc0ff;
+      --sky-soft: #213a4f;
+      --lavender: #b399ff;
+      --lavender-soft: #352b52;
+      --shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+    }
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    min-height: 100%; overflow-x: hidden;
+  }
+
+  body {
+    padding: 16px 16px calc(28px + env(safe-area-inset-bottom));
+    background-image:
+      radial-gradient(circle at 10% 8%, var(--sky-soft) 0%, transparent 32%),
+      radial-gradient(circle at 90% 14%, var(--lavender-soft) 0%, transparent 30%);
+  }
+
+  .app { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--card); border: 2px solid var(--border);
+    border-radius: 24px; padding: 12px 14px; box-shadow: var(--shadow);
+  }
+
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand-badge {
+    width: 40px; height: 40px; border-radius: 14px;
+    background: linear-gradient(135deg, var(--sky), var(--lavender));
+    display: grid; place-items: center; font-size: 20px; flex-shrink: 0;
+  }
+  .brand-title { font-family: 'Jua', sans-serif; font-size: 19px; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand-sub { font-size: 11.5px; color: var(--muted); margin: 2px 0 0; }
+
+  .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .stat-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    border-radius: 999px; padding: 5px 10px;
+    font-family: 'Jua', sans-serif; font-size: 14.5px;
+    border: 2px solid transparent; cursor: pointer; color: var(--text);
+  }
+  .star-pill { background: var(--yellow-soft); border-color: var(--yellow); }
+  .gem-pill { background: var(--pink-soft); border-color: var(--pink); }
+  .icon-btn {
+    width: 38px; height: 38px; border-radius: 50%;
+    border: 2px solid var(--border); background: var(--bg); color: var(--text);
+    display: grid; place-items: center; cursor: pointer; font-size: 17px;
+  }
+
+  .screen { display: none; flex-direction: column; gap: 14px; }
+  .screen.active { display: flex; }
+
+  .treasure-banner {
+    background: linear-gradient(135deg, var(--pink-soft), var(--lavender-soft));
+    border: 2px solid #ffb8d0; border-radius: var(--radius);
+    padding: 14px 16px; box-shadow: var(--shadow);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    cursor: pointer; text-align: left; color: var(--text);
+  }
+  .treasure-left { display: flex; align-items: center; gap: 12px; }
+  .treasure-icon {
+    width: 46px; height: 46px; border-radius: 15px; background: var(--card);
+    border: 2px solid #ffb8d0; display: grid; place-items: center; font-size: 24px; flex-shrink: 0;
+  }
+  .treasure-left h2 { font-family: 'Jua', sans-serif; font-size: 17.5px; margin: 0 0 2px; }
+  .treasure-left p { margin: 0; font-size: 12.5px; color: var(--muted); }
+  .treasure-arrow {
+    font-family: 'Jua', sans-serif; font-size: 13.5px;
+    padding: 6px 11px; border-radius: 999px; background: var(--card); border: 1.5px solid #ffb8d0; flex-shrink: 0;
+  }
+
+  .game-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  @media (max-width: 460px) { .game-grid { grid-template-columns: 1fr; } }
+
+  .game-card {
+    border: 2.5px solid var(--border); background: var(--card);
+    border-radius: var(--radius); padding: 17px 15px;
+    text-align: left; cursor: pointer; box-shadow: var(--shadow);
+    display: flex; flex-direction: column; gap: 9px; color: var(--text);
+  }
+  .game-card:active { transform: scale(0.97); }
+  .game-card.c-pink { background: linear-gradient(180deg, var(--card) 55%, var(--pink-soft) 100%); border-color: #ffc2d5; }
+  .game-card.c-mint { background: linear-gradient(180deg, var(--card) 55%, var(--mint-soft) 100%); border-color: #a9ecd9; }
+  .game-card.c-yellow { background: linear-gradient(180deg, var(--card) 55%, var(--yellow-soft) 100%); border-color: #ffe094; }
+  .game-card.c-lavender { background: linear-gradient(180deg, var(--card) 55%, var(--lavender-soft) 100%); border-color: #cfc1ff; }
+
+  .game-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .game-icon-wrap {
+    width: 50px; height: 50px; border-radius: 16px;
+    display: grid; place-items: center; background: var(--bg); border: 2px solid var(--border); font-size: 26px;
+  }
+  .badge-col { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .lv-badge { font-family: 'Jua', sans-serif; font-size: 13px; padding: 3px 10px; border-radius: 999px; background: var(--sky); color: #fff; }
+  .game-tag { font-size: 11.5px; font-weight: 700; padding: 4px 9px; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1.5px solid var(--border); }
+  .game-card h3 { font-family: 'Jua', sans-serif; font-size: 19px; margin: 0; }
+  .game-card p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.45; }
+
+  .game-header {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: var(--card); border: 2px solid var(--border);
+    border-radius: 20px; padding: 10px 14px; box-shadow: var(--shadow);
+  }
+  .back-btn {
+    border: none; background: var(--sky-soft); color: var(--text);
+    font-family: 'Jua', sans-serif; font-size: 15px; padding: 8px 13px; border-radius: 14px; cursor: pointer;
+  }
+  .game-title-inline { font-family: 'Jua', sans-serif; font-size: 18px; margin: 0; }
+  .lv-pill-header {
+    font-family: 'Jua', sans-serif; font-size: 14px; padding: 5px 11px; border-radius: 999px;
+    background: var(--lavender-soft); border: 1.5px solid var(--lavender);
+  }
+
+  .game-stage {
+    background: var(--card); border: 2px solid var(--border);
+    border-radius: var(--radius); padding: 18px 15px; box-shadow: var(--shadow);
+    display: flex; flex-direction: column; gap: 15px;
+  }
+
+  /* Speak button next to questions */
+  .prompt-head {
+    display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+  }
+  .speak-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    border: 2px solid var(--sky); background: var(--sky-soft); color: var(--text);
+    font-family: 'Jua', sans-serif; font-size: 14.5px;
+    padding: 6px 12px; border-radius: 999px; cursor: pointer;
+    transition: transform 0.12s ease;
+  }
+  .speak-btn:active { transform: scale(0.93); }
+  .speak-btn.speaking { background: var(--sky); color: #fff; }
+
+  .pill-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .mode-pill {
+    border: 2px solid var(--border); background: var(--bg); color: var(--text);
+    font-family: 'Jua', sans-serif; font-size: 14px; padding: 7px 13px; border-radius: 999px; cursor: pointer;
+  }
+  .mode-pill.active { background: var(--sky); border-color: var(--sky); color: #fff; }
+
+  .status-line { text-align: center; font-family: 'Jua', sans-serif; font-size: 17px; margin: 0; }
+  .sub-hint { text-align: center; font-size: 13px; color: var(--muted); margin: 0; }
+
+  .memory-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; max-width: 440px; width: 100%; margin: 0 auto; }
+  .mem-card {
+    aspect-ratio: 1 / 1.06; border-radius: 16px; border: 2.5px solid var(--border);
+    background: linear-gradient(145deg, var(--sky-soft), var(--lavender-soft));
+    cursor: pointer; display: grid; place-items: center; font-size: 30px; user-select: none;
+  }
+  .mem-card .cb { font-family: 'Jua', sans-serif; font-size: 24px; color: var(--sky); }
+  .mem-card .cf { display: none; }
+  .mem-card.open, .mem-card.matched { background: var(--bg); border-color: var(--sky); }
+  .mem-card.matched { background: var(--mint-soft); border-color: var(--mint); animation: pop 0.3s ease; }
+  .mem-card.open .cb, .mem-card.matched .cb { display: none; }
+  .mem-card.open .cf, .mem-card.matched .cf { display: block; }
+
+  .quiz-prompt-box {
+    background: var(--bg); border: 2px dashed var(--border); border-radius: 20px;
+    padding: 18px 12px; display: flex; flex-direction: column; align-items: center; gap: 12px;
+  }
+  .pattern-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 7px; }
+  .pattern-slot {
+    width: 48px; height: 48px; border-radius: 14px; background: var(--card);
+    border: 2px solid var(--border); display: grid; place-items: center; font-size: 27px;
+  }
+  .pattern-slot.mystery { border: 2.5px dashed var(--pink); background: var(--pink-soft); font-family: 'Jua', sans-serif; color: var(--pink); }
+
+  .choice-grid-4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; max-width: 420px; width: 100%; margin: 0 auto; }
+  .choice-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 420px; width: 100%; margin: 0 auto; }
+
+  .big-choice {
+    min-height: 82px; border-radius: 20px; border: 2.5px solid var(--border);
+    background: var(--bg); color: var(--text); font-family: 'Jua', sans-serif; font-size: 28px;
+    cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 8px;
+  }
+  .big-choice:active { transform: scale(0.95); }
+  .big-choice.correct { background: var(--mint-soft); border-color: var(--mint); animation: pop 0.3s ease; }
+  .big-choice.wrong { background: var(--pink-soft); border-color: var(--pink); }
+
+  .count-stage { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; max-width: 360px; }
+  .count-item { font-size: 33px; line-height: 1; }
+  .math-plus { font-family: 'Jua', sans-serif; font-size: 26px; color: var(--pink); margin: 0 4px; }
+
+  .gem-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; max-width: 320px; width: 100%; margin: 0 auto; }
+  .gem-btn {
+    aspect-ratio: 1 / 1; border-radius: 26px; border: 3px solid transparent; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    font-family: 'Jua', sans-serif; font-size: 17px; color: #fff; opacity: 0.78;
+  }
+  .gem-btn.lit { opacity: 1; transform: scale(1.05); box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.75), 0 12px 24px rgba(0, 0, 0, 0.2); }
+  .gem-pink { background: linear-gradient(145deg, #ff7aa2, #ff4d82); }
+  .gem-yellow { background: linear-gradient(145deg, #ffd04d, #f59e0b); }
+  .gem-mint { background: linear-gradient(145deg, #42dfb8, #14b890); }
+  .gem-sky { background: linear-gradient(145deg, #6cc0ff, #2d8cf0); }
+
+  .gem-box-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .gem-slot {
+    border-radius: 18px; border: 2px solid var(--border); background: var(--bg);
+    padding: 13px 10px; display: flex; flex-direction: column; align-items: center; gap: 5px; text-align: center; cursor: pointer;
+  }
+  .gem-slot.unlocked { background: linear-gradient(180deg, var(--card) 40%, var(--pink-soft) 100%); border-color: #ffb8d0; }
+  .gem-slot.locked { opacity: 0.55; border-style: dashed; }
+
+  .primary-btn {
+    border: none; background: linear-gradient(135deg, var(--sky), var(--lavender));
+    color: #fff; font-family: 'Jua', sans-serif; font-size: 17px;
+    padding: 12px 20px; border-radius: 18px; cursor: pointer; align-self: center;
+  }
+
+  .celebrate {
+    display: none; flex-direction: column; align-items: center; gap: 10px;
+    background: linear-gradient(135deg, var(--yellow-soft), var(--pink-soft));
+    border: 2.5px solid var(--yellow); border-radius: 22px; padding: 18px 16px; text-align: center; animation: pop 0.35s ease;
+  }
+  .celebrate.show { display: flex; }
+  .celebrate h3 { font-family: 'Jua', sans-serif; font-size: 22px; margin: 0; }
+  .celebrate p { margin: 0; font-size: 14px; }
+  .reward-gift {
+    display: none; align-items: center; gap: 8px; background: var(--card);
+    border: 2px solid var(--pink); border-radius: 14px; padding: 8px 14px; font-family: 'Jua', sans-serif; font-size: 15.5px;
+  }
+  .reward-gift.show { display: inline-flex; }
+
+  @keyframes pop { 0% { transform: scale(0.9); } 50% { transform: scale(1.07); } 100% { transform: scale(1); } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">🧩</div>
+      <div>
+        <h1 class="brand-title">채아의 반짝 두뇌 게임</h1>
+        <p class="brand-sub">🔊 스피커를 누르면 문제를 읽어 줘요!</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="stat-pill star-pill" type="button" onclick="openGems()"><span>★</span><span id="totalStars">0</span></button>
+      <button class="stat-pill gem-pill" type="button" onclick="openGems()"><span>💎</span><span id="totalGems">0</span></button>
+      <button id="soundToggle" class="icon-btn" type="button" aria-label="소리 켜고 끄기">🔊</button>
+    </div>
+  </header>
+
+  <main id="screen-home" class="screen active">
+    <button class="treasure-banner" type="button" onclick="openGems()">
+      <div class="treasure-left">
+        <div class="treasure-icon">💖</div>
+        <div>
+          <h2>하트·보석 상자</h2>
+          <p id="treasureSummary">모은 보물: 0 / 8개 · 레벨 업할 때마다 선물!</p>
+        </div>
+      </div>
+      <span class="treasure-arrow">열어보기 →</span>
+    </button>
+
+    <section class="game-grid">
+      <button class="game-card c-pink" type="button" onclick="openGame('memory')">
+        <div class="game-card-top">
+          <div class="game-icon-wrap">🃏</div>
+          <div class="badge-col"><span class="lv-badge" id="homeLvMemory">Lv.1</span><span class="game-tag">기억력 · 집중력</span></div>
+        </div>
+        <h3>카드 짝맞추기</h3>
+        <p>뒤집힌 카드 속에서 똑같은 그림 두 개를 찾아 짝을 맞춰요.</p>
+      </button>
+
+      <button class="game-card c-mint" type="button" onclick="openGame('pattern')">
+        <div class="game-card-top">
+          <div class="game-icon-wrap">🔍</div>
+          <div class="badge-col"><span class="lv-badge" id="homeLvPattern">Lv.1</span><span class="game-tag">관찰력 · 규칙</span></div>
+        </div>
+        <h3>다른 그림·규칙 찾기</h3>
+        <p>스피커로 문제를 듣고 혼자만 다른 그림이나 다음 규칙을 찾아요.</p>
+      </button>
+
+      <button class="game-card c-yellow" type="button" onclick="openGame('count')">
+        <div class="game-card-top">
+          <div class="game-icon-wrap">🍓</div>
+          <div class="badge-col"><span class="lv-badge" id="homeLvCount">Lv.1</span><span class="game-tag">더하기 · 빼기</span></div>
+        </div>
+        <h3>반짝 숫자 놀이</h3>
+        <p>개수를 세고 쉬운 더하기·빼기를 소리로 들으며 풀어요.</p>
+      </button>
+
+      <button class="game-card c-lavender" type="button" onclick="openGame('simon')">
+        <div class="game-card-top">
+          <div class="game-icon-wrap">💎</div>
+          <div class="badge-col"><span class="lv-badge" id="homeLvSimon">Lv.1</span><span class="game-tag">순서 기억</span></div>
+        </div>
+        <h3>무지개 순서 기억</h3>
+        <p>반짝이는 보석 순서를 눈으로 보고 똑같이 따라 눌러요.</p>
+      </button>
+    </section>
+  </main>
+
+  <section id="screen-gems" class="screen">
+    <div class="game-header">
+      <button class="back-btn" type="button" onclick="goHome()">← 목록</button>
+      <h2 class="game-title-inline">하트·보석 상자</h2>
+      <span class="lv-pill-header" id="gemBoxCount">0 / 8</span>
+    </div>
+    <div class="game-stage">
+      <p class="status-line" id="gemBoxMsg">레벨이 오를 때마다 반짝이는 보물이 열려요!</p>
+      <div class="gem-box-grid" id="gemBoxGrid"></div>
+    </div>
+  </section>
+
+  <section id="screen-memory" class="screen">
+    <div class="game-header">
+      <button class="back-btn" type="button" onclick="goHome()">← 목록</button>
+      <h2 class="game-title-inline">카드 짝맞추기</h2>
+      <span class="lv-pill-header" id="memLvBadge">Lv.1</span>
+    </div>
+    <div class="game-stage">
+      <div class="prompt-head">
+        <p class="status-line" id="memStatus">카드를 두 장씩 뒤집어 보세요!</p>
+        <button class="speak-btn" type="button" onclick="speakText('카드를 두 장씩 뒤집어서 똑같은 그림을 찾아보세요!', this)">🔊 듣기</button>
+      </div>
+      <div class="memory-grid" id="memGrid"></div>
+      <div class="celebrate" id="memCelebrate">
+        <h3 id="memCelTitle">우와! 다 맞췄어요! 🎉</h3>
+        <p id="memCelDesc">별 2개를 받았어요 ★★</p>
+        <div class="reward-gift" id="memRewardGift"></div>
+        <button class="primary-btn" type="button" onclick="startMemory()">다음 판 하기</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-pattern" class="screen">
+    <div class="game-header">
+      <button class="back-btn" type="button" onclick="goHome()">← 목록</button>
+      <h2 class="game-title-inline">다른 그림·규칙 찾기</h2>
+      <span class="lv-pill-header" id="patLvBadge">Lv.1</span>
+    </div>
+    <div class="game-stage">
+      <p class="status-line" id="patProgress">문제 1 / 5</p>
+      <div class="quiz-prompt-box" id="patPromptBox"></div>
+      <div class="choice-grid-4" id="patChoices"></div>
+      <p class="sub-hint" id="patFeedback"></p>
+      <div class="celebrate" id="patCelebrate">
+        <h3 id="patCelTitle">관찰력 왕 채아! 🌟</h3>
+        <p id="patCelDesc">5문제를 모두 맞혔어요! ★★</p>
+        <div class="reward-gift" id="patRewardGift"></div>
+        <button class="primary-btn" type="button" onclick="startPatternGame()">다음 문제 풀기</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-count" class="screen">
+    <div class="game-header">
+      <button class="back-btn" type="button" onclick="goHome()">← 목록</button>
+      <h2 class="game-title-inline">반짝 숫자 놀이</h2>
+      <span class="lv-pill-header" id="cntLvBadge">Lv.1</span>
+    </div>
+    <div class="game-stage">
+      <div class="pill-row" id="cntModes">
+        <button class="mode-pill active" type="button" onclick="setCountMode('count', this)">개수 세기</button>
+        <button class="mode-pill" type="button" onclick="setCountMode('math', this)">더하기·빼기</button>
+      </div>
+      <p class="status-line" id="cntProgress">문제 1 / 5</p>
+      <div class="quiz-prompt-box" id="cntPromptBox"></div>
+      <div class="choice-grid-3" id="cntChoices"></div>
+      <p class="sub-hint" id="cntFeedback"></p>
+      <div class="celebrate" id="cntCelebrate">
+        <h3 id="cntCelTitle">숫자 척척박사! 🍓</h3>
+        <p id="cntCelDesc">5문제를 모두 맞혔어요! ★★</p>
+        <div class="reward-gift" id="cntRewardGift"></div>
+        <button class="primary-btn" type="button" onclick="startCountGame()">다음 문제 풀기</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-simon" class="screen">
+    <div class="game-header">
+      <button class="back-btn" type="button" onclick="goHome()">← 목록</button>
+      <h2 class="game-title-inline">무지개 순서 기억</h2>
+      <span class="lv-pill-header" id="simLvBadge">Lv.1</span>
+    </div>
+    <div class="game-stage">
+      <div class="prompt-head">
+        <p class="status-line" id="simStatus">시작하기를 누르면 보석이 반짝여요!</p>
+        <button class="speak-btn" type="button" onclick="speakText('시작하기를 누르고, 반짝이는 보석 순서를 기억해서 똑같이 눌러 보세요!', this)">🔊 듣기</button>
+      </div>
+      <div class="gem-grid">
+        <button class="gem-btn gem-pink" type="button" data-gem="0" onclick="pressGem(0)"><span style="font-size:30px">🌸</span>분홍</button>
+        <button class="gem-btn gem-yellow" type="button" data-gem="1" onclick="pressGem(1)"><span style="font-size:30px">⭐</span>노랑</button>
+        <button class="gem-btn gem-mint" type="button" data-gem="2" onclick="pressGem(2)"><span style="font-size:30px">🍀</span>민트</button>
+        <button class="gem-btn gem-sky" type="button" data-gem="3" onclick="pressGem(3)"><span style="font-size:30px">💎</span>하늘</button>
+      </div>
+      <button id="simStartBtn" class="primary-btn" type="button" onclick="startSimon()">시작하기!</button>
+      <div class="celebrate" id="simCelebrate">
+        <h3 id="simCelTitle">우와! 성공! 💎</h3>
+        <p id="simCelDesc">별 3개를 받았어요 ★★★</p>
+        <div class="reward-gift" id="simRewardGift"></div>
+        <button class="primary-btn" type="button" onclick="startSimon()">다음 도전!</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  const STARS_KEY = 'quiz_stars';
+  const GEMS_KEY = 'quiz_gems';
+  const SOUND_KEY = 'quiz_sound';
+  const LV_MEM_KEY = 'quiz_lv_mem';
+  const LV_PAT_KEY = 'quiz_lv_pat';
+  const LV_CNT_KEY = 'quiz_lv_cnt';
+  const LV_SIM_KEY = 'quiz_lv_sim';
+
+  const GEM_CATALOG = [
+    { id: 'pink_heart', emoji: '💗', name: '분홍 하트' },
+    { id: 'sky_dia', emoji: '💎', name: '하늘 다이아' },
+    { id: 'sparkle_heart', emoji: '💖', name: '반짝 루비 하트' },
+    { id: 'purple_gem', emoji: '🔮', name: '보라 수정구' },
+    { id: 'gold_heart', emoji: '💛', name: '황금 하트' },
+    { id: 'mint_heart', emoji: '💚', name: '에메랄드 하트' },
+    { id: 'ribbon_heart', emoji: '💝', name: '리본 선물 하트' },
+    { id: 'crown_gem', emoji: '👑', name: '공주님 왕관' }
+  ];
+
+  let totalStars = Number(localStorage.getItem(STARS_KEY) || '0');
+  let soundOn = (localStorage.getItem(SOUND_KEY) || 'on') !== 'off';
+  let unlockedGems = [];
+  try {
+    const p = JSON.parse(localStorage.getItem(GEMS_KEY) || '[]');
+    if (Array.isArray(p)) unlockedGems = p;
+  } catch (e) {}
+
+  let lvMemory = Math.min(4, Math.max(1, Number(localStorage.getItem(LV_MEM_KEY) || '1')));
+  let lvPattern = Math.min(3, Math.max(1, Number(localStorage.getItem(LV_PAT_KEY) || '1')));
+  let lvCount = Math.min(3, Math.max(1, Number(localStorage.getItem(LV_CNT_KEY) || '1')));
+  let lvSimon = Math.min(3, Math.max(1, Number(localStorage.getItem(LV_SIM_KEY) || '1')));
+  let audioCtx = null;
+
+  function renderHeader() {
+    document.getElementById('totalStars').textContent = String(totalStars);
+    document.getElementById('totalGems').textContent = String(unlockedGems.length);
+    document.getElementById('soundToggle').textContent = soundOn ? '🔊' : '🔇';
+    document.getElementById('treasureSummary').textContent = `모은 보물: ${unlockedGems.length} / ${GEM_CATALOG.length}개 · 레벨 업할 때마다 선물!`;
+    document.getElementById('homeLvMemory').textContent = `Lv.${lvMemory}`;
+    document.getElementById('homeLvPattern').textContent = `Lv.${lvPattern}`;
+    document.getElementById('homeLvCount').textContent = `Lv.${lvCount}`;
+    document.getElementById('homeLvSimon').textContent = `Lv.${lvSimon}`;
+  }
+  renderHeader();
+
+  document.getElementById('soundToggle').addEventListener('click', () => {
+    soundOn = !soundOn;
+    localStorage.setItem(SOUND_KEY, soundOn ? 'on' : 'off');
+    renderHeader();
+    if (soundOn) playTone(523.25, 0.12);
+  });
+
+  function speakText(text, btn) {
+    if ('speechSynthesis' in window) {
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'ko-KR';
+        u.rate = 0.92;
+        u.pitch = 1.15;
+        if (btn) {
+          btn.classList.add('speaking');
+          u.onend = () => btn.classList.remove('speaking');
+          u.onerror = () => btn.classList.remove('speaking');
+        }
+        window.speechSynthesis.speak(u);
+        return;
+      } catch (e) {}
+    }
+    playTone(587.33, 0.14);
+  }
+
+  function playTone(freq, dur = 0.14, delay = 0) {
+    if (!soundOn) return;
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    const now = audioCtx.currentTime + delay;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.13, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + dur);
+  }
+  function playSuccess() { playTone(523.25, 0.1, 0); playTone(659.25, 0.1, 0.09); playTone(783.99, 0.18, 0.18); }
+  function playLevelUp() { playTone(523.25, 0.08, 0); playTone(659.25, 0.08, 0.08); playTone(783.99, 0.08, 0.16); playTone(1046.5, 0.24, 0.24); }
+  function playOops() { playTone(280, 0.15, 0); }
+
+  function awardRandomGem() {
+    const rem = GEM_CATALOG.filter(g => !unlockedGems.includes(g.id));
+    if (!rem.length) return null;
+    const p = rem[Math.floor(Math.random() * rem.length)];
+    unlockedGems.push(p.id);
+    localStorage.setItem(GEMS_KEY, JSON.stringify(unlockedGems));
+    renderHeader();
+    return p;
+  }
+
+  function addStars(n) {
+    const prev = Math.floor(totalStars / 10);
+    totalStars += n;
+    localStorage.setItem(STARS_KEY, String(totalStars));
+    renderHeader();
+    if (Math.floor(totalStars / 10) > prev) return awardRandomGem();
+    return null;
+  }
+
+  function showGift(elId, gem) {
+    const el = document.getElementById(elId);
+    if (!gem) { el.classList.remove('show'); el.innerHTML = ''; return; }
+    el.innerHTML = `<span style="font-size:24px">${gem.emoji}</span><span>새 보물 획득! <b>${gem.name}</b></span>`;
+    el.classList.add('show');
+  }
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  function goHome() { simonPlaying = false; renderHeader(); showScreen('screen-home'); }
+
+  function openGems() {
+    simonPlaying = false;
+    showScreen('screen-gems');
+    document.getElementById('gemBoxCount').textContent = `${unlockedGems.length} / ${GEM_CATALOG.length}`;
+    const grid = document.getElementById('gemBoxGrid');
+    grid.innerHTML = '';
+    GEM_CATALOG.forEach(g => {
+      const has = unlockedGems.includes(g.id);
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `gem-slot ${has ? 'unlocked' : 'locked'}`;
+      b.innerHTML = has
+        ? `<span style="font-size:34px">${g.emoji}</span><span style="font-family:Jua,sans-serif">${g.name}</span>`
+        : `<span style="font-size:32px">🔒</span><span style="font-size:13px;color:var(--muted)">레벨 업 선물</span>`;
+      b.addEventListener('click', () => { if (has) playSuccess(); else playOops(); });
+      grid.appendChild(b);
+    });
+  }
+
+  function openGame(name) {
+    if (name === 'memory') { showScreen('screen-memory'); startMemory(); }
+    else if (name === 'pattern') { showScreen('screen-pattern'); startPatternGame(); }
+    else if (name === 'count') { showScreen('screen-count'); startCountGame(); }
+    else if (name === 'simon') { showScreen('screen-simon'); resetSimonUI(); }
+  }
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  /* 1. MEMORY */
+  const MEM_PAIRS = { 1: 4, 2: 6, 3: 8, 4: 10 };
+  const MEM_SYMS = ['🐱', '🐰', '🐤', '🐻', '🌸', '🍓', '⭐', '🎀', '🦋', '💖'];
+  function startMemory() {
+    const pairs = MEM_PAIRS[lvMemory];
+    document.getElementById('memLvBadge').textContent = `Lv.${lvMemory}`;
+    document.getElementById('memCelebrate').classList.remove('show');
+    showGift('memRewardGift', null);
+    document.getElementById('memStatus').textContent = `남은 짝: ${pairs}개`;
+    const deck = shuffle([...MEM_SYMS.slice(0, pairs), ...MEM_SYMS.slice(0, pairs)]);
+    const grid = document.getElementById('memGrid');
+    grid.innerHTML = '';
+    let flipped = [], matched = 0, mistakes = 0, lock = false;
+    deck.forEach(sym => {
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'mem-card';
+      btn.innerHTML = `<span class="cb">?</span><span class="cf">${sym}</span>`;
+      btn.addEventListener('click', () => {
+        if (lock || btn.classList.contains('open') || btn.classList.contains('matched')) return;
+        btn.classList.add('open'); playTone(440, 0.08); flipped.push({ btn, sym });
+        if (flipped.length === 2) {
+          lock = true; const [a, b] = flipped;
+          if (a.sym === b.sym) {
+            setTimeout(() => {
+              a.btn.classList.add('matched'); b.btn.classList.add('matched');
+              matched++; flipped = []; lock = false; playSuccess();
+              const left = pairs - matched;
+              document.getElementById('memStatus').textContent = left > 0 ? `남은 짝: ${left}개` : '모두 찾았어요!';
+              if (left === 0) {
+                let r = addStars(2), up = false;
+                if (lvMemory < 4 && mistakes <= pairs) { lvMemory++; localStorage.setItem(LV_MEM_KEY, String(lvMemory)); up = true; playLevelUp(); r = awardRandomGem() || r; }
+                document.getElementById('memCelTitle').textContent = up ? `레벨 업! Lv.${lvMemory} 열림 🚀` : '우와! 다 맞췄어요! 🎉';
+                document.getElementById('memCelDesc').textContent = up ? '실수 없이 잘해서 다음 단계로 가요! 별 2개 ★★' : '채아 기억력이 최고예요! 별 2개 ★★';
+                showGift('memRewardGift', r); renderHeader();
+                document.getElementById('memCelebrate').classList.add('show');
+              }
+            }, 240);
+          } else {
+            mistakes++;
+            setTimeout(() => { a.btn.classList.remove('open'); b.btn.classList.remove('open'); flipped = []; lock = false; playOops(); }, 650);
+          }
+        }
+      });
+      grid.appendChild(btn);
+    });
+  }
+
+  /* 2. PATTERN */
+  const PAT_BANK = [
+    { lv: 1, type: 'odd', title: '혼자만 다른 하나를 찾아볼까요?', speak: '혼자만 다른 하나를 찾아볼까요?', items: ['🍎', '🍎', '🍌', '🍎'], ans: 2 },
+    { lv: 1, type: 'odd', title: '하늘을 날 수 있는 친구는?', speak: '하늘을 날 수 있는 친구는 누구일까요?', items: ['🐶', '🐱', '🐰', '🦋'], ans: 3 },
+    { lv: 1, type: 'seq', title: '물음표 자리에 누가 올까요?', speak: '꽃, 별, 꽃, 별, 다음에는 누가 올까요?', seq: ['🌸', '⭐', '🌸', '⭐', '?'], choices: ['🌸', '⭐', '🍎', '🚗'], ans: 0 },
+    { lv: 1, type: 'seq', title: '다음 순서에 올 친구는?', speak: '고양이, 강아지, 고양이, 강아지, 다음은 누구일까요?', seq: ['🐱', '🐶', '🐱', '🐶', '?'], choices: ['🐰', '🐶', '🐱', '🐻'], ans: 2 },
+    { lv: 1, type: 'odd', title: '탈것이 아닌 것을 골라 보세요!', speak: '탈것이 아닌 것을 골라 보세요!', items: ['🚗', '🚌', '🍓', '🚂'], ans: 2 },
+    { lv: 2, type: 'seq', title: '딸기 둘, 바나나 하나! 다음은?', speak: '딸기, 딸기, 바나나, 딸기, 딸기, 다음은 무엇일까요?', seq: ['🍓', '🍓', '🍌', '🍓', '🍓', '?'], choices: ['🍓', '🍌', '🍇', '🍋'], ans: 1 },
+    { lv: 2, type: 'odd', title: '물속에 사는 친구가 아닌 건?', speak: '물속에 사는 친구가 아닌 것은 누구일까요?', items: ['🐳', '🐠', '🐙', '🐥'], ans: 3 },
+    { lv: 2, type: 'seq', title: '별 둘, 달 하나! 다음은?', speak: '별, 별, 달, 별, 별, 다음에는 무엇이 올까요?', seq: ['⭐', '⭐', '🌙', '⭐', '⭐', '?'], choices: ['⭐', '🌙', '☀️', '☁️'], ans: 1 },
+    { lv: 3, type: 'seq', title: '세 개씩 반복돼요! 다음은?', speak: '꽃, 클로버, 별, 꽃, 클로버, 다음은 무엇일까요?', seq: ['🌸', '🍀', '⭐', '🌸', '🍀', '?'], choices: ['🌸', '🍀', '⭐', '🌙'], ans: 2 },
+    { lv: 3, type: 'odd', title: '악기가 아닌 것은 무엇일까요?', speak: '소리가 나는 악기가 아닌 것은 무엇일까요?', items: ['🎸', '🎹', '🥁', '🖍️'], ans: 3 }
+  ];
+  let patQs = [], patIdx = 0, patFirst = 0, patWrong = false, patLock = false;
+
+  function startPatternGame() {
+    document.getElementById('patLvBadge').textContent = `Lv.${lvPattern}`;
+    patQs = shuffle(PAT_BANK.filter(q => q.lv <= lvPattern)).slice(0, 5);
+    patIdx = 0; patFirst = 0; patLock = false;
+    document.getElementById('patCelebrate').classList.remove('show');
+    showGift('patRewardGift', null);
+    renderPatternQ();
+  }
+
+  function renderPatternQ() {
+    const q = patQs[patIdx]; patWrong = false;
+    document.getElementById('patProgress').textContent = `Lv.${lvPattern} · 문제 ${patIdx + 1} / 5`;
+    document.getElementById('patFeedback').textContent = '';
+    const box = document.getElementById('patPromptBox');
+    const speakBtnHtml = `<button class="speak-btn" type="button" id="patSpeakBtn">🔊 문제 듣기</button>`;
+    if (q.type === 'odd') {
+      box.innerHTML = `<div class="prompt-head"><p class="status-line">${q.title}</p>${speakBtnHtml}</div>`;
+    } else {
+      const slots = q.seq.map(s => `<div class="pattern-slot ${s === '?' ? 'mystery' : ''}">${s}</div>`).join('');
+      box.innerHTML = `<div class="prompt-head"><p class="status-line">${q.title}</p>${speakBtnHtml}</div><div class="pattern-row">${slots}</div>`;
+    }
+    const sBtn = document.getElementById('patSpeakBtn');
+    sBtn.addEventListener('click', () => speakText(q.speak, sBtn));
+
+    const list = q.type === 'odd' ? q.items : q.choices;
+    const grid = document.getElementById('patChoices'); grid.innerHTML = '';
+    list.forEach((sym, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'big-choice';
+      btn.innerHTML = `<span style="font-size:36px">${sym}</span>`;
+      btn.addEventListener('click', () => {
+        if (patLock) return;
+        if (i === q.ans) {
+          patLock = true; if (!patWrong) patFirst++;
+          btn.classList.add('correct'); playSuccess();
+          document.getElementById('patFeedback').textContent = '정답이에요!';
+          setTimeout(() => {
+            patIdx++; patLock = false;
+            if (patIdx >= patQs.length) {
+              let r = addStars(2), up = false;
+              if (patFirst >= 4 && lvPattern < 3) { lvPattern++; localStorage.setItem(LV_PAT_KEY, String(lvPattern)); up = true; playLevelUp(); r = awardRandomGem() || r; }
+              document.getElementById('patCelTitle').textContent = up ? `레벨 업! Lv.${lvPattern} 열림 🚀` : '관찰력 왕 채아! 🌟';
+              document.getElementById('patCelDesc').textContent = up ? '더 재미있는 규칙 문제로 올라가요! 별 2개 ★★' : '모두 척척 맞혔어요! 별 2개 ★★';
+              showGift('patRewardGift', r); renderHeader();
+              document.getElementById('patCelebrate').classList.add('show');
+            } else renderPatternQ();
+          }, 850);
+        } else {
+          patWrong = true; btn.classList.add('wrong'); playOops();
+          document.getElementById('patFeedback').textContent = '아쉬워요! 다시 살펴볼까요?';
+          setTimeout(() => btn.classList.remove('wrong'), 450);
+        }
+      });
+      grid.appendChild(btn);
+    });
+  }
+
+  /* 3. COUNT & MATH */
+  let cntMode = 'count', cntIdx = 0, cntFirst = 0, cntWrong = false, cntAns = 0, cntLock = false;
+  const CNT_EMOJIS = ['🍓', '🦋', '🌸', '🍎', '🐤', '⭐'];
+  const CNT_NAMES = { '🍓': '딸기', '🦋': '나비', '🌸': '꽃', '🍎': '사과', '🐤': '병아리', '⭐': '별' };
+
+  function setCountMode(m, btn) {
+    cntMode = m;
+    document.querySelectorAll('#cntModes .mode-pill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    startCountGame();
+  }
+
+  function startCountGame() {
+    document.getElementById('cntLvBadge').textContent = `Lv.${lvCount}`;
+    cntIdx = 0; cntFirst = 0; cntLock = false;
+    document.getElementById('cntCelebrate').classList.remove('show');
+    showGift('cntRewardGift', null);
+    nextCountQ();
+  }
+
+  function nextCountQ() {
+    cntWrong = false;
+    document.getElementById('cntProgress').textContent = `Lv.${lvCount} · 문제 ${cntIdx + 1} / 5`;
+    document.getElementById('cntFeedback').textContent = '';
+    const emoji = CNT_EMOJIS[Math.floor(Math.random() * CNT_EMOJIS.length)];
+    const name = CNT_NAMES[emoji];
+    const box = document.getElementById('cntPromptBox');
+    let speakMsg = '';
+
+    if (cntMode === 'count') {
+      const minN = lvCount === 1 ? 2 : (lvCount === 2 ? 4 : 6);
+      cntAns = minN + Math.floor(Math.random() * 5);
+      speakMsg = `${name}가 모두 몇 개인지 세어 보세요!`;
+      box.innerHTML = `<div class="prompt-head"><p class="status-line">모두 몇 개일까요?</p><button class="speak-btn" type="button" id="cntSpeakBtn">🔊 문제 듣기</button></div><div class="count-stage">${Array.from({ length: cntAns }, () => `<span class="count-item">${emoji}</span>`).join('')}</div>`;
+    } else {
+      const isAdd = Math.random() < 0.55;
+      const maxT = lvCount === 1 ? 4 : (lvCount === 2 ? 6 : 9);
+      let a, b;
+      if (isAdd) {
+        a = 1 + Math.floor(Math.random() * maxT);
+        b = 1 + Math.floor(Math.random() * maxT);
+        cntAns = a + b;
+        speakMsg = `${a} 더하기 ${b}은 얼마일까요?`;
+        box.innerHTML = `<div class="prompt-head"><p class="status-line" style="font-size:28px">${a} + ${b} = ?</p><button class="speak-btn" type="button" id="cntSpeakBtn">🔊 문제 듣기</button></div><div class="count-stage">${emoji.repeat(a)}<span class="math-plus">+</span>${emoji.repeat(b)}</div>`;
+      } else {
+        a = 3 + Math.floor(Math.random() * maxT);
+        b = 1 + Math.floor(Math.random() * (a - 1));
+        cntAns = a - b;
+        speakMsg = `${a} 빼기 ${b}는 얼마일까요?`;
+        box.innerHTML = `<div class="prompt-head"><p class="status-line" style="font-size:28px">${a} - ${b} = ?</p><button class="speak-btn" type="button" id="cntSpeakBtn">🔊 문제 듣기</button></div><div class="count-stage">${emoji.repeat(a)}</div>`;
+      }
+    }
+    const sBtn = document.getElementById('cntSpeakBtn');
+    sBtn.addEventListener('click', () => speakText(speakMsg, sBtn));
+
+    const opts = new Set([cntAns]);
+    while (opts.size < 3) opts.add(Math.max(1, cntAns + (Math.floor(Math.random() * 5) - 2)));
+    const grid = document.getElementById('cntChoices'); grid.innerHTML = '';
+    shuffle(Array.from(opts)).forEach(num => {
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'big-choice';
+      btn.textContent = String(num);
+      btn.addEventListener('click', () => {
+        if (cntLock) return;
+        if (num === cntAns) {
+          cntLock = true; if (!cntWrong) cntFirst++;
+          btn.classList.add('correct'); playSuccess();
+          document.getElementById('cntFeedback').textContent = `정답이에요! ${cntAns}이에요!`;
+          setTimeout(() => {
+            cntIdx++; cntLock = false;
+            if (cntIdx >= 5) {
+              let r = addStars(2), up = false;
+              if (cntFirst >= 4 && lvCount < 3) { lvCount++; localStorage.setItem(LV_CNT_KEY, String(lvCount)); up = true; playLevelUp(); r = awardRandomGem() || r; }
+              document.getElementById('cntCelTitle').textContent = up ? `레벨 업! Lv.${lvCount} 열림 🚀` : '숫자 척척박사! 🍓';
+              document.getElementById('cntCelDesc').textContent = up ? '이제 더 큰 수에 도전해요! 별 2개 ★★' : '5문제를 모두 맞혔어요! 별 2개 ★★';
+              showGift('cntRewardGift', r); renderHeader();
+              document.getElementById('cntCelebrate').classList.add('show');
+            } else nextCountQ();
+          }, 850);
+        } else {
+          cntWrong = true; btn.classList.add('wrong'); playOops();
+          document.getElementById('cntFeedback').textContent = '조금만 다시 세어 볼까요?';
+          setTimeout(() => btn.classList.remove('wrong'), 450);
+        }
+      });
+      grid.appendChild(btn);
+    });
+  }
+
+  /* 4. SIMON */
+  const GEM_FREQS = [523.25, 587.33, 659.25, 783.99];
+  let simSeq = [], simUserIdx = 0, simStep = 2, simGoal = 4, simAccepting = false, simPlaying = false;
+
+  function resetSimonUI() {
+    simPlaying = false; simAccepting = false;
+    document.getElementById('simLvBadge').textContent = `Lv.${lvSimon}`;
+    document.getElementById('simCelebrate').classList.remove('show');
+    showGift('simRewardGift', null);
+    document.getElementById('simStartBtn').style.display = 'inline-block';
+    document.getElementById('simStatus').textContent = `Lv.${lvSimon} 도전! 시작하기를 누르세요!`;
+  }
+
+  function startSimon() {
+    simStep = lvSimon === 1 ? 2 : (lvSimon === 2 ? 3 : 4);
+    simGoal = simStep + 2; simPlaying = true;
+    document.getElementById('simLvBadge').textContent = `Lv.${lvSimon}`;
+    document.getElementById('simCelebrate').classList.remove('show');
+    showGift('simRewardGift', null);
+    document.getElementById('simStartBtn').style.display = 'none';
+    runSimonRound();
+  }
+
+  function runSimonRound() {
+    if (!simPlaying) return;
+    simAccepting = false; simUserIdx = 0;
+    simSeq = Array.from({ length: simStep }, () => Math.floor(Math.random() * 4));
+    document.getElementById('simStatus').textContent = `${simStep}개 순서! 잘 기억해요 👀`;
+    const sp = lvSimon === 3 ? 520 : 650;
+    simSeq.forEach((g, idx) => {
+      setTimeout(() => {
+        if (!simPlaying) return;
+        flashGem(g);
+        if (idx === simSeq.length - 1) setTimeout(() => { if (!simPlaying) return; simAccepting = true; document.getElementById('simStatus').textContent = '이제 똑같이 눌러 보세요!'; }, 480);
+      }, sp * (idx + 1));
+    });
+  }
+
+  function flashGem(idx) {
+    const b = document.querySelector(`.gem-btn[data-gem="${idx}"]`);
+    if (!b) return;
+    b.classList.add('lit'); playTone(GEM_FREQS[idx], 0.2);
+    setTimeout(() => b.classList.remove('lit'), 340);
+  }
+
+  function pressGem(idx) {
+    if (!simAccepting || !simPlaying) return;
+    flashGem(idx);
+    if (idx === simSeq[simUserIdx]) {
+      simUserIdx++;
+      if (simUserIdx === simSeq.length) {
+        simAccepting = false; playSuccess();
+        if (simStep >= simGoal) {
+          let r = addStars(3), up = false; simPlaying = false;
+          if (lvSimon < 3) { lvSimon++; localStorage.setItem(LV_SIM_KEY, String(lvSimon)); up = true; playLevelUp(); r = awardRandomGem() || r; }
+          document.getElementById('simCelTitle').textContent = up ? `레벨 업! Lv.${lvSimon} 열림 🚀` : '순서 기억 천재 채아! 💎';
+          document.getElementById('simCelDesc').textContent = up ? '더 긴 보석 순서에 도전해 봐요! 별 3개 ★★★' : '최고 레벨까지 성공! 별 3개 ★★★';
+          showGift('simRewardGift', r); renderHeader();
+          document.getElementById('simCelebrate').classList.add('show');
+        } else { simStep++; setTimeout(runSimonRound, 900); }
+      }
+    } else {
+      simAccepting = false; playOops();
+      document.getElementById('simStatus').textContent = '다시 보여 줄게요!';
+      setTimeout(runSimonRound, 1000);
+    }
+  }
+</script>
+</body>
+</html>
