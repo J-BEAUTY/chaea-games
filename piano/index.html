@@ -1300,6 +1300,7 @@
   </div>
 </div>
 
+<script src="../wallet.js"></script>
 <script>
 (function () {
   'use strict';
@@ -1419,6 +1420,12 @@
     showGuide: readStr('piano_show_guide', '1') !== '0',
     accompOn: readStr('piano_accomp', '1') !== '0'
   };
+
+  /* ================= 공통 보석·하트 지갑 ================= */
+  // 런처·두뇌 게임·방꾸미기와 같은 잔액(chaea_wallet_hearts / chaea_wallet_gems)을 쓴다.
+  // 기존 piano_hearts / piano_gems는 이 게임에서 딱 한 번만 공통 지갑에 더한다.
+  var Wallet = window.ChaeaWallet;
+  Wallet.migrate('piano', store.hearts, store.gems);
 
   function xpNeed(lv) { return 40 + (lv - 1) * 20; }
   function readSongStars(id) {
@@ -1710,6 +1717,7 @@
     if (n <= 0) return;
     store.hearts += n;
     save('piano_hearts', store.hearts);
+    Wallet.addHearts(n); // 공통 지갑에도 바로 적립
     renderStats();
     bump('heartPill');
   }
@@ -1717,6 +1725,7 @@
     if (n <= 0) return;
     store.gems += n;
     save('piano_gems', store.gems);
+    Wallet.addGems(n); // 공통 지갑에도 바로 적립
     renderStats();
     bump('gemPill');
   }
@@ -1736,6 +1745,7 @@
       save('piano_level', store.level);
       save('piano_hearts', store.hearts);
       save('piano_gems', store.gems);
+      Wallet.add(ups, ups); // 레벨 업 보상도 공통 지갑에 적립
       showToast('🎉 레벨 업! Lv.' + store.level + ' · 💖+1 💎+1');
       playJingle('levelup');
       fireConfetti(16);
@@ -1750,8 +1760,9 @@
 
   function renderStats() {
     document.getElementById('lvlVal').textContent = String(store.level);
-    document.getElementById('heartVal').textContent = String(store.hearts);
-    document.getElementById('gemVal').textContent = String(store.gems);
+    // 상단 하트·보석 숫자는 항상 공통 지갑 잔액을 읽어 표시
+    document.getElementById('heartVal').textContent = String(Wallet.hearts());
+    document.getElementById('gemVal').textContent = String(Wallet.gems());
     const st = document.getElementById('soundToggle');
     st.textContent = store.soundOn ? '🔊' : '🔇';
     st.setAttribute('aria-label', store.soundOn ? '소리 끄기' : '소리 켜기');
@@ -2543,6 +2554,8 @@
   updateFsBtn();
   updateListenBtn();
   setMode('free');
+  // 다른 게임(두뇌 게임·방꾸미기)에서 바뀐 공통 지갑 잔액을 돌아오면 바로 반영
+  Wallet.subscribe(renderStats);
 
   // 테스트·확인용 읽기 전용 상태 노출
   window.__pianoDebug = function () {
@@ -2550,6 +2563,7 @@
     return {
       mode: currentMode,
       store: { hearts: store.hearts, gems: store.gems, level: store.level, xp: store.xp, soundOn: store.soundOn, tone: store.tone, showLabels: store.showLabels, showGuide: store.showGuide, accompOn: store.accompOn },
+      wallet: { hearts: Wallet.hearts(), gems: Wallet.gems() },
       freeBeads: freeBeads.slice(),
       keyboard: { total: Object.keys(keyEls).length, white: WHITE.length, black: BLACK.length },
       song: { idx: songIdx, id: song.id, title: song.title, level: song.level, pos: songPos, len: song.notes.length, done: songDone, mistakes: songMistakes, target: songDone ? null : song.notes[songPos], stars: readSongStars(song.id), previewing: previewing, bpm: song.bpm,

@@ -119,8 +119,13 @@
     font-family: 'Jua', sans-serif; font-size: 14px;
     border: 2px solid transparent; cursor: pointer; color: var(--text);
   }
-  .pill-gem { background: var(--pink-soft); border-color: var(--pink); }
+  .pill-heart { background: #ffeef3; border-color: #ff8fb8; }
+  .pill-gem { background: var(--lavender-soft); border-color: var(--lavender); }
   .pill-item { background: var(--mint-soft); border-color: var(--mint); }
+  @media (max-width: 430px) {
+    /* 좁은 폰에서는 상단에 🩷·💎 지갑만 보이게 (옷·가구 개수는 집 진행도에 있음) */
+    .top-stats .pill-item { display: none; }
+  }
   .icon-btn {
     width: 36px; height: 36px; border-radius: 50%;
     border: 2px solid var(--border); background: var(--bg); color: var(--text);
@@ -682,6 +687,21 @@
     padding: 8px 12px 4px; flex-shrink: 0;
   }
   .studio-title { margin: 0; font-family: 'Jua', sans-serif; font-size: 20px; color: var(--text); }
+  .studio-wallet {
+    display: inline-flex; align-items: center; gap: 3px;
+    font-family: 'Jua', sans-serif; font-size: 13.5px;
+    padding: 5px 11px; border-radius: 999px;
+    background: var(--yellow-soft); border: 1.5px solid var(--yellow);
+    color: var(--text); white-space: nowrap; flex-shrink: 0;
+  }
+  @media (max-width: 430px) {
+    .studio-bar { gap: 5px; padding: 8px 8px 4px; }
+    .studio-title { font-size: 15.5px; white-space: nowrap; }
+    .studio-wallet { font-size: 11px; padding: 4px 6px; }
+    .studio-bar-btns { gap: 5px; }
+    .studio-reset-btn { padding: 6px 7px; font-size: 12px; white-space: nowrap; }
+    .studio-done-btn { padding: 6px 12px; font-size: 16px; white-space: nowrap; }
+  }
   .studio-bar-btns { display: flex; align-items: center; gap: 8px; }
   .studio-reset-btn {
     min-height: 44px;
@@ -755,6 +775,68 @@
     z-index: 200;
   }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ===== 보석·하트로 잠긴 아이템 열기 팝업 ===== */
+  .unlock-modal {
+    position: fixed; inset: 0; z-index: 150;
+    display: none; align-items: center; justify-content: center;
+    padding: 18px;
+    background: rgba(58, 45, 40, 0.55);
+    -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+  }
+  .unlock-modal.open { display: flex; }
+  .unlock-card {
+    width: min(360px, 100%);
+    max-height: 92dvh; overflow-y: auto;
+    background: linear-gradient(180deg, #ffffff 0%, #fff3f8 60%, #f1ebff 100%);
+    border: 3px solid #ffd0e2;
+    border-radius: 28px;
+    padding: 20px 18px 16px;
+    box-shadow: 0 20px 50px rgba(58, 30, 60, 0.35);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    text-align: center;
+    animation: pop 0.28s ease;
+  }
+  .unlock-emoji {
+    width: 78px; height: 78px; border-radius: 24px;
+    display: grid; place-items: center; font-size: 42px;
+    background: #fff; border: 2.5px solid #ffd0e2;
+    box-shadow: 0 8px 18px rgba(255, 110, 156, 0.2);
+  }
+  .unlock-title { font-family: 'Jua', sans-serif; font-size: 20px; margin: 4px 0 0; word-break: keep-all; line-height: 1.3; }
+  .unlock-sub { margin: 0; font-size: 13.5px; color: var(--muted); font-weight: 600; word-break: keep-all; }
+  .unlock-wallet {
+    font-family: 'Jua', sans-serif; font-size: 15px;
+    padding: 5px 14px; border-radius: 999px;
+    background: #fff; border: 2px solid var(--yellow); color: var(--text);
+  }
+  .unlock-options { display: flex; flex-direction: column; gap: 8px; width: 100%; margin-top: 4px; }
+  .unlock-opt {
+    border: none; border-radius: 18px; cursor: pointer;
+    font-family: 'Jua', sans-serif; font-size: 18px; color: #fff;
+    padding: 13px 12px; min-height: 50px;
+    box-shadow: 0 6px 14px rgba(90, 56, 40, 0.16);
+    transition: transform 0.12s ease;
+  }
+  .unlock-opt:active { transform: scale(0.96); }
+  .unlock-opt.gem-opt { background: linear-gradient(135deg, #9170ff, #5b8cff); }
+  .unlock-opt.heart-opt { background: linear-gradient(135deg, #ff6e9c, #ff9a5a); }
+  .unlock-opt.short { filter: grayscale(0.45); opacity: 0.62; }
+  .unlock-msg { margin: 2px 0 0; font-size: 13px; font-weight: 700; color: #c2416e; min-height: 18px; word-break: keep-all; }
+  .unlock-msg.warn { animation: shake 0.35s ease; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+  }
+  .sparkle-burst {
+    position: fixed; z-index: 180; pointer-events: none; font-size: 26px; line-height: 1;
+    animation: burst 0.9s ease-out forwards;
+  }
+  @keyframes burst {
+    0% { opacity: 1; transform: translate(0, 0) scale(0.6) rotate(0deg); }
+    100% { opacity: 0; transform: translate(var(--bx), var(--by)) scale(1.35) rotate(var(--br)); }
+  }
 </style>
 </head>
 <body>
@@ -764,14 +846,15 @@
       <div class="brand-icon">🎀</div>
       <div>
         <h1 class="brand-title">채아의 방 &amp; 옷장 꾸미기</h1>
-        <p class="brand-sub">문제를 풀면 새 옷이랑 가구가 생겨요!</p>
+        <p class="brand-sub">문제를 풀거나 보석으로 열어요!</p>
       </div>
     </div>
     <div class="top-stats">
-      <button class="stat-pill pill-item" type="button" onclick="switchTab('closet')">
+      <button class="stat-pill pill-item" type="button" onclick="switchTab('closet')" title="모은 옷·가구">
         <span>👗</span><span id="statItems">0</span>
       </button>
-      <button class="stat-pill pill-gem" type="button" onclick="switchTab('gems')">
+      <span class="stat-pill pill-heart" title="모든 게임 공통 지갑 · 하트">🩷 <span id="statHearts">0</span></span>
+      <button class="stat-pill pill-gem" type="button" onclick="switchTab('gems')" title="모든 게임 공통 지갑 · 보석">
         <span>💎</span><span id="statGems">0</span>
       </button>
       <button id="soundToggle" class="icon-btn" type="button" aria-label="소리 켜고 끄기">🔊</button>
@@ -874,6 +957,7 @@
     <div class="studio-top">
       <div class="studio-bar">
         <h2 class="studio-title">✏️ 방꾸미기</h2>
+        <span class="studio-wallet" id="studioWallet" title="모든 게임 공통 지갑" aria-label="공통 지갑 잔액">🩷 <span id="studioHearts">0</span> · 💎 <span id="studioGems">0</span></span>
         <div class="studio-bar-btns">
           <button class="studio-reset-btn" id="studioResetBtn" type="button">↩️ 원래대로</button>
           <button class="studio-done-btn" id="studioDoneBtn" type="button">확인</button>
@@ -912,8 +996,21 @@
       </div>
     </div>
   </div>
+  <!-- 보석·하트로 잠긴 아이템 열기 팝업 -->
+  <div class="unlock-modal" id="unlockModal" role="dialog" aria-modal="true" aria-labelledby="unlockTitle" aria-hidden="true">
+    <div class="unlock-card">
+      <div class="unlock-emoji" id="unlockEmoji">🎁</div>
+      <h3 class="unlock-title" id="unlockTitle">비밀 아이템을 열까요?</h3>
+      <p class="unlock-sub" id="unlockSub">모은 보석·하트로 바로 열 수 있어요!</p>
+      <div class="unlock-wallet" id="unlockWallet">내 지갑 · 🩷 0 · 💎 0</div>
+      <div class="unlock-options" id="unlockOptions"></div>
+      <p class="unlock-msg" id="unlockMsg" role="status" aria-live="polite"></p>
+      <button class="secondary-btn" id="unlockClose" type="button">나중에 할래요</button>
+    </div>
+  </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="../wallet.js"></script>
 <script>
   const OWNED_KEY = 'chaea_owned_items';
   const EQUIPPED_KEY = 'chaea_equipped_items';
@@ -922,6 +1019,16 @@
   const LV_MATH_KEY = 'chaea_lv_math';
   const LV_PAT_KEY = 'chaea_lv_pattern';
   const LV_MEM_KEY = 'chaea_lv_memory';
+
+  // 공통 보석·하트 지갑 (런처·두뇌 게임·피아노와 같은 잔액을 씀)
+  const Wallet = window.ChaeaWallet;
+
+  // 잠긴 아이템을 여는 가격 (쉽고 넉넉하게: 옷·가구는 2보석 또는 5하트, 희귀 보석은 3보석 또는 8하트)
+  const UNLOCK_PRICES = {
+    closet: { gems: 2, hearts: 5 },
+    furniture: { gems: 2, hearts: 5 },
+    gems: { gems: 3, hearts: 8 }
+  };
 
   // Clothes & Accessories (slot: head | dress | acc)
   const CLOSET_ITEMS = [
@@ -1042,6 +1149,9 @@
     const gm = JSON.parse(localStorage.getItem(GEMS_KEY) || 'null');
     if (Array.isArray(gm)) unlockedGems = gm;
   } catch (e) {}
+
+  // 공통 지갑 마이그레이션: 방꾸미기에서 모은 보석함 보석을 이 게임에서 딱 한 번만 더한다
+  Wallet.migrate('play', 0, unlockedGems.length);
 
   let lvMath = Math.min(4, Math.max(1, Number(localStorage.getItem(LV_MATH_KEY) || '1')));
   let lvPattern = Math.min(3, Math.max(1, Number(localStorage.getItem(LV_PAT_KEY) || '1')));
@@ -1190,7 +1300,7 @@
 
   function renderHome() {
     document.getElementById('statItems').textContent = String(ownedItems.length);
-    document.getElementById('statGems').textContent = String(unlockedGems.length);
+    updateWalletDisplays();
     document.getElementById('soundToggle').textContent = soundOn ? '🔊' : '🔇';
 
     const { houseLv, houseName, nextMsg } = getHouseInfo();
@@ -1255,9 +1365,9 @@
 
   function renderCollection() {
     const hint = document.getElementById('collectionHint');
-    if (currentTab === 'closet') hint.textContent = '옷과 머리띠를 눌러 채아 마네킹에게 입혀 보세요!';
-    else if (currentTab === 'furniture') hint.textContent = `${spaceName(currentSpace)}에 놓을 가구를 눌러 보세요! (방꾸미기에서 끌어 옮길 수 있어요)`;
-    else hint.textContent = '모은 보석을 누르면 채아 곁에서 반짝반짝 빛나요!';
+    if (currentTab === 'closet') hint.textContent = '옷과 머리띠를 눌러 채아에게 입혀 보세요! 잠긴 옷은 💎·🩷로 열 수 있어요!';
+    else if (currentTab === 'furniture') hint.textContent = `${spaceName(currentSpace)}에 놓을 가구를 눌러 보세요! 잠긴 가구는 💎·🩷로 열어요!`;
+    else hint.textContent = '모은 보석을 누르면 반짝반짝! 잠긴 보석은 💎 3개로 열어요!';
     renderCollectionGrid(document.getElementById('collectionGrid'), currentTab, false);
   }
 
@@ -1280,9 +1390,9 @@
     btn.className = `col-item ${has ? (inHere ? 'equipped' : 'owned') : 'locked'}`;
     btn.innerHTML = has
       ? `<span class="col-emoji">${item.emoji}</span><span class="col-name">${item.name}</span><span class="col-state">${inHere ? '여기에 놓였어요 ✓' : '여기에 놓기'}</span>`
-      : `<span class="col-emoji">🔒</span><span class="col-name">비밀 가구</span><span class="col-state">문제 풀면 열려요</span>`;
+      : `<span class="col-emoji">🔒</span><span class="col-name">비밀 가구</span><span class="col-state">💎 ${UNLOCK_PRICES.furniture.gems} · 🩷 ${UNLOCK_PRICES.furniture.hearts}</span>`;
     btn.addEventListener('click', () => {
-      if (!has) { lockedTap(); return; }
+      if (!has) { lockedTap('furniture', item); return; }
       if (!Array.isArray(equipped.spaces[currentSpace])) equipped.spaces[currentSpace] = [];
       if (inHere) equipped.spaces[currentSpace] = equipped.spaces[currentSpace].filter(x => x !== item.id);
       else equipped.spaces[currentSpace].push(item.id);
@@ -1293,9 +1403,9 @@
 
   function renderCollectionGrid(grid, tab, isStudio) {
     grid.innerHTML = '';
-    const lockedTap = () => {
-      playOops();
-      if (isStudio) showToast('🔒 문제를 풀면 열려요!');
+    const lockedTap = (itemTab, item) => {
+      playTone(659.25, 0.08);
+      openUnlockModal(itemTab, item, isStudio);
     };
 
     if (tab === 'closet') {
@@ -1308,9 +1418,9 @@
         btn.className = `col-item ${has ? (applied ? 'equipped' : 'owned') : 'locked'}`;
         btn.innerHTML = has
           ? `<span class="col-emoji">${item.emoji}</span><span class="col-name">${item.name}</span><span class="col-state">${applied ? (item.slot === 'dress' ? '입고 있어요 ✓' : '착용 중 ✓') : '입혀보기'}</span>`
-          : `<span class="col-emoji">🔒</span><span class="col-name">비밀 옷</span><span class="col-state">문제 풀면 열려요</span>`;
+          : `<span class="col-emoji">🔒</span><span class="col-name">비밀 옷</span><span class="col-state">💎 ${UNLOCK_PRICES.closet.gems} · 🩷 ${UNLOCK_PRICES.closet.hearts}</span>`;
         btn.addEventListener('click', () => {
-          if (!has) { lockedTap(); return; }
+          if (!has) { lockedTap('closet', item); return; }
           if (item.slot === 'dress') equipped.dress = item.id;
           else equipped[item.slot] = (equipped[item.slot] === item.id) ? '' : item.id;
           afterEquipChange(isStudio, 587.33);
@@ -1340,9 +1450,9 @@
         btn.className = `col-item ${has ? (applied ? 'equipped' : 'owned') : 'locked'}`;
         btn.innerHTML = has
           ? `<span class="col-emoji">${gem.emoji}</span><span class="col-name">${gem.name}</span><span class="col-state">${applied ? '반짝 적용 중 ✓' : '눌러서 반짝이기'}</span>`
-          : `<span class="col-emoji">🔒</span><span class="col-name">숨은 보석</span><span class="col-state">레벨 업 선물</span>`;
+          : `<span class="col-emoji">🔒</span><span class="col-name">숨은 보석</span><span class="col-state">💎 ${UNLOCK_PRICES.gems.gems} · 🩷 ${UNLOCK_PRICES.gems.hearts}</span>`;
         btn.addEventListener('click', () => {
-          if (!has) { lockedTap(); return; }
+          if (!has) { lockedTap('gems', gem); return; }
           equipped.gem = (equipped.gem === gem.id) ? '' : gem.id;
           playSuccess();
           afterEquipChange(isStudio, 783.99);
@@ -1365,9 +1475,9 @@
   function renderStudioTray() {
     document.querySelectorAll('#studioTabs .studio-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === studioTab));
     const hint = document.getElementById('studioHint');
-    if (studioTab === 'closet') hint.textContent = '옷·머리장식·요술봉을 눌러 바로 입혀 보세요! (다시 누르면 벗어요)';
-    else if (studioTab === 'furniture') hint.textContent = `${spaceName(currentSpace)}에 놓을 거예요. 위쪽 방에서 손가락으로 끌어 옮겨 보세요!`;
-    else hint.textContent = '보석을 누르면 채아 곁에서 반짝반짝 빛나요! (다시 누르면 꺼져요)';
+    if (studioTab === 'closet') hint.textContent = '옷·머리장식·요술봉을 눌러 바로 입혀 보세요! 잠긴 옷은 💎·🩷로 열 수 있어요!';
+    else if (studioTab === 'furniture') hint.textContent = `${spaceName(currentSpace)}에 놓을 거예요. 위쪽 방에서 손가락으로 끌어 옮겨 보세요! 잠긴 가구는 💎·🩷로 열어요!`;
+    else hint.textContent = '보석을 누르면 채아 곁에서 반짝반짝 빛나요! 잠긴 보석은 💎 3개로 열어요!';
     renderCollectionGrid(document.getElementById('studioGrid'), studioTab, true);
   }
 
@@ -1434,6 +1544,158 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => t.classList.remove('show'), ms);
   }
+
+  /* ---------------- 공통 지갑 표시 & 보석·하트로 열기 ---------------- */
+  let unlockCtx = null; // { tab, item, isStudio }
+
+  function priceOf(tab) { return UNLOCK_PRICES[tab] || UNLOCK_PRICES.closet; }
+
+  function updateWalletDisplays() {
+    const h = Wallet.hearts();
+    const g = Wallet.gems();
+    const sh = document.getElementById('statHearts');
+    const sg = document.getElementById('statGems');
+    if (sh) sh.textContent = String(h);
+    if (sg) sg.textContent = String(g);
+    const wsh = document.getElementById('studioHearts');
+    const wsg = document.getElementById('studioGems');
+    if (wsh) wsh.textContent = String(h);
+    if (wsg) wsg.textContent = String(g);
+    const uw = document.getElementById('unlockWallet');
+    if (uw) uw.textContent = `내 지갑 · 🩷 ${h} · 💎 ${g}`;
+    if (unlockCtx) markUnlockOptions();
+  }
+
+  function markUnlockOptions() {
+    if (!unlockCtx) return;
+    const p = priceOf(unlockCtx.tab);
+    const bg = document.querySelector('#unlockOptions .gem-opt');
+    const bh = document.querySelector('#unlockOptions .heart-opt');
+    if (bg) bg.classList.toggle('short', Wallet.gems() < p.gems);
+    if (bh) bh.classList.toggle('short', Wallet.hearts() < p.hearts);
+  }
+
+  function openUnlockModal(tab, item, isStudio) {
+    unlockCtx = { tab, item, isStudio: !!isStudio };
+    const p = priceOf(tab);
+    const kind = tab === 'closet' ? '비밀 옷' : (tab === 'furniture' ? '비밀 가구' : '숨은 보석');
+    const particle = (tab === 'furniture') ? '를' : '을';
+
+    document.getElementById('unlockEmoji').textContent = item.emoji;
+    document.getElementById('unlockTitle').textContent = `${kind} 「${item.name}」${particle} 열까요?`;
+    document.getElementById('unlockSub').textContent = tab === 'gems'
+      ? '반짝이는 특별 보석이에요! 모은 보석·하트로 바로 열 수 있어요!'
+      : '모은 보석이나 하트로 바로 열 수 있어요! 풀면 착용·설치까지 한 번에!'
+
+    const opts = document.getElementById('unlockOptions');
+    opts.innerHTML = '';
+    const bg = document.createElement('button');
+    bg.type = 'button';
+    bg.className = 'unlock-opt gem-opt';
+    bg.dataset.pay = 'gems';
+    bg.textContent = `💎 보석 ${p.gems}개로 열기`;
+    bg.addEventListener('click', () => tryUnlockWith('gems'));
+    opts.appendChild(bg);
+
+    const bh = document.createElement('button');
+    bh.type = 'button';
+    bh.className = 'unlock-opt heart-opt';
+    bh.dataset.pay = 'hearts';
+    bh.textContent = `🩷 하트 ${p.hearts}개로 열기`;
+    bh.addEventListener('click', () => tryUnlockWith('hearts'));
+    opts.appendChild(bh);
+
+    const msg = document.getElementById('unlockMsg');
+    msg.textContent = '';
+    msg.classList.remove('warn');
+
+    updateWalletDisplays();
+    const modal = document.getElementById('unlockModal');
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    playTone(659.25, 0.1);
+  }
+
+  function closeUnlockModal() {
+    const modal = document.getElementById('unlockModal');
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+    unlockCtx = null;
+  }
+
+  function tryUnlockWith(pay) {
+    if (!unlockCtx) return;
+    const p = priceOf(unlockCtx.tab);
+    const costGems = pay === 'gems' ? p.gems : 0;
+    const costHearts = pay === 'hearts' ? p.hearts : 0;
+    const msg = document.getElementById('unlockMsg');
+
+    if (!Wallet.canAfford(costHearts, costGems)) {
+      playOops();
+      msg.textContent = '피아노·두뇌 게임에서 조금 더 모아 오면 열 수 있어요! ✨';
+      msg.classList.remove('warn');
+      void msg.offsetWidth;
+      msg.classList.add('warn');
+      return;
+    }
+
+    if (!Wallet.spend(costHearts, costGems)) return;
+    const ctx = unlockCtx;
+    unlockCtx = null;
+    closeUnlockModal();
+    applyUnlockedItem(ctx.tab, ctx.item, ctx.isStudio);
+  }
+
+  function applyUnlockedItem(tab, item, isStudio) {
+    if (!ownedItems.includes(item.id)) ownedItems.push(item.id);
+    if (tab === 'closet') {
+      if (item.slot === 'dress') equipped.dress = item.id;
+      else equipped[item.slot] = item.id;
+    } else if (tab === 'furniture') {
+      if (!Array.isArray(equipped.spaces[currentSpace])) equipped.spaces[currentSpace] = [];
+      if (!equipped.spaces[currentSpace].includes(item.id)) equipped.spaces[currentSpace].push(item.id);
+    } else if (tab === 'gems') {
+      if (!unlockedGems.includes(item.id)) unlockedGems.push(item.id);
+      equipped.gem = item.id;
+    }
+    saveAll();
+    celebrateUnlock();
+    updateWalletDisplays();
+    if (isStudio) refreshStudio();
+    else renderHome();
+    renderCollection();
+    showToast(`✨ ${item.name} 열렸어요!`);
+  }
+
+  function celebrateUnlock() {
+    playSuccess();
+    playLevelUp();
+    const emojis = ['✨', '⭐', '💖', '💎', '🌟', '🎉'];
+    const cx = window.innerWidth / 2;
+    const cy = window.innerHeight / 2;
+    for (let i = 0; i < 16; i++) {
+      const s = document.createElement('span');
+      s.className = 'sparkle-burst';
+      s.textContent = emojis[i % emojis.length];
+      s.style.left = (cx + (Math.random() * 80 - 40)) + 'px';
+      s.style.top = (cy + (Math.random() * 60 - 30)) + 'px';
+      const ang = (Math.PI * 2 * i) / 16 + Math.random() * 0.4;
+      const dist = 70 + Math.random() * 90;
+      s.style.setProperty('--bx', (Math.cos(ang) * dist).toFixed(1) + 'px');
+      s.style.setProperty('--by', (Math.sin(ang) * dist - 30).toFixed(1) + 'px');
+      s.style.setProperty('--br', (Math.random() * 240 - 120).toFixed(0) + 'deg');
+      document.body.appendChild(s);
+      setTimeout(() => s.remove(), 950);
+    }
+  }
+
+  document.getElementById('unlockClose').addEventListener('click', closeUnlockModal);
+  document.getElementById('unlockModal').addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) closeUnlockModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && unlockCtx) closeUnlockModal();
+  });
 
   function attachDecorDrag(el, item, space) {
     el.addEventListener('pointerdown', (e) => {
@@ -1798,9 +2060,15 @@
 
     saveAll();
 
+    // 공통 지갑에도 적립: 한 판(3문제)마다 하트 +2, 레벨 업하면 보석 +1
+    Wallet.addHearts(2);
+    if (leveledUp) Wallet.addGems(1);
+
     const pills = [];
     if (newItem) pills.push(`<div class="reward-pill"><span style="font-size:24px">${newItem.emoji}</span><span>새 선물: ${newItem.name}</span></div>`);
     if (newGem) pills.push(`<div class="reward-pill"><span style="font-size:24px">${newGem.emoji}</span><span>레벨업 보석: ${newGem.name}</span></div>`);
+    pills.push(`<div class="reward-pill"><span style="font-size:22px">🩷</span><span>공통 지갑 하트 +2</span></div>`);
+    if (leveledUp) pills.push(`<div class="reward-pill"><span style="font-size:22px">💎</span><span>공통 지갑 보석 +1</span></div>`);
     if (!newItem && !newGem) pills.push(`<div class="reward-pill"><span>🎉</span><span>모든 선물을 다 모았어요!</span></div>`);
 
     document.getElementById('rewardTitle').textContent = leveledUp
@@ -1814,6 +2082,8 @@
   }
 
   renderHome();
+  // 다른 게임(피아노·두뇌 게임)에서 바뀐 공통 지갑 잔액을 돌아오면 바로 반영
+  Wallet.subscribe(updateWalletDisplays);
 </script>
 </body>
 </html>

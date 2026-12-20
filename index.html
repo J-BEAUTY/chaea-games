@@ -252,6 +252,65 @@
   .card-play .card-arrow { color: var(--pink); }
   .card-piano .card-arrow { color: var(--lavender); }
 
+  /* 🩷💎 채아의 공통 보석 지갑 배지 */
+  .wallet-card {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+    background: linear-gradient(135deg, #ffffff 0%, #ffeaf4 45%, #eee8ff 100%);
+    border: 3px solid #ffd0e2;
+    border-radius: 26px;
+    padding: 14px 16px 12px;
+    box-shadow: 0 12px 26px rgba(145, 112, 255, 0.18), 0 3px 0 rgba(255, 255, 255, 0.9) inset;
+  }
+
+  .wallet-heading {
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-weight: 400;
+    font-size: 18px;
+    margin: 0;
+    color: #7a4a9c;
+    letter-spacing: -0.2px;
+  }
+
+  .wallet-counts {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .wallet-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 20px;
+    padding: 6px 16px;
+    border-radius: 999px;
+    background: #fff;
+    border: 2.5px solid #ff9cc0;
+    color: var(--text);
+    box-shadow: 0 4px 10px rgba(255, 110, 156, 0.16);
+  }
+  .wallet-chip.gem { border-color: #a98cff; box-shadow: 0 4px 10px rgba(145, 112, 255, 0.18); }
+  .wallet-chip b { font-size: 23px; color: #ff4f8b; }
+  .wallet-chip.gem b { color: #7b5cf0; }
+
+  .wallet-hint {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--muted);
+    font-weight: 600;
+    word-break: keep-all;
+  }
+
   footer.tip {
     position: relative;
     z-index: 1;
@@ -290,6 +349,15 @@
       <p>하고 싶은 게임을 눌러 봐!</p>
     </header>
 
+    <section class="wallet-card" id="walletCard" aria-label="채아의 공통 보석 지갑">
+      <h2 class="wallet-heading">✨ 채아의 공통 보석 지갑</h2>
+      <div class="wallet-counts">
+        <span class="wallet-chip heart">🩷 하트 <b id="walletHearts">0</b></span>
+        <span class="wallet-chip gem">💎 보석 <b id="walletGems">0</b></span>
+      </div>
+      <p class="wallet-hint">두뇌 게임 · 피아노에서 모은 보석으로 방꾸미기에서 아이템을 열 수 있어요!</p>
+    </section>
+
     <main>
       <a class="game-card card-quiz" href="quiz/">
         <span class="card-emoji" aria-hidden="true">🎓</span>
@@ -297,16 +365,6 @@
           <span class="card-tag">두뇌 반짝 게임 4가지</span>
           <h2>채아의 반짝 두뇌 게임</h2>
           <p>카드 짝맞추기 · 다른 그림 찾기 · 숫자 놀이 · 순서 기억</p>
-        </div>
-        <span class="card-arrow" aria-hidden="true">▶</span>
-      </a>
-
-      <a class="game-card card-play" href="play/">
-        <span class="card-emoji" aria-hidden="true">🧩</span>
-        <div class="card-text">
-          <span class="card-tag">방 꾸미기 · 옷장 놀이</span>
-          <h2>채아의 두뇌 쑥쑥 놀이터</h2>
-          <p>문제를 풀면 새 옷과 가구, 반짝 보석이 열려요!</p>
         </div>
         <span class="card-arrow" aria-hidden="true">▶</span>
       </a>
@@ -320,6 +378,16 @@
         </div>
         <span class="card-arrow" aria-hidden="true">▶</span>
       </a>
+
+      <a class="game-card card-play" href="play/">
+        <span class="card-emoji" aria-hidden="true">🧩</span>
+        <div class="card-text">
+          <span class="card-tag">방 꾸미기 · 옷장 놀이</span>
+          <h2>채아의 방 &amp; 옷장 꾸미기</h2>
+          <p>모은 보석으로 새 옷·가구를 열고 방을 꾸며요!</p>
+        </div>
+        <span class="card-arrow" aria-hidden="true">▶</span>
+      </a>
     </main>
 
     <footer class="tip">
@@ -328,7 +396,23 @@
     </footer>
   </div>
 
+<script src="wallet.js"></script>
 <script>
+  // 공통 지갑 잔액 표시 (다른 게임에서 돌아오면 즉시 새 잔액으로 갱신)
+  (function () {
+    var hEl = document.getElementById('walletHearts');
+    var gEl = document.getElementById('walletGems');
+    function renderWallet() {
+      var W = window.ChaeaWallet;
+      var h = 0, g = 0;
+      if (W) { h = W.hearts(); g = W.gems(); }
+      hEl.textContent = String(h);
+      gEl.textContent = String(g);
+    }
+    if (window.ChaeaWallet) window.ChaeaWallet.subscribe(renderWallet);
+    else renderWallet();
+  })();
+
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
