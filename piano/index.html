@@ -1576,9 +1576,32 @@
     box-shadow: 0 3px 8px rgba(150, 90, 0, 0.32);
   }
 
+  .picker-credit {
+    margin: 8px 6px 0;
+    font-size: 11px;
+    line-height: 1.4;
+    text-align: center;
+    color: #8a7a9c;
+  }
+  .picker-credit b { color: #5f4f73; font-weight: 700; }
+
+  .fb-credit {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 8px;
+    letter-spacing: 0.02em;
+    color: rgba(255, 225, 180, 0.62);
+    white-space: nowrap;
+    pointer-events: none;
+    user-select: none;
+  }
+
   /* 좁은 세로 화면 */
   @media (orientation: portrait) and (max-width: 640px) {
     .fb-brand { display: none; }
+    .fb-credit { display: none; }
     .keybar { justify-content: space-between; }
   }
   @media (orientation: portrait) and (min-width: 641px) {
@@ -1789,6 +1812,7 @@
   <div class="piano-deck" id="pianoDeck">
     <div class="fallboard">
       <span class="fb-brand" aria-hidden="true">CHÆA · PIANO</span>
+      <span class="fb-credit" title="실제 그랜드 피아노 녹음: Salamander Grand Piano (CC BY 3.0, Alexander Holm)">🎹 Salamander Grand Piano · CC BY 3.0</span>
       <div class="keybar">
         <span class="keybar-tip" id="keybarTip">🎵 건반을 눌러 마음대로 연주해요!</span>
         <button class="label-toggle" id="btnLabels" type="button" aria-pressed="true">계이름 숨기기</button>
@@ -1816,6 +1840,7 @@
       <button class="picker-tab" type="button" role="tab" data-level="advanced" aria-selected="false">🌟 고급 4</button>
     </div>
     <div class="picker-list" id="pickerList" role="list"></div>
+    <p class="picker-credit">🎹 피아노 소리: 실제 그랜드 피아노 녹음 <b>Salamander Grand Piano</b> · Alexander Holm · CC BY 3.0</p>
   </div>
 </div>
 
@@ -1973,6 +1998,164 @@
   let masterGain = null;
   let compressor = null;
 
+  /* ---------- 실제 그랜드 피아노 샘플 (Salamander Grand Piano) ----------
+     출처: Salamander Grand Piano — Alexander Holm, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/)
+     https://sfzinstruments.github.io/pianos/salamander/ · https://tonejs.github.io/audio/salamander/
+     C4~C6(25건반)만 커버하도록 3반음 간격의 대표 9음(C4·D#4·F#4·A4·C5·D#5·F#5·A5·C6)을
+     모노 80kbps MP3·약 3초 감쇠로 줄여 samples/ 폴더에 번들했다(전체 약 290KB).
+     재생할 때는 가장 가까운 샘플을 playbackRate = 2^((targetMidi - sampleMidi)/12) 로 울려 정확한 반음 피치를 만들고,
+     부드러운 어택·릴리스와 짧은 연주홀 잔향(ConvolverNode)을 더한다.
+     샘플이 준비되기 전이거나 디코딩에 실패한 음만 기존 Web Audio 합성음(synthNote)으로 자동 폴백한다. */
+  const SAMPLE_DIR = 'samples/';
+  const SAMPLE_NOTES = [
+    { id: 'C4', midi: 60 }, { id: 'Ds4', midi: 63 }, { id: 'Fs4', midi: 66 }, { id: 'A4', midi: 69 },
+    { id: 'C5', midi: 72 }, { id: 'Ds5', midi: 75 }, { id: 'Fs5', midi: 78 }, { id: 'A5', midi: 81 }, { id: 'C6', midi: 84 }
+  ];
+  const pianoSamples = {};          // id -> AudioBuffer (디코딩 끝난 실제 피아노 녹음)
+  const sampleFetches = {};         // id -> Promise<ArrayBuffer>
+  let samplesFetchStarted = false;
+  let samplesDecodeStarted = false;
+  let samplesLoadDone = false;
+  let samplePlays = 0;              // 실제 샘플로 울린 횟수
+  let sampleFallbacks = 0;          // 샘플이 없어 합성음으로 대신 울린 횟수
+  let lastSampleUsed = null;        // { id, midi, rate, targetMidi }
+  const reverbChains = new WeakMap(); // dest GainNode -> { input, wet } : 버스마다 잔향을 따로 두어 '멈추기' 때 잔향까지 즉시 끊김
+
+  function samplesReadyCount() {
+    let n = 0;
+    SAMPLE_NOTES.forEach(function (s) { if (pianoSamples[s.id]) n++; });
+    return n;
+  }
+  function prefetchPianoSamples() {
+    if (samplesFetchStarted) return;
+    samplesFetchStarted = true;
+    SAMPLE_NOTES.forEach(function (s) {
+      try {
+        sampleFetches[s.id] = fetch(SAMPLE_DIR + s.id + '.mp3').then(function (r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.arrayBuffer();
+        });
+      } catch (e) {
+        sampleFetches[s.id] = Promise.reject(e);
+      }
+    });
+  }
+  function loadPianoSamples(ctx) {
+    prefetchPianoSamples();
+    if (samplesDecodeStarted) return;
+    samplesDecodeStarted = true;
+    const jobs = SAMPLE_NOTES.map(function (s) {
+      return sampleFetches[s.id].then(function (buf) {
+        return new Promise(function (resolve, reject) {
+          let p;
+          try { p = ctx.decodeAudioData(buf, resolve, reject); }
+          catch (e) { reject(e); return; }
+          if (p && p.then) p.then(resolve, reject);
+        });
+      }).then(function (audioBuf) {
+        if (audioBuf && audioBuf.length) pianoSamples[s.id] = audioBuf;
+      }).catch(function () { /* 이 음은 합성음으로 대체 */ });
+    });
+    Promise.all(jobs).then(function () { samplesLoadDone = true; });
+  }
+
+  // 짧은 연주홀 잔향용 임펄스 응답 (1.25초, 앞부분 18ms는 반사음 전 여백, 뒤로 갈수록 부드럽게 감쇠)
+  function makeHallImpulse(ctx) {
+    const sec = 1.25;
+    const len = Math.max(1, Math.floor(ctx.sampleRate * sec));
+    const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = buf.getChannelData(ch);
+      let seed = ch ? 0x9e3779b9 : 0x1234567;
+      for (let i = 0; i < len; i++) {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        const noise = (seed / 4294967296) * 2 - 1;
+        const t = i / len;
+        const env = t < 0.014 ? (t / 0.014) * 0.35 : Math.pow(1 - t, 2.6);
+        d[i] = noise * env;
+      }
+    }
+    return buf;
+  }
+  function getReverbChain(ctx, dest) {
+    let chain = reverbChains.get(dest);
+    if (chain) return chain;
+    try {
+      if (!ctx.createConvolver) return null;
+      const input = ctx.createGain();
+      input.gain.value = 1;
+      const convolver = ctx.createConvolver();
+      convolver.buffer = makeHallImpulse(ctx);
+      const wet = ctx.createGain();
+      wet.gain.value = 0.22;   // 마른 소리 위에 살짝 얹는 잔향
+      input.connect(convolver);
+      convolver.connect(wet);
+      wet.connect(dest);
+      chain = { input: input, wet: wet };
+      reverbChains.set(dest, chain);
+    } catch (e) { chain = null; }
+    return chain;
+  }
+  function nearestPianoSample(midi) {
+    let best = null;
+    let bestDist = 999;
+    SAMPLE_NOTES.forEach(function (s) {
+      if (!pianoSamples[s.id]) return;
+      const d = Math.abs(midi - s.midi);
+      if (d < bestDist) { bestDist = d; best = s; }
+    });
+    return best;
+  }
+  // 실제 그랜드 피아노 샘플 재생 — 성공하면 true, 샘플이 아직 없으면 false(합성음 폴백)
+  function playPianoSample(freq, when, dur, vol, opts) {
+    if (!audioCtx || !masterGain) return false;
+    const targetMidi = 69 + 12 * Math.log2(freq / 440);
+    const smp = nearestPianoSample(targetMidi);
+    if (!smp) return false;
+    try {
+      const src = audioCtx.createBufferSource();
+      src.buffer = pianoSamples[smp.id];
+      const rate = Math.pow(2, (targetMidi - smp.midi) / 12);
+      src.playbackRate.value = rate;
+      const dest = (opts && opts.dest) ? opts.dest : masterGain;
+      const track = (opts && opts.track) ? opts.track : null;
+      const t = Math.max(when, audioCtx.currentTime + 0.001);
+      const natural = src.buffer.duration / rate;
+      // 누른 길이보다 조금 더 울리고 끝에서 부드럽게 사라지게 (최대 샘플 길이)
+      const hold = Math.min(natural, Math.max(0.5, (dur || 1.0) * 1.25 + 0.3));
+      const peak = 0.78 * ((typeof vol === 'number') ? vol : 1);
+      const g = audioCtx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(peak, t + 0.006);       // 6ms 부드러운 어택 (딸깍 소리 방지)
+      const rel = Math.min(0.24, hold * 0.5);
+      g.gain.setValueAtTime(peak, t + hold - rel);
+      g.gain.linearRampToValueAtTime(0.0001, t + hold);      // 부드러운 릴리스
+      src.connect(g);
+      g.connect(dest);
+      const verb = getReverbChain(audioCtx, dest);
+      if (verb) {
+        const send = audioCtx.createGain();
+        send.gain.value = 0.6;
+        g.connect(send);
+        send.connect(verb.input);
+      }
+      if (track) track.push(src);
+      src.start(t);
+      src.stop(t + hold + 0.05);
+      samplePlays++;
+      lastSampleUsed = { id: smp.id, midi: smp.midi, rate: rate, targetMidi: targetMidi };
+      return true;
+    } catch (e) { return false; }
+  }
+  // 음색별 재생: 피아노는 실제 그랜드 피아노 샘플, 실로폰·오르골은 합성음 그대로
+  function toneNote(freq, when, dur, tone, vol, opts) {
+    if (tone === 'piano') {
+      if (playPianoSample(freq, when, dur, vol, opts)) return;
+      sampleFallbacks++;
+    }
+    synthNote(freq, when, dur, tone, vol, opts);
+  }
+
   function getCtx() {
     try {
       const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -1997,6 +2180,7 @@
         } else {
           masterGain.connect(audioCtx.destination);
         }
+        loadPianoSamples(audioCtx);   // 실제 그랜드 피아노 샘플을 백그라운드로 디코딩(준비 전엔 합성음으로 자동 폴백)
       }
       if (audioCtx.state === 'suspended' && audioCtx.resume) {
         audioCtx.resume().catch(function () {});
@@ -2077,7 +2261,7 @@
     const ctx = getCtx();
     if (!ctx) return;
     const at = (typeof whenAbs === 'number') ? whenAbs : ctx.currentTime + (delay || 0) + 0.01;
-    synthNote(n.freq, at, dur || 1.0, store.tone, 1);
+    toneNote(n.freq, at, dur || 1.0, store.tone, 1);
   }
 
   function playJingle(kind) {
@@ -2092,8 +2276,8 @@
       const seq = [[523.25, 0], [659.25, 0.08], [783.99, 0.16], [1046.5, 0.24], [1318.5, 0.34]];
       seq.forEach(function (p) { synthNote(p[0], now + p[1], 0.8, 'musicbox', 0.9); });
     } else if (kind === 'oops') {
-      synthNote(329.63, now, 0.25, 'piano', 0.42);
-      synthNote(293.66, now + 0.13, 0.3, 'piano', 0.42);
+      toneNote(329.63, now, 0.25, 'piano', 0.42);
+      toneNote(293.66, now + 0.13, 0.3, 'piano', 0.42);
     }
   }
 
@@ -2600,7 +2784,7 @@
     const at = (typeof whenSec === 'number') ? whenSec : ctx.currentTime + 0.02;
     tones.forEach(function (nid) {
       const n = NOTES[nid];
-      if (n) synthNote(n.freq, at, durSec || 1.4, 'piano', 0.17, opts);
+      if (n) toneNote(n.freq, at, durSec || 1.4, 'piano', 0.17, opts);
     });
   }
 
@@ -2690,7 +2874,7 @@
       const b = song.beats[i] || 1;
       const isLast = i === song.notes.length - 1;
       const dur = Math.max(0.16, b * secPerBeat * (isLast ? 1.5 : 1.0));
-      synthNote(n.freq, t0 + tBeats * secPerBeat, dur, store.tone, 0.92, po);
+      toneNote(n.freq, t0 + tBeats * secPerBeat, dur, store.tone, 0.92, po);
       const ms = (tBeats * secPerBeat + 0.02) * 1000;
       const tm = setTimeout(function () {
         if (token !== previewToken) return;
@@ -2979,7 +3163,7 @@
     const t0 = ctx.currentTime + 0.06;
     quiz.notes.forEach(function (nid, i) {
       const n = NOTES[nid];
-      if (n) synthNote(n.freq, t0 + i * gap, 0.9, store.tone, 1);
+      if (n) toneNote(n.freq, t0 + i * gap, 0.9, store.tone, 1);
     });
     prompt.classList.add('playing');
     const my = quizSeq;
@@ -3353,6 +3537,7 @@
   });
 
   /* ================= 시작 ================= */
+  prefetchPianoSamples();   // 화면을 여는 즉시 피아노 샘플 9개를 미리 받아 둔다
   buildKeyboard();
   renderStats();
   renderFreeStaff();
@@ -3398,6 +3583,19 @@
       song: { idx: songIdx, id: song.id, title: song.title, level: song.level, pos: songPos, len: song.notes.length, done: songDone, mistakes: songMistakes, target: songDone ? null : song.notes[songPos], stars: readSongStars(song.id), previewing: previewing, bpm: song.bpm,
         targetShown: !!document.querySelector('.key.target'), arrowShown: !!(targetArrow && !targetArrow.hidden), pickerOpen: !songPicker.hidden, pickerLevel: pickerLevel },
       preview: { timers: previewTimers.length, nodes: previewNodes.length, bus: !!previewBus },
+      audio: {
+        samples: {
+          loaded: samplesLoadDone && samplesReadyCount() === SAMPLE_NOTES.length,
+          complete: samplesLoadDone,
+          count: samplesReadyCount(),
+          expected: SAMPLE_NOTES.length,
+          ids: SAMPLE_NOTES.map(function (s) { return s.id; }).filter(function (id) { return !!pianoSamples[id]; }),
+          plays: samplePlays,
+          fallbacks: sampleFallbacks,
+          lastUsed: lastSampleUsed ? { id: lastSampleUsed.id, midi: lastSampleUsed.midi, rate: Number(lastSampleUsed.rate.toFixed(4)), targetMidi: Number(lastSampleUsed.targetMidi.toFixed(2)) } : null
+        },
+        reverb: true
+      },
       songs: SONGS.map(function (x) { return { id: x.id, level: x.level, title: x.title, len: x.notes.length, stars: readSongStars(x.id) }; }),
       quiz: { notes: quiz.notes.slice(), pressed: quiz.pressed.slice(), stage: quiz.stage, combo: quiz.combo, locked: quiz.locked, badge: quizSpec().badge, len: quizSpec().len }
     };

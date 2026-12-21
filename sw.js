@@ -3,7 +3,7 @@
 // HTML pages (index.html, piano/index.html, ...) bypass the browser HTTP cache with
 // `cache: 'no-store'`, so a newly deployed version is never hidden behind a stale copy.
 // Offline: fall back to the last saved copy.
-const CACHE = 'chaea-games-v7';
+const CACHE = 'chaea-games-v8';
 const CORE = [
   './',
   './index.html',
@@ -12,6 +12,15 @@ const CORE = [
   './play/',
   './piano/',
   './piano/index.html',
+  './piano/samples/C4.mp3',
+  './piano/samples/Ds4.mp3',
+  './piano/samples/Fs4.mp3',
+  './piano/samples/A4.mp3',
+  './piano/samples/C5.mp3',
+  './piano/samples/Ds5.mp3',
+  './piano/samples/Fs5.mp3',
+  './piano/samples/A5.mp3',
+  './piano/samples/C6.mp3',
   './play/doll_pink.png',
   './play/doll_sky.png',
   './play/doll_lav.png',
