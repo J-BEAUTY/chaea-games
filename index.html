@@ -259,7 +259,7 @@
   .card-play .card-arrow { color: var(--pink); }
   .card-piano .card-arrow { color: var(--lavender); }
 
-  /* 🩷💎 채아의 공통 보석 지갑 배지 */
+  /* 💖 채아의 공통 하트 지갑 배지 */
   .wallet-card {
     position: relative;
     z-index: 1;
@@ -305,9 +305,7 @@
     color: var(--text);
     box-shadow: 0 4px 10px rgba(255, 110, 156, 0.16);
   }
-  .wallet-chip.gem { border-color: #a98cff; box-shadow: 0 4px 10px rgba(145, 112, 255, 0.18); }
   .wallet-chip b { font-size: 23px; color: #ff4f8b; }
-  .wallet-chip.gem b { color: #7b5cf0; }
 
   .wallet-hint {
     margin: 0;
@@ -330,6 +328,12 @@
     border-radius: 18px;
     padding: 12px 14px;
     word-break: keep-all;
+  }
+
+  .ver-tag {
+    display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px;
+    background: #fff; border: 1.5px solid var(--pink, #ff9cc0);
+    font-size: 11px; font-weight: 800; color: #c2416e; vertical-align: middle;
   }
 
   @media (max-width: 380px) {
@@ -356,13 +360,12 @@
       <p>하고 싶은 게임을 눌러 봐!</p>
     </header>
 
-    <section class="wallet-card" id="walletCard" aria-label="채아의 공통 보석 지갑">
-      <h2 class="wallet-heading">✨ 채아의 공통 보석 지갑</h2>
+    <section class="wallet-card" id="walletCard" aria-label="채아의 공통 하트 지갑">
+      <h2 class="wallet-heading">✨ 채아의 하트 지갑</h2>
       <div class="wallet-counts">
-        <span class="wallet-chip heart">🩷 하트 <b id="walletHearts">0</b></span>
-        <span class="wallet-chip gem">💎 보석 <b id="walletGems">0</b></span>
+        <span class="wallet-chip heart">💖 하트 <b id="walletHearts">0</b></span>
       </div>
-      <p class="wallet-hint">두뇌 게임 · 피아노에서 모은 보석으로 방꾸미기에서 아이템을 열 수 있어요!</p>
+      <p class="wallet-hint">두뇌 게임 · 피아노에서 모은 하트로 방꾸미기에서 아이템을 열 수 있어요!</p>
     </section>
 
     <main>
@@ -401,7 +404,7 @@
         <div class="card-text">
           <span class="card-tag">방 꾸미기 · 옷장 놀이</span>
           <h2>채아의 방 &amp; 옷장 꾸미기</h2>
-          <p>동화풍 빈 방 4곳을 꾸미고 옷·보석·친구를 모아요!</p>
+          <p>동화풍 빈 방 4곳을 꾸미고 옷·반짝이·친구를 모아요!</p>
         </div>
         <span class="card-arrow" aria-hidden="true">▶</span>
       </a>
@@ -410,6 +413,7 @@
     <footer class="tip">
       📲 크롬 오른쪽 위 <b>⋮</b> → <b>‘홈 화면에 추가’</b>를 누르면<br>
       앱처럼 아이콘으로 열려요!
+      <span class="ver-tag">v10</span>
     </footer>
   </div>
 
@@ -418,13 +422,11 @@
   // 공통 지갑 잔액 표시 (다른 게임에서 돌아오면 즉시 새 잔액으로 갱신)
   (function () {
     var hEl = document.getElementById('walletHearts');
-    var gEl = document.getElementById('walletGems');
     function renderWallet() {
       var W = window.ChaeaWallet;
-      var h = 0, g = 0;
-      if (W) { h = W.hearts(); g = W.gems(); }
+      var h = 0;
+      if (W) { h = W.hearts(); }
       hEl.textContent = String(h);
-      gEl.textContent = String(g);
     }
     if (window.ChaeaWallet) window.ChaeaWallet.subscribe(renderWallet);
     else renderWallet();

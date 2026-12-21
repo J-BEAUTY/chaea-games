@@ -1988,7 +1988,6 @@
       <div class="stats">
         <span class="pill lv" id="levelPill" title="레벨">Lv.<span id="lvlVal">1</span></span>
         <span class="pill" id="heartPill" title="하트">💖 <span id="heartVal">0</span></span>
-        <span class="pill gem" id="gemPill" title="보석">💎 <span id="gemVal">0</span></span>
         <button class="icon-btn" id="fsBtn" type="button" aria-label="전체화면으로 보기" title="전체화면">⛶</button>
       </div>
       <div class="sound-toggles" role="group" aria-label="소리와 반주 켜기 끄기">
@@ -2091,7 +2090,7 @@
       <button class="picker-close" id="btnPickerClose" type="button" aria-label="노래 고르기 닫기">✕</button>
     </div>
     <div class="picker-tabs" id="pickerTabs" role="tablist" aria-label="난이도 고르기">
-      <button class="picker-tab" type="button" role="tab" data-level="beginner" aria-selected="false">🌱 초급 8</button>
+      <button class="picker-tab" type="button" role="tab" data-level="beginner" aria-selected="false">🌱 초급 16</button>
       <button class="picker-tab" type="button" role="tab" data-level="intermediate" aria-selected="false">🌿 중급 5</button>
       <button class="picker-tab" type="button" role="tab" data-level="advanced" aria-selected="false">🌟 고급 4</button>
     </div>
@@ -2106,7 +2105,7 @@
     <h2 id="overlayTitle">동요 완성!</h2>
     <div class="overlay-stars" id="overlayStars"></div>
     <p class="overlay-sub" id="overlaySub">참 잘했어요!</p>
-    <div class="overlay-rewards" id="overlayRewards">💖 +2 · 💎 +1</div>
+    <div class="overlay-rewards" id="overlayRewards">💖 +3</div>
     <div class="overlay-actions">
       <button class="big-btn primary" id="btnReplaySong" type="button">🔁 다시 하기</button>
       <button class="big-btn" id="btnCloseOverlay" type="button">🎵 다른 곡 고르기</button>
@@ -2177,11 +2176,19 @@
     { id: 'star', level: 'beginner', emoji: '⭐', title: '반짝반짝 작은 별', sub: '전래 동요 · 풀곡 42음', bpm: 96, seq: 'C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2 G4 G4 F4 F4 E4 E4 D4:2 G4 G4 F4 F4 E4 E4 D4:2 C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2', chords: [[0,'C'],[4,'F'],[8,'C'],[12,'G'],[14,'C'],[16,'C'],[20,'F'],[24,'C'],[28,'G'],[30,'C'],[32,'C'],[36,'F'],[40,'C'],[44,'G'],[46,'C']] },
     { id: 'butterfly', level: 'beginner', emoji: '🦋', title: '나비야', sub: '전래 동요 · 풀곡 51음', bpm: 100, seq: 'G4 E4 E4 F4 D4 D4 C4 D4 E4 F4 G4 G4 G4:2 G4 E4 E4 F4 D4 D4 C4 E4 G4 G4 E4 E4 E4:2 D4 D4 D4 D4 D4 E4 F4 E4 E4 E4 E4 E4 F4 G4:2 G4 E4 E4 F4 D4 D4 C4 E4 G4 G4 C5:2', chords: [[0,'C'],[3,'F'],[6,'C'],[8,'C'],[10,'C'],[12,'G'],[14,'C'],[17,'F'],[20,'C'],[22,'G'],[24,'C'],[26,'C'],[28,'G'],[32,'G'],[34,'C'],[36,'C'],[40,'F'],[41,'G'],[43,'C'],[46,'F'],[49,'C'],[51,'C'],[53,'C']] },
     { id: 'school', level: 'beginner', emoji: '🔔', title: '학교 종', sub: '전래 동요 · 2절 48음', bpm: 100, seq: 'G4 G4 A4 A4 G4 G4 E4 G4 G4 E4 E4 D4:2 G4 G4 A4 A4 G4 G4 E4 G4 E4 D4 E4 C4:2 G4 G4 A4 A4 G4 G4 E4 G4 G4 E4 E4 D4:2 G4 G4 A4 A4 G4 G4 E4 G4 E4 D4 E4 C4:2', chords: [[0,'C'],[4,'G'],[6,'C'],[8,'C'],[11,'G'],[13,'C'],[17,'G'],[19,'C'],[22,'G'],[23,'C'],[24,'C'],[26,'C'],[30,'G'],[32,'C'],[34,'C'],[37,'G'],[39,'C'],[43,'G'],[45,'C'],[48,'G'],[49,'C'],[50,'C']] },
-    { id: 'bears', level: 'beginner', emoji: '🐻', title: '곰 세 마리', sub: '전래 동요 · 풀곡 49음', bpm: 104, seq: 'C4 C4 C4 C4 C4 E4 G4 G4 E4 C4 G4 G4 E4 G4 G4 E4 C4 C4 C4:2 G4 G4 E4 G4 G4 E4 C4:2 A4 A4 F4 A4 A4 F4 D4:2 C5 C5 A4 C5 C5 A4 G4 G4 C5:2 G4 G4 A4 G4 E4 D4 C4:2', chords: [[0,'C'],[5,'C'],[6,'C'],[8,'C'],[10,'G'],[12,'C'],[13,'G'],[15,'C'],[16,'C'],[18,'C'],[20,'G'],[23,'G'],[25,'C'],[26,'C'],[28,'F'],[31,'F'],[33,'Dm'],[34,'Dm'],[36,'F'],[39,'F'],[41,'C'],[42,'G'],[44,'C'],[46,'C'],[48,'C'],[49,'G'],[50,'C'],[51,'G'],[52,'C']] },
+    { id: 'bears', level: 'beginner', emoji: '🐻', title: '곰 세 마리', sub: '전래 동요 · 풀곡 49음', bpm: 104, seq: 'C4 C4 C4 C4 C4 E4 G4 G4 E4 C4:2 G4 G4 E4 G4 G4 E4 C4 C4 C4:2 G4 G4 E4 C4 G4 G4 G4:2 G4 G4 E4 C4 G4 G4 G4:2 G4 G4 E4 C4 G4 G4 G4 A4 G4:2 C5 G4 C5 G4 E4 D4 C4:2', chords: [[0,'C'],[11,'C'],[15,'G'],[17,'C'],[21,'C'],[29,'C'],[37,'C'],[44,'C'],[50,'G']] },
     { id: 'airplane', level: 'beginner', emoji: '✈️', title: '비행기', sub: '전래 동요 · 2절 50음', bpm: 108, seq: 'E4 D4 C4 D4 E4 E4 E4:2 D4 D4 D4:2 E4 G4 G4:2 E4 D4 C4 D4 E4 E4 E4:2 D4 D4 E4 D4 C4:2 E4 D4 C4 D4 E4 E4 E4:2 D4 D4 D4:2 E4 G4 G4:2 E4 D4 C4 D4 E4 E4 E4:2 D4 D4 E4 D4 C4:2', chords: [[0,'C'],[3,'G'],[4,'C'],[6,'C'],[8,'G'],[10,'G'],[12,'C'],[14,'G'],[16,'C'],[20,'C'],[22,'C'],[24,'G'],[26,'C'],[27,'C'],[28,'C'],[30,'C'],[33,'G'],[34,'C'],[36,'C'],[38,'G'],[40,'G'],[42,'C'],[44,'G'],[46,'C'],[50,'C'],[52,'C'],[54,'G'],[56,'C'],[57,'C'],[58,'C']] },
     { id: 'rabbit', level: 'beginner', emoji: '🐰', title: '산토끼', sub: '전래 동요 · 풀곡 42음', bpm: 108, seq: 'G4 E4 E4 G4 E4 C4:2 D4 E4 D4 C4 G4:2 C4 E4 G4 G4 C5:2 A4 G4 E4 G4 D4:2 G4 E4 E4 G4 E4 C4:2 D4 E4 D4 C4 G4:2 C4 E4 G4 G4 C5:2 A4 G4 E4 G4 D4:2', chords: [[0,'C'],[3,'C'],[5,'C'],[7,'G'],[10,'C'],[11,'G'],[13,'C'],[16,'C'],[17,'C'],[19,'F'],[21,'C'],[22,'G'],[23,'G'],[25,'C'],[28,'C'],[30,'C'],[32,'G'],[35,'C'],[36,'G'],[38,'C'],[41,'C'],[42,'C'],[44,'F'],[46,'C'],[47,'G'],[48,'G']] },
     { id: 'canon-easy', level: 'beginner', emoji: '🎻', title: '캐논 변주곡 (초급)', sub: '파헬벨 · C장조 · 2회 32음', bpm: 80, seq: 'E5 D5 C5 B4 A4 G4 A4 B4 C5 B4 A4 G4 F4 E4 F4 D4:2 E5 D5 C5 B4 A4 G4 A4 B4 C5 B4 A4 G4 F4 E4 F4 D4:2', chords: [[0,'C'],[1,'G'],[2,'Am'],[3,'Em'],[4,'F'],[5,'C'],[6,'F'],[7,'G'],[8,'C'],[9,'G'],[10,'Am'],[11,'Em'],[12,'F'],[13,'C'],[14,'F'],[15,'G'],[17,'C'],[18,'G'],[19,'Am'],[20,'Em'],[21,'F'],[22,'C'],[23,'F'],[24,'G'],[25,'C'],[26,'G'],[27,'Am'],[28,'Em'],[29,'F'],[30,'C'],[31,'F'],[32,'G']] },
     { id: 'fur-elise-easy', level: 'beginner', emoji: '🎹', title: '엘리제를 위하여 (초급)', sub: '베토벤 · A단조 · 35음', bpm: 84, seq: 'E5:0.5 D#5:0.5 E5:0.5 D#5:0.5 E5:0.5 B4:0.5 D5:0.5 C5:0.5 A4 C4:0.5 E4:0.5 A4:0.5 B4 E4:0.5 G#4:0.5 B4:0.5 C5 E4:0.5 E5:0.5 D#5:0.5 E5:0.5 D#5:0.5 E5:0.5 B4:0.5 D5:0.5 C5:0.5 A4 C4:0.5 E4:0.5 A4:0.5 B4 E4:0.5 C5:0.5 B4:0.5 A4:2', chords: [[0,'Am'],[4,'Am'],[6.5,'E'],[7.5,'E'],[9,'Am'],[10.5,'Am'],[14.5,'Am'],[17,'E'],[19.5,'Am']] },
+    { id: 'same', level: 'beginner', emoji: '👯', title: '똑같아요', sub: '전래 동요 · 2절', bpm: 112, seq: 'C4 E4 G4 C4 E4 G4 A4 A4 A4 G4:2 F4 F4 F4 E4 E4 E4 D4 D4 D4 C4:2 C4 E4 G4 C4 E4 G4 A4 A4 A4 G4:2 F4 F4 F4 E4 E4 E4 D4 D4 D4 C4:2', chords: [[0,'C'],[3,'C'],[6,'F'],[11,'F'],[14,'C'],[17,'G'],[20,'C'],[22,'C'],[25,'C'],[28,'F'],[33,'F'],[36,'C'],[39,'G'],[42,'C']] },
+    { id: 'bicycle', level: 'beginner', emoji: '🚲', title: '자전거', sub: '전래 동요 · 1절', bpm: 116, seq: 'E4 G4 G4 E4 G4 G4 A4 A4 A4 A4 A4:2 G4 G4 G4 G4 F4 F4 F4 F4 E4 E4 E4 E4 E4:2 E4 G4 G4 G4 E4 G4 G4 A4 A4 E4 E4 G4:2 F4 F4 F4 F4 E4 E4 E4 E4 D4 D4 G4 G4 C4:2', chords: [[0,'C'],[6,'F'],[12,'C'],[16,'F'],[20,'C'],[26,'C'],[30,'F'],[32,'C'],[34,'F'],[39,'C'],[43,'G'],[47,'C']] },
+    { id: 'fist', level: 'beginner', emoji: '✊', title: '주먹 쥐고', sub: '전래 동요 · 1절', bpm: 112, seq: 'E4 E4 D4 C4 C4 D4 D4 E4 D4 C4:2 G4 G4 F4 E4 E4 D4 C4 D4 E4 C4:2 E4 E4 F4 G4 G4 A4 A4 G4 F4 E4:2 E4 F4 G4 G4 A4 A4 A4 G4:2 E4 E4 D4 C4 C4 D4 D4 E4 D4 C4:2 G4 G4 F4 E4 E4 D4 C4 D4 E4 C4:2', chords: [[0,'C'],[8,'G'],[11,'C'],[16,'G'],[22,'C'],[27,'F'],[33,'C'],[42,'C'],[50,'G'],[53,'C'],[58,'G']] },
+    { id: 'apple-face', level: 'beginner', emoji: '🍎', title: '사과 같은 내 얼굴', sub: '전래 동요 · 1절', bpm: 108, seq: 'C4 D4 E4 E4 F4 E4 D4:2 D4 E4 F4 F4 G4 F4 E4:2 E4 F4 G4 G4 C5 A4 G4 G4:2 C4 D4 E4 E4 D4 C4:2', chords: [[0,'C'],[8,'G'],[11,'C'],[16,'C'],[19,'F'],[25,'C']] },
+    { id: 'spring-outing', level: 'beginner', emoji: '🌷', title: '봄나들이', sub: '전래 동요 · 1절', bpm: 116, seq: 'G4 E4 G4 E4 G4 A4 G4:2 E4 G4 E4 C4 D4 E4 D4:2 G4 E4 G4 E4 G4 A4 G4:2 C5 A4 G4 E4 D4 E4 C4:2', chords: [[0,'C'],[8,'C'],[12,'G'],[16,'C'],[24,'F'],[28,'C']] },
+    { id: 'jingle-bells', level: 'beginner', emoji: '🔔', title: '징글벨', sub: '크리스마스 캐럴 · 후렴', bpm: 120, seq: 'E4 E4 E4 E4 E4 E4 E4 G4 C4 D4 E4:2 F4 F4 F4 F4 F4 E4 E4 E4 E4 E4 D4 D4 E4 D4 G4:2 E4 E4 E4 E4 E4 E4 E4 G4 C4 D4 E4:2 F4 F4 F4 F4 F4 E4 E4 E4 E4 G4 G4 F4 D4 C4:2', chords: [[0,'C'],[7,'G'],[10,'C'],[12,'F'],[17,'C'],[22,'G'],[28,'C'],[35,'G'],[38,'C'],[40,'F'],[45,'C'],[49,'G'],[53,'C']] },
+    { id: 'silent-night', level: 'beginner', emoji: '🕯️', title: '고요한 밤 거룩한 밤', sub: '크리스마스 캐럴 · 1절', bpm: 76, seq: 'G4 A4 G4 E4:2 G4 A4 G4 E4:2 D5 D5 B4:2 C5 C5 G4:2 A4 A4 C5 B4 A4:2 G4 A4 G4 E4:2 A4 A4 C5 B4 A4:2 G4 A4 G4 E4:2 D5 D5 F5 D5 B4:2 C5 E5 C5 G4 E4:2 G4 F4 D4 C4:2', chords: [[0,'C'],[5,'C'],[10,'G'],[14,'C'],[18,'F'],[21,'C'],[24,'C'],[29,'F'],[32,'C'],[35,'C'],[40,'G'],[46,'C'],[52,'G'],[54,'C']] },
+    { id: 'we-wish', level: 'beginner', emoji: '🎅', title: 'We Wish You a Merry Christmas', sub: '크리스마스 캐럴', bpm: 112, seq: 'G4 C5 C5 D5 C5 B4:2 A4 A4 A4:2 D5 D5 E5 D5 C5:2 B4 G4 G4:2 E5 E5 F5 E5 D5:2 C5 A4 G4 G4:2 A4 D5 B4 C5:2 G4 C5 C5 C5 B4 B4:2 C5 B4 A4:2 G4 D5 E5 D5 C5:2 G4 G4 G4 G4 A4 D5 B4 C5:2', chords: [[0,'C'],[1,'C'],[7,'F'],[11,'G'],[14,'C'],[17,'C'],[21,'F'],[23,'C'],[27,'G'],[29,'C'],[32,'C'],[37,'C'],[38,'G'],[41,'C'],[42,'F'],[46,'G'],[49,'C'],[55,'F'],[57,'G'],[61,'C']] },
     { id: 'canon-mid', level: 'intermediate', emoji: '🎼', title: '캐논 변주곡 (중급)', sub: '파헬벨 · C장조', bpm: 84, seq: 'E5 D5 C5 B4 A4 G4 A4 B4 C5 B4 A4 G4 F4 E4 F4 D4 C4:0.5 G4:0.5 C5:0.5 E5:0.5 D5:0.5 B4:0.5 G4:0.5 D4:0.5 A4:0.5 C5:0.5 E5:0.5 A5:0.5 G5:0.5 E5:0.5 B4:0.5 G4:0.5 F4:0.5 A4:0.5 C5:0.5 F5:0.5 E5:0.5 C5:0.5 G4:0.5 C4:0.5 F4:0.5 A4:0.5 C5:0.5 F5:0.5 G5:0.5 D5:0.5 B4:0.5 G4:0.5', chords: [[0,'C'],[1,'G'],[2,'Am'],[3,'Em'],[4,'F'],[5,'C'],[6,'F'],[7,'G'],[8,'C'],[9,'G'],[10,'Am'],[11,'Em'],[12,'F'],[13,'C'],[14,'F'],[15,'G'],[16,'C'],[18,'G'],[20,'Am'],[22,'Em'],[24,'F'],[26,'C'],[28,'F'],[30,'G']] },
     { id: 'ode-joy-mid', level: 'intermediate', emoji: '🎺', title: '환희의 송가 (중급)', sub: '베토벤 9번 · C장조', bpm: 104, seq: 'E5 E5 F5 G5 G5 F5 E5 D5 C5 C5 D5 E5 E5 D5 D5:2 E5 E5 F5 G5 G5 F5 E5 D5 C5 C5 D5 E5 D5 C5 C5:2 D5 D5 E5 C5 D5 E5:0.5 F5:0.5 E5 C5 D5 E5:0.5 F5:0.5 E5 D5 C5 D5 G4:2 E5 E5 F5 G5 G5 F5 E5 D5 C5 C5 D5 E5 D5 C5 C5:2', chords: [[0,'C'],[4,'G'],[8,'C'],[12,'G'],[16,'C'],[20,'G'],[24,'C'],[28,'G'],[30,'C'],[32,'C'],[36,'G'],[40,'C'],[44,'G'],[46,'C'],[48,'C'],[52,'G'],[56,'C'],[60,'G'],[62,'C']] },
     { id: 'fur-elise-mid', level: 'intermediate', emoji: '🎹', title: '엘리제를 위하여 (중급)', sub: '베토벤 · A단조', bpm: 88, seq: 'E5:0.5 D#5:0.5 E5:0.5 D#5:0.5 E5:0.5 B4:0.5 D5:0.5 C5:0.5 A4 C4:0.5 E4:0.5 A4:0.5 B4 E4:0.5 G#4:0.5 B4:0.5 C5 E4:0.5 E5:0.5 D#5:0.5 E5:0.5 D#5:0.5 E5:0.5 B4:0.5 D5:0.5 C5:0.5 A4 C4:0.5 E4:0.5 A4:0.5 B4 E4:0.5 C5:0.5 B4:0.5 A4:2 E5:0.5 D#5:0.5 E5:0.5 D#5:0.5 E5:0.5 B4:0.5 D5:0.5 C5:0.5 A4 C4:0.5 E4:0.5 A4:0.5 B4 E4:0.5 G#4:0.5 B4:0.5 C5 E4:0.5 E5:0.5 D#5:0.5 E5:0.5 D#5:0.5 E5:0.5 B4:0.5 D5:0.5 C5:0.5 A4 C4:0.5 E4:0.5 A4:0.5 B4 E4:0.5 C5:0.5 B4:0.5 A4:2', chords: [[0,'Am'],[4,'Am'],[6.5,'E'],[9,'Am'],[14.5,'Am'],[17,'E'],[19.5,'Am'],[21.5,'Am'],[25.5,'Am'],[28,'E'],[30.5,'Am'],[36,'Am'],[38.5,'E'],[41,'Am']] },
@@ -2236,9 +2243,9 @@
     accompOn: readStr('piano_accomp', '1') !== '0'
   };
 
-  /* ================= 공통 보석·하트 지갑 ================= */
-  // 런처·두뇌 게임·방꾸미기와 같은 잔액(chaea_wallet_hearts / chaea_wallet_gems)을 쓴다.
-  // 기존 piano_hearts / piano_gems는 이 게임에서 딱 한 번만 공통 지갑에 더한다.
+  /* ================= 공통 하트 지갑 (v10: 하트 하나로 통일) ================= */
+  // 런처·두뇌 게임·방꾸미기와 같은 잔액(chaea_wallet_hearts)을 쓴다.
+  // 기존 piano_hearts / piano_gems는 이 게임에서 딱 한 번만 공통 지갑에 더한다(보석도 하트로 합산).
   var Wallet = window.ChaeaWallet;
   Wallet.migrate('piano', store.hearts, store.gems);
 
@@ -2649,7 +2656,7 @@
 
   /* ================= FX ================= */
   const SPARK_EMOJI = ['✨', '⭐', '🎵', '💫', '🌟'];
-  const CONFETTI_EMOJI = ['⭐', '💖', '💎', '✨', '🌟', '🎉', '🎈', '💫'];
+  const CONFETTI_EMOJI = ['⭐', '💖', '💗', '✨', '🌟', '🎉', '🎈', '💫'];
 
   function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
   function rand(min, max) { return min + Math.random() * (max - min); }
@@ -2739,14 +2746,8 @@
     renderStats();
     bump('heartPill');
   }
-  function addGems(n) {
-    if (n <= 0) return;
-    store.gems += n;
-    save('piano_gems', store.gems);
-    Wallet.addGems(n); // 공통 지갑에도 바로 적립
-    renderStats();
-    bump('gemPill');
-  }
+  // v10: 보석 대신 하트로 준다 (예전 addGems 자리는 그대로 하트 적립)
+  function addGems(n) { addHearts(n); }
   function addXp(n) {
     if (n <= 0) return 0;
     store.xp += n;
@@ -2754,22 +2755,19 @@
     while (store.xp >= xpNeed(store.level)) {
       store.xp -= xpNeed(store.level);
       store.level += 1;
-      store.hearts += 1;
-      store.gems += 1;
+      store.hearts += 2;
       ups += 1;
     }
     save('piano_xp', store.xp);
     if (ups > 0) {
       save('piano_level', store.level);
       save('piano_hearts', store.hearts);
-      save('piano_gems', store.gems);
-      Wallet.add(ups, ups); // 레벨 업 보상도 공통 지갑에 적립
-      showToast('🎉 레벨 업! Lv.' + store.level + ' · 💖+1 💎+1');
+      Wallet.addHearts(ups * 2); // 레벨 업 보상도 공통 지갑에 하트로 적립
+      showToast('🎉 레벨 업! Lv.' + store.level + ' · 💖+2');
       playJingle('levelup');
       fireConfetti(16);
       bump('levelPill');
       bump('heartPill');
-      bump('gemPill');
       if (currentMode === 'quiz') { renderQuiz(); }
     }
     renderStats();
@@ -2778,9 +2776,8 @@
 
   function renderStats() {
     document.getElementById('lvlVal').textContent = String(store.level);
-    // 상단 하트·보석 숫자는 항상 공통 지갑 잔액을 읽어 표시
+    // 상단 하트 숫자는 항상 공통 지갑 잔액을 읽어 표시 (v10: 하트 하나)
     document.getElementById('heartVal').textContent = String(Wallet.hearts());
-    document.getElementById('gemVal').textContent = String(Wallet.gems());
     const st = document.getElementById('soundToggle');
     st.textContent = store.soundOn ? '🔊 소리 ON' : '🔇 소리 OFF';
     st.setAttribute('aria-label', store.soundOn ? '전체 소리 끄기' : '전체 소리 켜기');
@@ -3207,8 +3204,11 @@
   /* ---------- 곡 고르기 모달 (초급/중급/고급) ---------- */
   function renderPicker() {
     document.getElementById('pickerTitle').textContent = '🎵 노래 고르기 · ' + SONGS.length + '곡';
+    const levelLabels = { beginner: '🌱 초급', intermediate: '🌿 중급', advanced: '🌟 고급' };
     document.querySelectorAll('#pickerTabs .picker-tab').forEach(function (t) {
-      t.setAttribute('aria-selected', t.dataset.level === pickerLevel ? 'true' : 'false');
+      const lv = t.dataset.level;
+      t.textContent = levelLabels[lv] + ' ' + SONGS.filter(function (x) { return x.level === lv; }).length;
+      t.setAttribute('aria-selected', lv === pickerLevel ? 'true' : 'false');
     });
     const list = document.getElementById('pickerList');
     list.innerHTML = '';
@@ -3355,8 +3355,7 @@
 
     clearTarget();
     renderSongPanel();
-    addHearts(2);
-    addGems(1);
+    addHearts(3);   // v10: 예전 하트 2 + 보석 1 → 하트 3
     addXp(20);
     playJingle('success');
     fireConfetti(34);
@@ -3378,7 +3377,7 @@
     document.getElementById('overlaySub').textContent =
       stars === 3 ? '틀린 곳 없이 반짝반짝! 정말 잘했어요!' :
       (stars === 2 ? '거의 다 맞혔어요! 멋져요!' : '끝까지 해냈어요! 최고예요!');
-    document.getElementById('overlayRewards').textContent = '💖 +2  ·  💎 +1  ·  ⭐ 최고 별 ' + best + '개';
+    document.getElementById('overlayRewards').textContent = '💖 +3  ·  ⭐ 최고 별 ' + best + '개';
     overlay.hidden = false;
   }
   function closeOverlay() {
@@ -3523,8 +3522,8 @@
     addHearts(1);
     addXp(10);
     if (quiz.combo % 3 === 0) {
-      addGems(1);
-      showToast('💎 연속 ' + quiz.combo + '개 보너스!');
+      addHearts(1);
+      showToast('💖 연속 ' + quiz.combo + '개 보너스!');
     }
     const my = quizSeq;
     const tm = setTimeout(function () {
@@ -3945,8 +3944,8 @@
     const song = SONGS[songIdx];
     return {
       mode: currentMode,
-      store: { hearts: store.hearts, gems: store.gems, level: store.level, xp: store.xp, soundOn: store.soundOn, tone: store.tone, showLabels: store.showLabels, showGuide: store.showGuide, accompOn: store.accompOn },
-      wallet: { hearts: Wallet.hearts(), gems: Wallet.gems() },
+      store: { hearts: store.hearts, level: store.level, xp: store.xp, soundOn: store.soundOn, tone: store.tone, showLabels: store.showLabels, showGuide: store.showGuide, accompOn: store.accompOn },
+      wallet: { hearts: Wallet.hearts() },
       freeBeads: freeBeads.slice(),
       freeGroups: freeGroups.map(function (gr) { return gr.notes.slice(); }),
       keyboard: { total: Object.keys(keyEls).length, white: WHITE.length, black: BLACK.length },
@@ -3962,7 +3961,7 @@
       polyphony: { activePointers: activePointers.size, hasCompressor: !!compressor, masterGain: masterGain ? masterGain.gain.value : null },
       song: { idx: songIdx, id: song.id, title: song.title, level: song.level, pos: songPos, len: song.notes.length, done: songDone, mistakes: songMistakes, target: songDone ? null : song.notes[songPos], stars: readSongStars(song.id), previewing: previewing, bpm: song.bpm,
         targetShown: !!document.querySelector('.key.target'), arrowShown: !!(targetArrow && !targetArrow.hidden), pickerOpen: !songPicker.hidden, pickerLevel: pickerLevel },
-      version: 9,
+      version: 10,
       preview: { timers: previewTimers.length, nodes: previewNodes.length, bus: !!previewBus, hardKilled: audioHardKilled, audioState: audioCtx ? audioCtx.state : 'none' },
       audio: {
         samples: {
@@ -3994,6 +3993,6 @@
   window.__pianoSetBpm = function (v) { SONGS[songIdx].bpm = v; };
 })();
 </script>
-<span class="ver-tag" id="verTag" aria-label="피아노 버전 9">v9</span>
+<span class="ver-tag" id="verTag" aria-label="피아노 버전 10">v10</span>
 </body>
 </html>

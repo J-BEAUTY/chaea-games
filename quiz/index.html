@@ -80,6 +80,7 @@
   }
   .brand-title { font-family: 'Jua', sans-serif; font-size: 19px; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .brand-sub { font-size: 11.5px; color: var(--muted); margin: 2px 0 0; }
+  .brand-sub .ver-tag { display: inline-block; margin-left: 4px; padding: 0 5px; border-radius: 999px; background: var(--card); border: 1.5px solid var(--sky); font-size: 10px; font-weight: 800; color: var(--sky); }
 
   .top-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
   .stat-pill {
@@ -90,7 +91,7 @@
   }
   .star-pill { background: var(--yellow-soft); border-color: var(--yellow); }
   .heart-pill { background: var(--pink-soft); border-color: var(--pink); }
-  .gem-pill { background: var(--lavender-soft); border-color: var(--lavender); }
+  .level-pill-home { background: var(--lavender-soft); border-color: var(--lavender); }
   .icon-btn {
     width: 38px; height: 38px; border-radius: 50%;
     border: 2px solid var(--border); background: var(--bg); color: var(--text);
@@ -157,8 +158,50 @@
   .game-title-inline { font-family: 'Jua', sans-serif; font-size: 18px; margin: 0; }
   .lv-pill-header {
     font-family: 'Jua', sans-serif; font-size: 14px; padding: 5px 11px; border-radius: 999px;
-    background: var(--lavender-soft); border: 1.5px solid var(--lavender);
+    background: var(--lavender-soft); border: 1.5px solid var(--lavender); color: var(--text);
   }
+  /* v10: 레벨 표시를 누르면 레벨 목록 패널이 열린다 */
+  button.lv-pill-header.lv-open { cursor: pointer; min-height: 36px; touch-action: manipulation; }
+  button.lv-pill-header.lv-open:active { transform: scale(0.95); }
+
+  /* ===== 레벨 고르기 패널 (v10) ===== */
+  .level-modal {
+    position: fixed; inset: 0; z-index: 140;
+    display: none; align-items: center; justify-content: center; padding: 18px;
+    background: rgba(30, 40, 70, 0.5);
+    -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+  }
+  .level-modal.open { display: flex; }
+  .level-card {
+    width: min(340px, 100%); max-height: 90dvh; overflow-y: auto;
+    background: linear-gradient(180deg, #ffffff 0%, #f2f7ff 60%, #f1ebff 100%);
+    border: 3px solid #cfc1ff; border-radius: 26px;
+    padding: 16px 16px 14px; box-shadow: 0 20px 50px rgba(30, 40, 80, 0.35);
+    display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
+    color: #2a3342; animation: pop 0.24s ease;
+  }
+  .level-card h3 { font-family: 'Jua', sans-serif; font-size: 21px; margin: 0; }
+  .level-info { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+  .level-info span {
+    font-family: 'Jua', sans-serif; font-size: 13.5px; padding: 4px 10px; border-radius: 999px;
+    background: #fff; border: 1.5px solid #cfc1ff; color: #4a3b78;
+  }
+  .level-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; width: 100%; margin-top: 4px; }
+  .level-tile {
+    min-height: 64px; border-radius: 18px; border: 2.5px solid #cfc1ff; background: #fff; color: #2a3342;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    cursor: pointer; padding: 4px 2px; font-family: 'Jua', sans-serif;
+    touch-action: manipulation;
+  }
+  .level-tile:active { transform: scale(0.95); }
+  .level-tile .lt-num { font-size: 25px; line-height: 1; }
+  .level-tile .lt-tag { font-size: 10.5px; color: #7a6aa8; }
+  .level-tile.current { background: linear-gradient(135deg, var(--sky), var(--lavender)); border-color: #fff; color: #fff; box-shadow: 0 4px 12px rgba(110, 100, 255, 0.4); }
+  .level-tile.current .lt-tag { color: #fff; }
+  .level-tile.locked { background: #eceaf5; border-style: dashed; border-color: #c9c3dc; color: #9a94ad; }
+  .level-tile.locked .lt-num { opacity: 0.55; }
+  .level-tile.locked .lt-lock { font-size: 13px; line-height: 1; }
+  .level-msg { margin: 2px 0 0; min-height: 18px; font-size: 13px; font-weight: 700; color: #c2416e; word-break: keep-all; }
 
   .game-stage {
     background: var(--card); border: 2px solid var(--border);
@@ -280,12 +323,12 @@
       <div class="brand-badge">🧩</div>
       <div>
         <h1 class="brand-title">채아의 반짝 두뇌 게임</h1>
-        <p class="brand-sub">🔊 스피커를 누르면 문제를 읽어 줘요!</p>
+        <p class="brand-sub">🔊 스피커를 누르면 문제를 읽어 줘요! <span class="ver-tag">v10</span></p>
       </div>
     </div>
     <div class="top-actions">
-      <button class="stat-pill heart-pill" type="button" onclick="openGems()" title="모든 게임 공통 지갑 · 하트"><span>🩷</span><span id="totalHearts">0</span></button>
-      <button class="stat-pill gem-pill" type="button" onclick="openGems()" title="모든 게임 공통 지갑 · 보석"><span>💎</span><span id="totalGems">0</span></button>
+      <button class="stat-pill heart-pill" type="button" onclick="openGems()" title="모든 게임 공통 지갑 · 하트"><span>💖</span><span id="totalHearts">0</span></button>
+      <button class="stat-pill level-pill-home" id="homeLevelBtn" type="button" onclick="openLevelPanel()" title="레벨 고르기" aria-label="레벨 고르기"><span>🎚️</span>Lv.<span id="homeLevelVal">1</span></button>
       <button id="soundToggle" class="icon-btn" type="button" aria-label="소리 켜고 끄기">🔊</button>
     </div>
   </header>
@@ -295,8 +338,8 @@
       <div class="treasure-left">
         <div class="treasure-icon">💖</div>
         <div>
-          <h2>하트·보석 상자</h2>
-          <p id="treasureSummary">모은 보물: 0 / 8개 · 레벨 업할 때마다 선물!</p>
+          <h2>하트 보물 상자</h2>
+          <p id="treasureSummary">모은 하트 보물: 0 / 8개 · 새 레벨을 열 때마다 선물!</p>
         </div>
       </div>
       <span class="treasure-arrow">열어보기 →</span>
@@ -332,11 +375,11 @@
 
       <button class="game-card c-lavender" type="button" onclick="openGame('simon')">
         <div class="game-card-top">
-          <div class="game-icon-wrap">💎</div>
+          <div class="game-icon-wrap">🌈</div>
           <div class="badge-col"><span class="lv-badge" id="homeLvSimon">Lv.1</span><span class="game-tag">순서 기억</span></div>
         </div>
         <h3>무지개 순서 기억</h3>
-        <p>반짝이는 보석 순서를 눈으로 보고 똑같이 따라 눌러요.</p>
+        <p>반짝이는 색깔 순서를 눈으로 보고 똑같이 따라 눌러요.</p>
       </button>
     </section>
   </main>
@@ -344,11 +387,11 @@
   <section id="screen-gems" class="screen">
     <div class="game-header">
       <button class="back-btn" type="button" onclick="goHome()">← 목록</button>
-      <h2 class="game-title-inline">하트·보석 상자</h2>
+      <h2 class="game-title-inline">하트 보물 상자</h2>
       <span class="lv-pill-header" id="gemBoxCount">0 / 8</span>
     </div>
     <div class="game-stage">
-      <p class="status-line" id="gemBoxMsg">레벨이 오를 때마다 반짝이는 보물이 열려요!</p>
+      <p class="status-line" id="gemBoxMsg">새 레벨을 열 때마다 반짝이는 보물이 열려요!</p>
       <div class="gem-box-grid" id="gemBoxGrid"></div>
     </div>
   </section>
@@ -357,7 +400,7 @@
     <div class="game-header">
       <button class="back-btn" type="button" onclick="goHome()">← 목록</button>
       <h2 class="game-title-inline">카드 짝맞추기</h2>
-      <span class="lv-pill-header" id="memLvBadge">Lv.1</span>
+      <button class="lv-pill-header lv-open" id="memLvBadge" type="button" onclick="openLevelPanel()" aria-label="레벨 고르기">Lv.1 ▾</button>
     </div>
     <div class="game-stage">
       <div class="prompt-head">
@@ -378,7 +421,7 @@
     <div class="game-header">
       <button class="back-btn" type="button" onclick="goHome()">← 목록</button>
       <h2 class="game-title-inline">다른 그림·규칙 찾기</h2>
-      <span class="lv-pill-header" id="patLvBadge">Lv.1</span>
+      <button class="lv-pill-header lv-open" id="patLvBadge" type="button" onclick="openLevelPanel()" aria-label="레벨 고르기">Lv.1 ▾</button>
     </div>
     <div class="game-stage">
       <p class="status-line" id="patProgress">문제 1 / 5</p>
@@ -398,7 +441,7 @@
     <div class="game-header">
       <button class="back-btn" type="button" onclick="goHome()">← 목록</button>
       <h2 class="game-title-inline">반짝 숫자 놀이</h2>
-      <span class="lv-pill-header" id="cntLvBadge">Lv.1</span>
+      <button class="lv-pill-header lv-open" id="cntLvBadge" type="button" onclick="openLevelPanel()" aria-label="레벨 고르기">Lv.1 ▾</button>
     </div>
     <div class="game-stage">
       <div class="pill-row" id="cntModes">
@@ -422,28 +465,42 @@
     <div class="game-header">
       <button class="back-btn" type="button" onclick="goHome()">← 목록</button>
       <h2 class="game-title-inline">무지개 순서 기억</h2>
-      <span class="lv-pill-header" id="simLvBadge">Lv.1</span>
+      <button class="lv-pill-header lv-open" id="simLvBadge" type="button" onclick="openLevelPanel()" aria-label="레벨 고르기">Lv.1 ▾</button>
     </div>
     <div class="game-stage">
       <div class="prompt-head">
-        <p class="status-line" id="simStatus">시작하기를 누르면 보석이 반짝여요!</p>
-        <button class="speak-btn" type="button" onclick="speakText('시작하기를 누르고, 반짝이는 보석 순서를 기억해서 똑같이 눌러 보세요!', this)">🔊 듣기</button>
+        <p class="status-line" id="simStatus">시작하기를 누르면 불빛이 반짝여요!</p>
+        <button class="speak-btn" type="button" onclick="speakText('시작하기를 누르고, 반짝이는 색깔 순서를 기억해서 똑같이 눌러 보세요!', this)">🔊 듣기</button>
       </div>
       <div class="gem-grid">
         <button class="gem-btn gem-pink" type="button" data-gem="0" onclick="pressGem(0)"><span style="font-size:30px">🌸</span>분홍</button>
         <button class="gem-btn gem-yellow" type="button" data-gem="1" onclick="pressGem(1)"><span style="font-size:30px">⭐</span>노랑</button>
         <button class="gem-btn gem-mint" type="button" data-gem="2" onclick="pressGem(2)"><span style="font-size:30px">🍀</span>민트</button>
-        <button class="gem-btn gem-sky" type="button" data-gem="3" onclick="pressGem(3)"><span style="font-size:30px">💎</span>하늘</button>
+        <button class="gem-btn gem-sky" type="button" data-gem="3" onclick="pressGem(3)"><span style="font-size:30px">💙</span>하늘</button>
       </div>
       <button id="simStartBtn" class="primary-btn" type="button" onclick="startSimon()">시작하기!</button>
       <div class="celebrate" id="simCelebrate">
-        <h3 id="simCelTitle">우와! 성공! 💎</h3>
+        <h3 id="simCelTitle">우와! 성공! 🌈</h3>
         <p id="simCelDesc">별 3개를 받았어요 ★★★</p>
         <div class="reward-gift" id="simRewardGift"></div>
         <button class="primary-btn" type="button" onclick="startSimon()">다음 도전!</button>
       </div>
     </div>
   </section>
+</div>
+
+<!-- 레벨 고르기 패널 (v10) -->
+<div class="level-modal" id="levelModal" role="dialog" aria-modal="true" aria-labelledby="levelTitle" aria-hidden="true">
+  <div class="level-card">
+    <h3 id="levelTitle">🎚️ 레벨 고르기</h3>
+    <div class="level-info">
+      <span id="levelNow">지금 레벨 Lv.1</span>
+      <span id="levelBest">열린 최고 레벨 Lv.1</span>
+    </div>
+    <div class="level-grid" id="levelGrid"></div>
+    <p class="level-msg" id="levelMsg" role="status" aria-live="polite"></p>
+    <button class="primary-btn" id="levelClose" type="button" style="min-height:46px;padding:8px 22px;font-size:16px">닫기</button>
+  </div>
 </div>
 
 <script src="../wallet.js"></script>
@@ -455,10 +512,14 @@
   const LV_PAT_KEY = 'quiz_lv_pat';
   const LV_CNT_KEY = 'quiz_lv_cnt';
   const LV_SIM_KEY = 'quiz_lv_sim';
+  // v10: 레벨 고르기 — 고른 레벨(LEVEL_KEY)과 지금까지 열린 최고 레벨(LEVEL_MAX_KEY)
+  const LEVEL_KEY = 'quiz_level';
+  const LEVEL_MAX_KEY = 'quiz_level_max';
+  const MAX_LEVEL = 4;
 
   const GEM_CATALOG = [
     { id: 'pink_heart', emoji: '💗', name: '분홍 하트' },
-    { id: 'sky_dia', emoji: '💎', name: '하늘 다이아' },
+    { id: 'sky_dia', emoji: '💙', name: '하늘 다이아' },
     { id: 'sparkle_heart', emoji: '💖', name: '반짝 루비 하트' },
     { id: 'purple_gem', emoji: '🔮', name: '보라 수정구' },
     { id: 'gold_heart', emoji: '💛', name: '황금 하트' },
@@ -475,25 +536,109 @@
     if (Array.isArray(p)) unlockedGems = p;
   } catch (e) {}
 
-  let lvMemory = Math.min(4, Math.max(1, Number(localStorage.getItem(LV_MEM_KEY) || '1')));
-  let lvPattern = Math.min(3, Math.max(1, Number(localStorage.getItem(LV_PAT_KEY) || '1')));
-  let lvCount = Math.min(3, Math.max(1, Number(localStorage.getItem(LV_CNT_KEY) || '1')));
-  let lvSimon = Math.min(3, Math.max(1, Number(localStorage.getItem(LV_SIM_KEY) || '1')));
+  // v10 레벨: 예전 게임별 레벨을 이어받아 '열린 최고 레벨'과 '지금 고른 레벨'을 하나로 쓴다.
+  const legacyLvs = [
+    Math.min(4, Math.max(1, Number(localStorage.getItem(LV_MEM_KEY) || '1'))),
+    Math.min(3, Math.max(1, Number(localStorage.getItem(LV_PAT_KEY) || '1'))),
+    Math.min(3, Math.max(1, Number(localStorage.getItem(LV_CNT_KEY) || '1'))),
+    Math.min(3, Math.max(1, Number(localStorage.getItem(LV_SIM_KEY) || '1')))
+  ];
+  let levelMax = Math.floor(Number(localStorage.getItem(LEVEL_MAX_KEY) || 0));
+  let level = Math.floor(Number(localStorage.getItem(LEVEL_KEY) || 0));
+  if (!(levelMax >= 1)) levelMax = Math.max(...legacyLvs);
+  levelMax = Math.min(MAX_LEVEL, Math.max(1, levelMax, Math.max(...legacyLvs)));
+  if (!(level >= 1)) level = Math.min(...legacyLvs);
+  level = Math.max(1, Math.min(level, levelMax));
+  try { localStorage.setItem(LEVEL_MAX_KEY, String(levelMax)); localStorage.setItem(LEVEL_KEY, String(level)); } catch (e) {}
+  function lvPat() { return Math.min(level, 3); }
+  function lvCnt() { return Math.min(level, 3); }
+  function lvSim() { return Math.min(level, 3); }
   let audioCtx = null;
 
-  // 공통 보석·하트 지갑: 기존 별·보석은 이 게임에서 딱 한 번만 더해 준다
+  // 공통 하트 지갑: 기존 별·보석은 이 게임에서 딱 한 번만 더해 준다 (예전 보석도 하트로 합산)
   const Wallet = window.ChaeaWallet;
   Wallet.migrate('quiz', totalStars, unlockedGems.length);
 
   function renderHeader() {
     document.getElementById('totalHearts').textContent = String(Wallet.hearts());
-    document.getElementById('totalGems').textContent = String(Wallet.gems());
     document.getElementById('soundToggle').textContent = soundOn ? '🔊' : '🔇';
-    document.getElementById('treasureSummary').textContent = `모은 보물: ${unlockedGems.length} / ${GEM_CATALOG.length}개 · 레벨 업할 때마다 선물!`;
-    document.getElementById('homeLvMemory').textContent = `Lv.${lvMemory}`;
-    document.getElementById('homeLvPattern').textContent = `Lv.${lvPattern}`;
-    document.getElementById('homeLvCount').textContent = `Lv.${lvCount}`;
-    document.getElementById('homeLvSimon').textContent = `Lv.${lvSimon}`;
+    document.getElementById('treasureSummary').textContent = `모은 하트 보물: ${unlockedGems.length} / ${GEM_CATALOG.length}개 · 새 레벨을 열 때마다 선물!`;
+    document.getElementById('homeLevelVal').textContent = String(level);
+    document.getElementById('homeLvMemory').textContent = `Lv.${level}`;
+    document.getElementById('homeLvPattern').textContent = `Lv.${level}`;
+    document.getElementById('homeLvCount').textContent = `Lv.${level}`;
+    document.getElementById('homeLvSimon').textContent = `Lv.${level}`;
+  }
+
+  /* ---------------- 레벨 고르기 패널 (v10) ---------------- */
+  function levelBadgeEl() {
+    return document.querySelector('.screen.active .lv-pill-header.lv-open');
+  }
+  function renderLevelPanel() {
+    document.getElementById('levelNow').textContent = `지금 레벨 Lv.${level}`;
+    document.getElementById('levelBest').textContent = `열린 최고 레벨 Lv.${levelMax}`;
+    const grid = document.getElementById('levelGrid');
+    grid.innerHTML = '';
+    for (let n = 1; n <= MAX_LEVEL; n++) {
+      const locked = n > levelMax;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'level-tile' + (locked ? ' locked' : '') + (n === level ? ' current' : '');
+      b.dataset.level = String(n);
+      b.setAttribute('aria-label', locked ? `Lv.${n} 아직 잠김` : `Lv.${n} 고르기`);
+      b.setAttribute('aria-pressed', n === level ? 'true' : 'false');
+      b.innerHTML = locked
+        ? `<span class="lt-num">${n}</span><span class="lt-lock" aria-hidden="true">🔒</span>`
+        : `<span class="lt-num">${n}</span><span class="lt-tag">${n === level ? '지금' : (n === levelMax ? '최고' : '고르기')}</span>`;
+      b.addEventListener('click', () => {
+        if (locked) {
+          playOops();
+          document.getElementById('levelMsg').textContent = `아직 열리지 않았어요! Lv.${levelMax}까지 잘하면 Lv.${n}이 열려요 ✨`;
+          return;
+        }
+        selectLevel(n);
+      });
+      grid.appendChild(b);
+    }
+    document.getElementById('levelMsg').textContent = '';
+  }
+  function openLevelPanel() {
+    simonPlaying = false;   // 패널을 여는 동안 사이먼 순서가 흐르지 않게 잠시 멈춤
+    renderLevelPanel();
+    const m = document.getElementById('levelModal');
+    m.classList.add('open');
+    m.setAttribute('aria-hidden', 'false');
+    playTone(659.25, 0.08);
+  }
+  function closeLevelPanel() {
+    const m = document.getElementById('levelModal');
+    m.classList.remove('open');
+    m.setAttribute('aria-hidden', 'true');
+  }
+  function selectLevel(n) {
+    n = Math.max(1, Math.min(levelMax, n));
+    level = n;
+    localStorage.setItem(LEVEL_KEY, String(level));
+    closeLevelPanel();
+    renderHeader();
+    playTone(587.33, 0.1);
+    // 게임 화면이 열려 있으면 고른 레벨로 바로 다시 시작
+    if (document.getElementById('screen-memory').classList.contains('active')) startMemory();
+    else if (document.getElementById('screen-pattern').classList.contains('active')) startPatternGame();
+    else if (document.getElementById('screen-count').classList.contains('active')) startCountGame();
+    else if (document.getElementById('screen-simon').classList.contains('active')) { resetSimonUI(); }
+  }
+  /* 게임이 끝난 뒤 결과 화면에서만 '열린 최고 레벨'을 올린다 (게임 중 자동 상승 없음) */
+  function tryUnlockNextLevel(ok) {
+    if (!ok) return 0;
+    const next = Math.min(MAX_LEVEL, level + 1);
+    if (next > levelMax) {
+      levelMax = next;
+      localStorage.setItem(LEVEL_MAX_KEY, String(levelMax));
+      renderHeader();
+      return next;
+    }
+    return 0;
   }
   renderHeader();
   // 다른 게임에서 모은 보석·하트도 돌아오면 바로 새 잔액으로 보여 준다
@@ -554,7 +699,7 @@
     const p = rem[Math.floor(Math.random() * rem.length)];
     unlockedGems.push(p.id);
     localStorage.setItem(GEMS_KEY, JSON.stringify(unlockedGems));
-    Wallet.addGems(1); // 공통 지갑에도 보석 +1 적립
+    Wallet.addHearts(1); // 공통 지갑에도 하트 +1 적립
     renderHeader();
     return p;
   }
@@ -622,8 +767,8 @@
   const MEM_PAIRS = { 1: 4, 2: 6, 3: 8, 4: 10 };
   const MEM_SYMS = ['🐱', '🐰', '🐤', '🐻', '🌸', '🍓', '⭐', '🎀', '🦋', '💖'];
   function startMemory() {
-    const pairs = MEM_PAIRS[lvMemory];
-    document.getElementById('memLvBadge').textContent = `Lv.${lvMemory}`;
+    const pairs = MEM_PAIRS[level];
+    document.getElementById('memLvBadge').textContent = `Lv.${level} ▾`;
     document.getElementById('memCelebrate').classList.remove('show');
     showGift('memRewardGift', null);
     document.getElementById('memStatus').textContent = `남은 짝: ${pairs}개`;
@@ -647,10 +792,11 @@
               const left = pairs - matched;
               document.getElementById('memStatus').textContent = left > 0 ? `남은 짝: ${left}개` : '모두 찾았어요!';
               if (left === 0) {
-                let r = addStars(2), up = false;
-                if (lvMemory < 4 && mistakes <= pairs) { lvMemory++; localStorage.setItem(LV_MEM_KEY, String(lvMemory)); up = true; playLevelUp(); r = awardRandomGem() || r; }
-                document.getElementById('memCelTitle').textContent = up ? `레벨 업! Lv.${lvMemory} 열림 🚀` : '우와! 다 맞췄어요! 🎉';
-                document.getElementById('memCelDesc').textContent = up ? '실수 없이 잘해서 다음 단계로 가요! 별 2개 ★★' : '채아 기억력이 최고예요! 별 2개 ★★';
+                let r = addStars(2);
+                const unlocked = tryUnlockNextLevel(mistakes <= pairs);
+                if (unlocked) { playLevelUp(); r = awardRandomGem() || r; }
+                document.getElementById('memCelTitle').textContent = unlocked ? `🎉 새 레벨 Lv.${unlocked} 열렸어요!` : '우와! 다 맞췄어요! 🎉';
+                document.getElementById('memCelDesc').textContent = unlocked ? `레벨 버튼을 눌러 Lv.${unlocked}을(를) 골라 보아요! 별 2개 ★★` : '채아 기억력이 최고예요! 별 2개 ★★';
                 showGift('memRewardGift', r); renderHeader();
                 document.getElementById('memCelebrate').classList.add('show');
               }
@@ -681,8 +827,8 @@
   let patQs = [], patIdx = 0, patFirst = 0, patWrong = false, patLock = false;
 
   function startPatternGame() {
-    document.getElementById('patLvBadge').textContent = `Lv.${lvPattern}`;
-    patQs = shuffle(PAT_BANK.filter(q => q.lv <= lvPattern)).slice(0, 5);
+    document.getElementById('patLvBadge').textContent = `Lv.${level} ▾`;
+    patQs = shuffle(PAT_BANK.filter(q => q.lv <= lvPat())).slice(0, 5);
     patIdx = 0; patFirst = 0; patLock = false;
     document.getElementById('patCelebrate').classList.remove('show');
     showGift('patRewardGift', null);
@@ -691,7 +837,7 @@
 
   function renderPatternQ() {
     const q = patQs[patIdx]; patWrong = false;
-    document.getElementById('patProgress').textContent = `Lv.${lvPattern} · 문제 ${patIdx + 1} / 5`;
+    document.getElementById('patProgress').textContent = `Lv.${level} · 문제 ${patIdx + 1} / 5`;
     document.getElementById('patFeedback').textContent = '';
     const box = document.getElementById('patPromptBox');
     const speakBtnHtml = `<button class="speak-btn" type="button" id="patSpeakBtn">🔊 문제 듣기</button>`;
@@ -719,10 +865,11 @@
           setTimeout(() => {
             patIdx++; patLock = false;
             if (patIdx >= patQs.length) {
-              let r = addStars(2), up = false;
-              if (patFirst >= 4 && lvPattern < 3) { lvPattern++; localStorage.setItem(LV_PAT_KEY, String(lvPattern)); up = true; playLevelUp(); r = awardRandomGem() || r; }
-              document.getElementById('patCelTitle').textContent = up ? `레벨 업! Lv.${lvPattern} 열림 🚀` : '관찰력 왕 채아! 🌟';
-              document.getElementById('patCelDesc').textContent = up ? '더 재미있는 규칙 문제로 올라가요! 별 2개 ★★' : '모두 척척 맞혔어요! 별 2개 ★★';
+              let r = addStars(2);
+              const unlocked = tryUnlockNextLevel(patFirst >= 4);
+              if (unlocked) { playLevelUp(); r = awardRandomGem() || r; }
+              document.getElementById('patCelTitle').textContent = unlocked ? `🎉 새 레벨 Lv.${unlocked} 열렸어요!` : '관찰력 왕 채아! 🌟';
+              document.getElementById('patCelDesc').textContent = unlocked ? `레벨 버튼을 눌러 Lv.${unlocked}을(를) 골라 보아요! 별 2개 ★★` : '모두 척척 맞혔어요! 별 2개 ★★';
               showGift('patRewardGift', r); renderHeader();
               document.getElementById('patCelebrate').classList.add('show');
             } else renderPatternQ();
@@ -750,7 +897,7 @@
   }
 
   function startCountGame() {
-    document.getElementById('cntLvBadge').textContent = `Lv.${lvCount}`;
+    document.getElementById('cntLvBadge').textContent = `Lv.${level} ▾`;
     cntIdx = 0; cntFirst = 0; cntLock = false;
     document.getElementById('cntCelebrate').classList.remove('show');
     showGift('cntRewardGift', null);
@@ -759,7 +906,7 @@
 
   function nextCountQ() {
     cntWrong = false;
-    document.getElementById('cntProgress').textContent = `Lv.${lvCount} · 문제 ${cntIdx + 1} / 5`;
+    document.getElementById('cntProgress').textContent = `Lv.${level} · 문제 ${cntIdx + 1} / 5`;
     document.getElementById('cntFeedback').textContent = '';
     const emoji = CNT_EMOJIS[Math.floor(Math.random() * CNT_EMOJIS.length)];
     const name = CNT_NAMES[emoji];
@@ -767,13 +914,14 @@
     let speakMsg = '';
 
     if (cntMode === 'count') {
-      const minN = lvCount === 1 ? 2 : (lvCount === 2 ? 4 : 6);
+      const lvC = lvCnt();
+      const minN = lvC === 1 ? 2 : (lvC === 2 ? 4 : 6);
       cntAns = minN + Math.floor(Math.random() * 5);
       speakMsg = `${name}가 모두 몇 개인지 세어 보세요!`;
       box.innerHTML = `<div class="prompt-head"><p class="status-line">모두 몇 개일까요?</p><button class="speak-btn" type="button" id="cntSpeakBtn">🔊 문제 듣기</button></div><div class="count-stage">${Array.from({ length: cntAns }, () => `<span class="count-item">${emoji}</span>`).join('')}</div>`;
     } else {
       const isAdd = Math.random() < 0.55;
-      const maxT = lvCount === 1 ? 4 : (lvCount === 2 ? 6 : 9);
+      const maxT = lvCnt() === 1 ? 4 : (lvCnt() === 2 ? 6 : 9);
       let a, b;
       if (isAdd) {
         a = 1 + Math.floor(Math.random() * maxT);
@@ -808,10 +956,11 @@
           setTimeout(() => {
             cntIdx++; cntLock = false;
             if (cntIdx >= 5) {
-              let r = addStars(2), up = false;
-              if (cntFirst >= 4 && lvCount < 3) { lvCount++; localStorage.setItem(LV_CNT_KEY, String(lvCount)); up = true; playLevelUp(); r = awardRandomGem() || r; }
-              document.getElementById('cntCelTitle').textContent = up ? `레벨 업! Lv.${lvCount} 열림 🚀` : '숫자 척척박사! 🍓';
-              document.getElementById('cntCelDesc').textContent = up ? '이제 더 큰 수에 도전해요! 별 2개 ★★' : '5문제를 모두 맞혔어요! 별 2개 ★★';
+              let r = addStars(2);
+              const unlocked = tryUnlockNextLevel(cntFirst >= 4);
+              if (unlocked) { playLevelUp(); r = awardRandomGem() || r; }
+              document.getElementById('cntCelTitle').textContent = unlocked ? `🎉 새 레벨 Lv.${unlocked} 열렸어요!` : '숫자 척척박사! 🍓';
+              document.getElementById('cntCelDesc').textContent = unlocked ? `레벨 버튼을 눌러 Lv.${unlocked}을(를) 골라 보아요! 별 2개 ★★` : '5문제를 모두 맞혔어요! 별 2개 ★★';
               showGift('cntRewardGift', r); renderHeader();
               document.getElementById('cntCelebrate').classList.add('show');
             } else nextCountQ();
@@ -832,17 +981,17 @@
 
   function resetSimonUI() {
     simPlaying = false; simAccepting = false;
-    document.getElementById('simLvBadge').textContent = `Lv.${lvSimon}`;
+    document.getElementById('simLvBadge').textContent = `Lv.${level} ▾`;
     document.getElementById('simCelebrate').classList.remove('show');
     showGift('simRewardGift', null);
     document.getElementById('simStartBtn').style.display = 'inline-block';
-    document.getElementById('simStatus').textContent = `Lv.${lvSimon} 도전! 시작하기를 누르세요!`;
+    document.getElementById('simStatus').textContent = `Lv.${level} 도전! 시작하기를 누르세요!`;
   }
 
   function startSimon() {
-    simStep = lvSimon === 1 ? 2 : (lvSimon === 2 ? 3 : 4);
+    simStep = lvSim() === 1 ? 2 : (lvSim() === 2 ? 3 : 4);
     simGoal = simStep + 2; simPlaying = true;
-    document.getElementById('simLvBadge').textContent = `Lv.${lvSimon}`;
+    document.getElementById('simLvBadge').textContent = `Lv.${level} ▾`;
     document.getElementById('simCelebrate').classList.remove('show');
     showGift('simRewardGift', null);
     document.getElementById('simStartBtn').style.display = 'none';
@@ -854,7 +1003,7 @@
     simAccepting = false; simUserIdx = 0;
     simSeq = Array.from({ length: simStep }, () => Math.floor(Math.random() * 4));
     document.getElementById('simStatus').textContent = `${simStep}개 순서! 잘 기억해요 👀`;
-    const sp = lvSimon === 3 ? 520 : 650;
+    const sp = lvSim() === 3 ? 520 : 650;
     simSeq.forEach((g, idx) => {
       setTimeout(() => {
         if (!simPlaying) return;
@@ -879,10 +1028,11 @@
       if (simUserIdx === simSeq.length) {
         simAccepting = false; playSuccess();
         if (simStep >= simGoal) {
-          let r = addStars(3), up = false; simPlaying = false;
-          if (lvSimon < 3) { lvSimon++; localStorage.setItem(LV_SIM_KEY, String(lvSimon)); up = true; playLevelUp(); r = awardRandomGem() || r; }
-          document.getElementById('simCelTitle').textContent = up ? `레벨 업! Lv.${lvSimon} 열림 🚀` : '순서 기억 천재 채아! 💎';
-          document.getElementById('simCelDesc').textContent = up ? '더 긴 보석 순서에 도전해 봐요! 별 3개 ★★★' : '최고 레벨까지 성공! 별 3개 ★★★';
+          let r = addStars(3); simPlaying = false;
+          const unlocked = tryUnlockNextLevel(true);
+          if (unlocked) { playLevelUp(); r = awardRandomGem() || r; }
+          document.getElementById('simCelTitle').textContent = unlocked ? `🎉 새 레벨 Lv.${unlocked} 열렸어요!` : '순서 기억 천재 채아! 🌈';
+          document.getElementById('simCelDesc').textContent = unlocked ? `레벨 버튼을 눌러 Lv.${unlocked}을(를) 골라 보아요! 별 3개 ★★★` : '아주 잘했어요! 별 3개 ★★★';
           showGift('simRewardGift', r); renderHeader();
           document.getElementById('simCelebrate').classList.add('show');
         } else { simStep++; setTimeout(runSimonRound, 900); }
@@ -893,6 +1043,10 @@
       setTimeout(runSimonRound, 1000);
     }
   }
+
+  document.getElementById('levelClose').addEventListener('click', closeLevelPanel);
+  document.getElementById('levelModal').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeLevelPanel(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLevelPanel(); });
 </script>
 </body>
 </html>
