@@ -868,6 +868,12 @@
     .studio-edit-btn, .studio-sheet-btn { padding: 3px 5px; font-size: 11px; }
     .studio-done-btn { padding: 3px 8px; font-size: 13px; }
   }
+  /* 아주 좁은 폰(360급)에서는 제목을 숨겨 버튼들이 온전히 보이게 */
+  @media (max-width: 380px) {
+    .studio-title { display: none; }
+    .studio-bar { justify-content: space-between; }
+    .studio-bar-btns { margin-left: auto; }
+  }
   .studio-space-tabs { padding: 2px 6px 0; flex-shrink: 0; }
   .studio-space-tabs .space-tabs { gap: 4px; }
   .studio-space-tabs .space-tab {
