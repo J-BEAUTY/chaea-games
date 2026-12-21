@@ -2005,61 +2005,65 @@
     } catch (e) { return null; }
   }
 
-  function synthNote(freq, when, dur, tone, vol) {
+  function synthNote(freq, when, dur, tone, vol, opts) {
     if (!audioCtx || !masterGain) return;
     vol = (typeof vol === 'number') ? vol : 1;
+    // opts.dest: 연결할 대상(기본 masterGain) / opts.track: 멈출 때 즉시 정지할 오실레이터 목록
+    const dest = (opts && opts.dest) ? opts.dest : masterGain;
+    const track = (opts && opts.track) ? opts.track : null;
+    function reg(o) { if (track) track.push(o); return o; }
     try {
       const t = Math.max(when, audioCtx.currentTime + 0.001);
       if (tone === 'xylo') {
-        const o = audioCtx.createOscillator();
+        const o = reg(audioCtx.createOscillator());
         o.type = 'sine';
         o.frequency.value = freq;
         const g = audioCtx.createGain();
         g.gain.setValueAtTime(0.0001, t);
         g.gain.linearRampToValueAtTime(0.42 * vol, t + 0.004);
         g.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
-        o.connect(g); g.connect(masterGain);
-        const o2 = audioCtx.createOscillator();
+        o.connect(g); g.connect(dest);
+        const o2 = reg(audioCtx.createOscillator());
         o2.type = 'sine';
         o2.frequency.value = freq * 3.01;
         const g2 = audioCtx.createGain();
         g2.gain.setValueAtTime(0.0001, t);
         g2.gain.linearRampToValueAtTime(0.10 * vol, t + 0.003);
         g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
-        o2.connect(g2); g2.connect(masterGain);
+        o2.connect(g2); g2.connect(dest);
         o.start(t); o.stop(t + 0.55);
         o2.start(t); o2.stop(t + 0.12);
       } else if (tone === 'musicbox') {
         const parts = [[1, 0.34, 1.35], [2.0, 0.10, 0.72], [4.02, 0.05, 0.36]];
         parts.forEach(function (p) {
-          const o = audioCtx.createOscillator();
+          const o = reg(audioCtx.createOscillator());
           o.type = 'sine';
           o.frequency.value = freq * p[0];
           const g = audioCtx.createGain();
           g.gain.setValueAtTime(0.0001, t);
           g.gain.linearRampToValueAtTime(p[1] * vol, t + 0.006);
           g.gain.exponentialRampToValueAtTime(0.0001, t + p[2]);
-          o.connect(g); g.connect(masterGain);
+          o.connect(g); g.connect(dest);
           o.start(t); o.stop(t + p[2] + 0.05);
         });
       } else {
         const pianoDur = Math.max(0.7, dur * 1.6);
-        const o1 = audioCtx.createOscillator();
+        const o1 = reg(audioCtx.createOscillator());
         o1.type = 'triangle';
         o1.frequency.value = freq;
         const g1 = audioCtx.createGain();
         g1.gain.setValueAtTime(0.0001, t);
         g1.gain.linearRampToValueAtTime(0.46 * vol, t + 0.012);
         g1.gain.exponentialRampToValueAtTime(0.0001, t + pianoDur);
-        o1.connect(g1); g1.connect(masterGain);
-        const o2 = audioCtx.createOscillator();
+        o1.connect(g1); g1.connect(dest);
+        const o2 = reg(audioCtx.createOscillator());
         o2.type = 'sine';
         o2.frequency.value = freq * 2;
         const g2 = audioCtx.createGain();
         g2.gain.setValueAtTime(0.0001, t);
         g2.gain.linearRampToValueAtTime(0.08 * vol, t + 0.01);
         g2.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(0.35, dur * 0.7));
-        o2.connect(g2); g2.connect(masterGain);
+        o2.connect(g2); g2.connect(dest);
         o1.start(t); o1.stop(t + pianoDur + 0.08);
         o2.start(t); o2.stop(t + Math.max(0.45, dur) + 0.05);
       }
@@ -2258,9 +2262,9 @@
   }
   function flashKey(noteId, cls, ms) {
     const el = keyEls[noteId];
-    if (!el) return;
+    if (!el) return null;
     el.classList.add(cls);
-    setTimeout(function () { el.classList.remove(cls); }, ms);
+    return setTimeout(function () { el.classList.remove(cls); }, ms);
   }
 
   /* ================= 보상 & 상태 ================= */
@@ -2577,6 +2581,8 @@
   let previewTimers = [];
   let previewing = false;
   let previewToken = 0;
+  let previewBus = null;      // 노래 듣기 전용 GainNode — 멈추면 즉시 끊음
+  let previewNodes = [];      // 노래 듣기로 예약된 오실레이터들 — 멈추면 즉시 stop()
   let pickerLevel = 'beginner';
 
   function beatOfPos(song, pos) {
@@ -2585,7 +2591,7 @@
     return t;
   }
 
-  function playChord(chordName, whenSec, durSec) {
+  function playChord(chordName, whenSec, durSec, opts) {
     if (!store.accompOn || !store.soundOn) return;
     const tones = CHORDS[chordName];
     if (!tones) return;
@@ -2594,7 +2600,7 @@
     const at = (typeof whenSec === 'number') ? whenSec : ctx.currentTime + 0.02;
     tones.forEach(function (nid) {
       const n = NOTES[nid];
-      if (n) synthNote(n.freq, at, durSec || 1.4, 'piano', 0.17);
+      if (n) synthNote(n.freq, at, durSec || 1.4, 'piano', 0.17, opts);
     });
   }
 
@@ -2624,8 +2630,27 @@
     previewToken++;
     previewTimers.forEach(function (t) { clearTimeout(t); });
     previewTimers = [];
+    // 예약된 Web Audio 오실레이터를 즉시 전부 정지하고 버스를 끊는다(이전 음이 남아 겹치지 않게)
+    if (previewNodes.length) {
+      previewNodes.forEach(function (o) {
+        try { o.stop(0); } catch (e) {}
+        try { o.disconnect(); } catch (e) {}
+      });
+      previewNodes = [];
+    }
+    if (previewBus) {
+      try {
+        if (audioCtx) {
+          previewBus.gain.cancelScheduledValues(audioCtx.currentTime);
+          previewBus.gain.setValueAtTime(0, audioCtx.currentTime);
+        }
+        previewBus.disconnect();
+      } catch (e) {}
+      previewBus = null;
+    }
     previewing = false;
     document.querySelectorAll('.key.playing').forEach(function (k) { k.classList.remove('playing'); });
+    document.querySelectorAll('#songStaff .staff-note-grp.playing').forEach(function (g) { g.classList.remove('playing'); });
     updateListenBtn();
     if (currentMode === 'song') updateSongTarget();
   }
@@ -2635,9 +2660,17 @@
     const ctx = getCtx();
     if (!ctx) { showToast('이 기기에서는 소리를 낼 수 없어요 🥲'); return; }
 
+    // 혹시라도 남은 예약이 있으면 먼저 완전히 정리하고 시작
+    stopPreview();
     clearTarget();
     const song = SONGS[songIdx];
     const secPerBeat = 60 / song.bpm;
+    const bus = ctx.createGain();
+    bus.gain.value = 1;
+    bus.connect(masterGain);
+    previewBus = bus;
+    previewNodes = [];
+    const po = { dest: bus, track: previewNodes };
     previewing = true;
     updateListenBtn();
     const token = ++previewToken;
@@ -2646,7 +2679,7 @@
     // 화음 반주 (곡별 리듬에 맞춰)
     if (song.chords.length) {
       song.chords.forEach(function (c) {
-        playChord(c[1], t0 + c[0] * secPerBeat, Math.max(0.8, 1.9 * secPerBeat));
+        playChord(c[1], t0 + c[0] * secPerBeat, Math.max(0.8, 1.9 * secPerBeat), po);
       });
     }
 
@@ -2657,16 +2690,18 @@
       const b = song.beats[i] || 1;
       const isLast = i === song.notes.length - 1;
       const dur = Math.max(0.16, b * secPerBeat * (isLast ? 1.5 : 1.0));
-      synthNote(n.freq, t0 + tBeats * secPerBeat, dur, store.tone, 0.92);
+      synthNote(n.freq, t0 + tBeats * secPerBeat, dur, store.tone, 0.92, po);
       const ms = (tBeats * secPerBeat + 0.02) * 1000;
       const tm = setTimeout(function () {
         if (token !== previewToken) return;
         const flashMs = Math.max(140, Math.min(360, b * secPerBeat * 800));
-        flashKey(nid, 'playing', flashMs);
+        const ft = flashKey(nid, 'playing', flashMs);
+        if (ft) previewTimers.push(ft);
         const sgrp = document.querySelector('#songStaff .staff-note-grp[data-pos="' + i + '"]');
         if (sgrp) {
           sgrp.classList.add('playing');
-          setTimeout(function () { sgrp.classList.remove('playing'); }, flashMs);
+          const t2 = setTimeout(function () { sgrp.classList.remove('playing'); }, flashMs);
+          previewTimers.push(t2);
         }
       }, ms);
       previewTimers.push(tm);
@@ -2676,6 +2711,8 @@
       if (token !== previewToken) return;
       previewing = false;
       previewTimers = [];
+      previewNodes = [];
+      if (previewBus) { try { previewBus.disconnect(); } catch (e) {} previewBus = null; }
       updateListenBtn();
       renderSongPanel();
       updateSongTarget();
@@ -3360,10 +3397,12 @@
       polyphony: { activePointers: activePointers.size, hasCompressor: !!compressor, masterGain: masterGain ? masterGain.gain.value : null },
       song: { idx: songIdx, id: song.id, title: song.title, level: song.level, pos: songPos, len: song.notes.length, done: songDone, mistakes: songMistakes, target: songDone ? null : song.notes[songPos], stars: readSongStars(song.id), previewing: previewing, bpm: song.bpm,
         targetShown: !!document.querySelector('.key.target'), arrowShown: !!(targetArrow && !targetArrow.hidden), pickerOpen: !songPicker.hidden, pickerLevel: pickerLevel },
+      preview: { timers: previewTimers.length, nodes: previewNodes.length, bus: !!previewBus },
       songs: SONGS.map(function (x) { return { id: x.id, level: x.level, title: x.title, len: x.notes.length, stars: readSongStars(x.id) }; }),
       quiz: { notes: quiz.notes.slice(), pressed: quiz.pressed.slice(), stage: quiz.stage, combo: quiz.combo, locked: quiz.locked, badge: quizSpec().badge, len: quizSpec().len }
     };
   };
+  window.__pianoSetBpm = function (v) { SONGS[songIdx].bpm = v; };
 })();
 </script>
 </body>
