@@ -84,9 +84,11 @@
     padding: 5px 9px;
     box-shadow: var(--shadow);
   }
-  .brand { display: flex; align-items: center; gap: 5px; min-width: 0; flex: 1 1 auto; }
+  .brand { display: flex; align-items: center; gap: 5px; min-width: 0; flex: 1 1 auto; overflow: hidden; }
   .brand-logo { font-size: 20px; line-height: 1; flex-shrink: 0; }
   .brand h1 {
+    flex: 0 1 auto;          /* v9: 제목이 길면 통통 줄어들어 배지·⛶ 버튼을 밀어내지 않게 */
+    min-width: 0;
     font-family: 'Jua', 'Pretendard', sans-serif;
     font-weight: 400;
     font-size: clamp(14px, 3.8vw, 22px);
@@ -97,7 +99,7 @@
     text-overflow: ellipsis;
     letter-spacing: -0.2px;
   }
-  .stats { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
+  .stats { display: flex; align-items: center; gap: 3px; flex-shrink: 0; margin-left: auto; }
   .pill {
     display: inline-flex;
     align-items: center;
@@ -116,8 +118,10 @@
   .pill.gem { background: #eaf4ff; border-color: #a9d6ff; }
   .pill.bump { animation: bump 0.32s ease; }
   .icon-btn {
-    width: 34px;
-    height: 34px;
+    position: relative;
+    flex-shrink: 0;
+    width: 36px;             /* v9: 최소 36×36 터치 영역 */
+    height: 36px;
     border-radius: 50%;
     border: 2px solid #d9c7f5;
     background: #fff;
@@ -127,6 +131,7 @@
     cursor: pointer;
     padding: 0;
   }
+  .icon-btn::before { content: ''; position: absolute; inset: -5px; border-radius: 50%; }  /* 손가락 터치 여유 */
   .icon-btn:active { transform: scale(0.92); }
 
   /* ---------- Mode tabs ---------- */
@@ -1049,17 +1054,21 @@
   /* ---------- Narrow portrait ---------- */
   @media (max-width: 430px) {
     .topbar { padding: 4px 6px; gap: 4px; }
-    .brand-logo { font-size: 18px; }
-    .brand h1 { font-size: 13px; letter-spacing: -0.4px; }
-    .pill { padding: 2px 6px; font-size: 12px; }
-    .icon-btn { width: 30px; height: 30px; font-size: 13px; }
+    .brand { gap: 3px; }
+    .brand-logo { font-size: 16px; }
+    .brand h1 { font-size: 12.5px; letter-spacing: -0.4px; }
+    .stats { gap: 2px; }
+    .pill { padding: 2px 5px; font-size: 11px; gap: 2px; }
+    .icon-btn { width: 36px; height: 36px; font-size: 15px; }
   }
   @media (max-width: 380px) {
-    .topbar { padding: 5px 8px; gap: 4px; }
-    .brand-logo { font-size: 18px; }
-    .brand h1 { font-size: 14px; }
-    .pill { padding: 3px 6px; font-size: 13px; }
-    .icon-btn { width: 32px; height: 32px; font-size: 15px; }
+    .topbar { padding: 4px 5px; gap: 3px; }
+    .brand { gap: 2px; }
+    .brand-logo { font-size: 15px; }
+    .brand h1 { font-size: 12px; }
+    .stats { gap: 2px; }
+    .pill { padding: 2px 4px; font-size: 10.5px; }
+    .icon-btn { width: 36px; height: 36px; font-size: 14px; }
     .mode-tab { font-size: 12px; }
     .bead { width: 34px; height: 34px; font-size: 14px; }
   }
@@ -1719,6 +1728,253 @@
     .target-arrow { font-size: 20px; top: 0; padding: 0 4px 1px; border-width: 1.5px; }
   }
 
+
+  /* =========================================================
+     v9 — 헤더 겹침 0 · ⛶ 한 번에 무조건 가로(강제 90° 회전) · 버전 표기
+     ========================================================= */
+  .ver-tag {
+    position: fixed;
+    left: 6px;
+    bottom: 4px;
+    z-index: 95;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    color: #8d8d8d;
+    background: rgba(255, 255, 255, 0.55);
+    border-radius: 6px;
+    padding: 2px 5px;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* 강제 가로: 세로로 잠긴 폰에서도 90° 돌려 넓은 가로 피아노 화면으로 보여 준다 */
+  html.fl-lock { width: 100vw; height: 100vh; overflow: hidden; }
+  body.force-landscape {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vh;
+    width: 100dvh;
+    height: 100vw;
+    height: 100dvw;
+    transform: translateX(100vw) rotate(90deg);
+    transform-origin: top left;
+    overflow: hidden;
+    z-index: 5;
+  }
+  body.force-landscape .app { height: 100%; max-width: none; }
+  body.force-landscape .rotate-banner { display: none !important; }
+  body.force-landscape .fb-brand { display: block; }
+  body.force-landscape .fb-credit { display: block; }
+  body.force-landscape .keybar { justify-content: flex-end; }
+  body.force-landscape .picker-card { max-height: min(92%, 640px); }
+  body.force-landscape #toastLayer { top: 6px; }
+  body.force-landscape .confetti { top: -12%; animation-name: confettiFallFL; }
+  @keyframes confettiFallFL {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    80% { opacity: 1; }
+    100% { transform: translateY(118%) rotate(560deg); opacity: 0; }
+  }
+
+  /* 아래는 진짜 가로(@media orientation: landscape) 규칙을 강제 가로에도 똑같이 적용한 사본 */
+  /* --- mirrored landscape block #1 --- */
+    body.force-landscape .app {
+      max-width: none;
+      gap: 4px;
+      padding:
+        calc(3px + env(safe-area-inset-top))
+        calc(6px + env(safe-area-inset-right))
+        0
+        calc(6px + env(safe-area-inset-left));
+    }
+    body.force-landscape .top-row { flex-direction: row; align-items: center; gap: 6px; }
+    body.force-landscape .topbar { flex: 0 1 auto; padding: 2px 7px; border-radius: 13px; border-width: 2px; gap: 5px; }
+    body.force-landscape .brand { flex: 0 1 auto; }
+    body.force-landscape .brand-logo { font-size: 17px; }
+    body.force-landscape .brand h1 { font-size: 14.5px; }
+    body.force-landscape .stats { gap: 3px; }
+    body.force-landscape .pill { padding: 2px 6px; font-size: 12px; border-width: 2px; }
+    body.force-landscape .icon-btn { width: 26px; height: 26px; font-size: 13px; border-width: 2px; }
+    body.force-landscape .mode-tabs { flex: 1 1 auto; min-width: 0; gap: 4px; }
+    body.force-landscape .mode-tab { min-height: 28px; padding: 2px 4px; font-size: 12.5px; border-radius: 11px; border-width: 2px; box-shadow: 0 2px 0 rgba(214, 170, 198, 0.35); }
+    body.force-landscape .rotate-banner { display: none !important; }
+    body.force-landscape .stage { flex: 0 0 auto; }
+    body.force-landscape .panel { gap: 4px; }
+    body.force-landscape .card { padding: 3px 8px; border-radius: 13px; border-width: 2px; }
+    body.force-landscape #panel-free.active { flex-direction: row; align-items: stretch; gap: 5px; }
+    body.force-landscape .ribbon { flex: 1 1 auto; min-width: 0; min-height: 40px; padding: 3px 8px; border-radius: 13px; border-width: 2px; }
+    body.force-landscape .ribbon::before { height: 28px; top: 50%; }
+    body.force-landscape .ribbon-empty { font-size: 12px; padding: 2px; }
+    body.force-landscape .beads { gap: 4px; flex-wrap: nowrap; overflow: hidden; }
+    body.force-landscape .bead { width: 25px; height: 25px; font-size: 11.5px; border-width: 2px; box-shadow: 0 2px 0 #d5d0e0; }
+    body.force-landscape .tone-row { flex: 0 0 218px; gap: 4px; }
+    body.force-landscape .tone-btn { min-height: 28px; font-size: 11px; border-radius: 9px; border-width: 2px; padding: 2px; }
+    body.force-landscape .song-card { gap: 2px; }
+    body.force-landscape .song-head { flex-wrap: nowrap; gap: 5px; }
+    body.force-landscape .song-pick-btn { min-height: 26px; font-size: 12.5px; padding: 1px 7px; border-radius: 9px; border-width: 2px; box-shadow: 0 2px 0 #f0cf8a; }
+    body.force-landscape .song-title { font-size: 12.5px; max-width: 156px; }
+    body.force-landscape .song-stars { font-size: 10px; }
+    body.force-landscape .song-progress { font-size: 11px; }
+    body.force-landscape .accomp-toggle, body.force-landscape .guide-toggle { min-height: 26px; font-size: 10.5px; padding: 1px 6px; border-radius: 9px; border-width: 2px; }
+    body.force-landscape .listen-btn { min-height: 26px; font-size: 11.5px; padding: 1px 8px; border-radius: 9px; border-width: 2px; margin-left: auto; }
+    body.force-landscape .seq { flex-wrap: nowrap; overflow-x: auto; justify-content: center; gap: 3px; padding: 1px 0; scrollbar-width: none; }
+    body.force-landscape .seq::-webkit-scrollbar { display: none; }
+    body.force-landscape .seq-dot { width: 21px; height: 21px; font-size: 10.5px; border-width: 1.5px; }
+    body.force-landscape .seq-dot.current { border-width: 2px; }
+    body.force-landscape .song-hint { display: none; }
+    body.force-landscape .quiz-card {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-areas: "top main actions" "feedback feedback feedback";
+      align-items: center;
+      column-gap: 8px;
+      row-gap: 0;
+    }
+    body.force-landscape .quiz-top { grid-area: top; gap: 4px; }
+    body.force-landscape .quiz-badge { font-size: 10.5px; padding: 1px 6px; border-width: 1.5px; }
+    body.force-landscape .quiz-combo { font-size: 11px; }
+    body.force-landscape .quiz-main { grid-area: main; gap: 6px; flex-wrap: nowrap; }
+    body.force-landscape .quiz-prompt { font-size: 13px; }
+    body.force-landscape .quiz-slots { gap: 4px; }
+    body.force-landscape .slot { width: 28px; height: 28px; font-size: 13px; border-width: 2px; }
+    body.force-landscape .slot-arrow { font-size: 13px; }
+    body.force-landscape .quiz-actions { grid-area: actions; gap: 4px; }
+    body.force-landscape .quiz-btn { min-height: 26px; font-size: 11px; padding: 1px 7px; border-radius: 8px; border-width: 2px; }
+    body.force-landscape .quiz-feedback { grid-area: feedback; font-size: 10.5px; min-height: 12px; line-height: 1.1; }
+    body.force-landscape .keybar { padding: 0 2px; }
+    body.force-landscape .keybar-tip { display: none; }
+    body.force-landscape .label-toggle { min-height: 20px; font-size: 10.5px; padding: 0 9px; margin-left: auto; border-width: 1.5px; }
+    body.force-landscape .keyboard-wrap { flex: 1 1 auto; min-height: 0; overflow: hidden; padding-bottom: calc(4px + env(safe-area-inset-bottom)); }
+    body.force-landscape .keyboard { min-width: 0; padding: 4px 0 5px; border-radius: 16px; border-width: 2.5px; }
+    body.force-landscape .white-key { margin: 0 1px; border-radius: 7px 7px 14px 14px; padding: 18px 1px 12px; border-width: 1px; box-shadow: 0 4px 0 var(--key-edge), 0 6px 10px rgba(70, 70, 90, 0.14); }
+    body.force-landscape .white-key .key-oct { top: 3px; height: 10px; font-size: 8px; }
+    body.force-landscape .white-key .key-high-tag { font-size: 9px; padding: 0 2px; margin-bottom: 1px; }
+    body.force-landscape .white-key .key-name { font-size: clamp(22px, 3.6vw, 32px); }
+    body.force-landscape .black-key { top: 4px; height: 54%; border-radius: 4px 4px 9px 9px; padding: 2px 1px 5px; border-width: 1px; box-shadow: 0 3px 0 #08080a, 0 5px 7px rgba(0, 0, 0, 0.3); }
+    body.force-landscape .black-key .key-name { font-size: 9px; }
+    body.force-landscape .target-arrow { font-size: 21px; top: 1px; padding: 0 4px 2px; border-width: 1.5px; }
+    body.force-landscape .overlay-card { padding: 12px 16px; gap: 5px; }
+    body.force-landscape .overlay-emoji { font-size: 28px; }
+    body.force-landscape .overlay-stars .star { font-size: 38px; }
+    body.force-landscape .overlay-actions { flex-direction: row; }
+    body.force-landscape .big-btn { flex: 1; min-height: 40px; font-size: 14px; }
+    body.force-landscape .picker { padding: 10px; }
+    body.force-landscape .picker-card { width: min(760px, 100%); max-height: 94dvh; padding: 9px 10px; gap: 6px; border-radius: 18px; }
+    body.force-landscape .picker-head h2 { font-size: 16px; }
+    body.force-landscape .picker-close { width: 28px; height: 28px; font-size: 13px; }
+    body.force-landscape .picker-tab { min-height: 30px; font-size: 12.5px; border-radius: 10px; }
+    body.force-landscape .picker-list { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    body.force-landscape .picker-item { min-height: 40px; padding: 3px 8px; gap: 6px; border-radius: 11px; border-width: 2px; }
+    body.force-landscape .picker-item .pi-emoji { font-size: 17px; }
+    body.force-landscape .picker-item .pi-title { font-size: 13.5px; }
+    body.force-landscape .picker-item .pi-sub { font-size: 10px; }
+    body.force-landscape .picker-item .pi-stars { font-size: 11px; }
+  /* --- mirrored landscape block #2 --- */
+    body.force-landscape::before { background-position: center 30%; }
+    body.force-landscape .app {
+      max-width: none;
+      gap: 3px;
+      padding:
+        calc(3px + env(safe-area-inset-top))
+        calc(6px + env(safe-area-inset-right))
+        0
+        calc(6px + env(safe-area-inset-left));
+    }
+    body.force-landscape .top-row { flex-direction: row; align-items: center; gap: 5px; min-height: 42px; }
+    body.force-landscape .topbar {
+      flex: 0 1 auto;
+      padding: 4px 8px;
+      border-radius: 14px;
+      border-width: 1.5px;
+      gap: 5px;
+      flex-wrap: nowrap;
+      row-gap: 0;
+    }
+    body.force-landscape .brand { flex: 0 1 auto; }
+    body.force-landscape .brand-logo { font-size: 17px; }
+    body.force-landscape .brand h1 { font-size: 14px; }
+    body.force-landscape .stats { gap: 3px; }
+    body.force-landscape .pill { padding: 2px 7px; font-size: 11.5px; border-width: 1.5px; }
+    body.force-landscape .icon-btn { width: 26px; height: 26px; font-size: 13px; border-width: 1.5px; }
+    body.force-landscape .sound-toggles { flex: 0 0 auto; gap: 4px; justify-content: flex-end; }
+    body.force-landscape .toggle-btn { flex: 0 0 auto; min-height: 28px; font-size: 11.5px; padding: 2px 8px; border-width: 1.5px; gap: 3px; }
+    body.force-landscape .mode-tabs { flex: 1 1 auto; min-width: 0; gap: 4px; }
+    body.force-landscape .mode-tab { min-height: 36px; padding: 2px 4px; font-size: 12.5px; border-radius: 12px; border-width: 2px; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.28); }
+    body.force-landscape .stage { flex: 0 0 auto; height: clamp(92px, 26vh, 108px); display: flex; min-height: 0; }
+    body.force-landscape .panel { flex: 1 1 auto; min-height: 0; gap: 4px; }
+    body.force-landscape .panel.active { display: flex; }
+    body.force-landscape .card { padding: 3px 8px; border-radius: 13px; border-width: 1.5px; }
+    body.force-landscape #panel-free.active { flex-direction: row; align-items: stretch; gap: 5px; }
+    body.force-landscape .staff-ribbon { border-radius: 13px; min-height: 0; min-width: 0; flex: 1 1 auto; height: 100%; }
+    body.force-landscape .staff-empty { padding: 4px; }
+    body.force-landscape .staff-empty span { font-size: 13px; padding: 3px 12px; }
+    body.force-landscape .tone-row { flex: 0 0 196px; gap: 4px; align-items: center; }
+    body.force-landscape .tone-btn { min-height: 30px; font-size: 11px; border-radius: 9px; border-width: 2px; padding: 2px; }
+    body.force-landscape .song-card { height: 100%; gap: 2px; }
+    body.force-landscape .song-head { flex-wrap: nowrap; gap: 5px; }
+    body.force-landscape .song-pick-btn { min-height: 26px; font-size: 12px; padding: 1px 7px; border-radius: 9px; border-width: 2px; box-shadow: 0 2px 0 #f0cf8a; }
+    body.force-landscape .song-title { font-size: 12.5px; max-width: 168px; }
+    body.force-landscape .song-stars { font-size: 10px; }
+    body.force-landscape .song-progress { font-size: 11px; }
+    body.force-landscape .guide-toggle { min-height: 26px; font-size: 10.5px; padding: 1px 6px; border-radius: 9px; border-width: 2px; }
+    body.force-landscape .listen-btn { min-height: 26px; font-size: 11.5px; padding: 1px 8px; border-radius: 9px; border-width: 2px; margin-left: auto; }
+    body.force-landscape .song-ribbon { flex: 1 1 auto; height: auto; min-height: 0; border-radius: 11px; }
+    body.force-landscape .song-hint { display: none; }
+    body.force-landscape .quiz-card { height: 100%; align-content: center; }
+    body.force-landscape .quiz-top { gap: 4px; }
+    body.force-landscape .quiz-badge { font-size: 10.5px; padding: 1px 6px; border-width: 1.5px; }
+    body.force-landscape .quiz-combo { font-size: 11px; }
+    body.force-landscape .quiz-main { gap: 6px; flex-wrap: nowrap; }
+    body.force-landscape .quiz-prompt { font-size: 13px; }
+    body.force-landscape .quiz-slots { gap: 4px; }
+    body.force-landscape .slot { width: 28px; height: 28px; font-size: 13px; border-width: 2px; }
+    body.force-landscape .slot-arrow { font-size: 13px; }
+    body.force-landscape .quiz-actions { gap: 4px; }
+    body.force-landscape .quiz-btn { min-height: 26px; font-size: 11px; padding: 1px 7px; border-radius: 8px; border-width: 2px; }
+    body.force-landscape .quiz-feedback { font-size: 10.5px; min-height: 12px; line-height: 1.1; }
+    body.force-landscape .piano-deck { flex: 1 1 auto; min-height: 0; margin-top: 0; }
+    body.force-landscape .fallboard { flex: 0 0 22px; height: 22px; min-height: 0; padding: 0 8px; border-radius: 12px 12px 0 0; }
+    body.force-landscape .fb-brand { font-size: 8.5px; letter-spacing: 0.32em; }
+    body.force-landscape .keybar {
+      position: absolute;
+      left: 8px; right: 8px; top: 0; bottom: 0;
+      width: auto;
+      padding: 0;
+      pointer-events: none;
+      justify-content: flex-end;
+    }
+    body.force-landscape .keybar-tip { display: none; }
+    body.force-landscape .label-toggle {
+      pointer-events: auto;
+      min-height: 16px; height: 17px;
+      font-size: 9px; line-height: 1;
+      padding: 0 7px;
+      border-width: 1px;
+      border-radius: 999px;
+      background: rgba(255, 240, 215, 0.14);
+      border-color: rgba(255, 215, 145, 0.65);
+      color: #ffe9c4;
+    }
+    body.force-landscape .label-toggle[aria-pressed="true"] { background: rgba(255, 220, 150, 0.26); }
+    body.force-landscape .felt-strip { flex: 0 0 5px; height: 5px; }
+    body.force-landscape .keyboard-wrap { flex: 1 1 auto; min-height: 0; padding: 0 3px calc(3px + env(safe-area-inset-bottom)); border-radius: 0 0 13px 13px; }
+    body.force-landscape .keyboard { min-width: 0; height: 100%; padding: 4px 6px 7px; border-radius: 0 0 11px 11px; }
+    body.force-landscape .white-key { margin: 0 1px; border-radius: 4px 4px 10px 10px; padding: 16px 1px 10px; border-width: 1px; box-shadow: 0 4px 0 #b9a482, 0 6px 8px rgba(0, 0, 0, 0.28), inset 0 2px 0 rgba(255, 255, 255, 0.95), inset 0 -3px 4px rgba(170, 145, 100, 0.35); }
+    body.force-landscape .white-key::after { height: 5px; }
+    body.force-landscape .white-key .key-oct { top: 3px; height: 10px; font-size: 8px; }
+    body.force-landscape .white-key .key-high-tag { font-size: 9px; margin-bottom: 1px; }
+    body.force-landscape .white-key .key-name { font-size: clamp(22px, 3.6vw, 32px); }
+    body.force-landscape .black-key { top: 4px; height: 55%; border-radius: 3px 3px 8px 8px; padding: 2px 1px 5px; border-width: 1px; box-shadow: 0 4px 0 #030202, 0 6px 7px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.32), inset 0 -3px 4px rgba(0, 0, 0, 0.55); }
+    body.force-landscape .black-key::after { height: 8px; }
+    body.force-landscape .black-key .key-name { font-size: 9px; }
+    body.force-landscape .target-arrow { font-size: 20px; top: 0; padding: 0 4px 1px; border-width: 1.5px; }
+
+  /* 강제 가로: 모달 높이는 회전된 본문(100%) 기준 */
+  body.force-landscape .picker-card { max-height: min(92%, 640px); }
+
 </style>
 </head>
 <body>
@@ -1997,6 +2253,8 @@
   let audioCtx = null;
   let masterGain = null;
   let compressor = null;
+  const MASTER_VOLUME = 0.5;
+  let audioHardKilled = false;   // v9: '⏹ 멈추기' 강제 차단으로 오디오 그래프를 잠근 상태
 
   /* ---------- 실제 그랜드 피아노 샘플 (Salamander Grand Piano) ----------
      출처: Salamander Grand Piano — Alexander Holm, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/)
@@ -2163,7 +2421,7 @@
       if (!audioCtx) {
         audioCtx = new Ctx();
         masterGain = audioCtx.createGain();
-        masterGain.gain.value = 0.5;
+        masterGain.gain.value = MASTER_VOLUME;
         if (audioCtx.createDynamicsCompressor) {
           try {
             compressor = audioCtx.createDynamicsCompressor();
@@ -2182,8 +2440,24 @@
         }
         loadPianoSamples(audioCtx);   // 실제 그랜드 피아노 샘플을 백그라운드로 디코딩(준비 전엔 합성음으로 자동 폴백)
       }
-      if (audioCtx.state === 'suspended' && audioCtx.resume) {
-        audioCtx.resume().catch(function () {});
+      // v9: '⏹ 멈추기'로 오디오 그래프를 잠가 둔 뒤에는 다음 건반·노래 듣기 때 자동으로 되살린다.
+      if (audioHardKilled) {
+        audioHardKilled = false;
+        try {
+          if (masterGain) {
+            masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+            masterGain.gain.setValueAtTime(MASTER_VOLUME, audioCtx.currentTime);
+          }
+        } catch (e) {}
+        try {
+          const p = audioCtx.resume ? audioCtx.resume() : null;
+          if (p && p.catch) p.catch(function () {});
+        } catch (e) {}
+      } else if (audioCtx.state === 'suspended' && audioCtx.resume) {
+        try {
+          const p = audioCtx.resume();
+          if (p && p.catch) p.catch(function () {});
+        } catch (e) {}
       }
       return audioCtx;
     } catch (e) { return null; }
@@ -2382,6 +2656,11 @@
 
   function spawnSparks(x, y, count) {
     const n = count || 3;
+    // 강제 가로(body.force-landscape)에서는 화면 좌표를 90° 회전된 본문 좌표로 바꿔 준다.
+    if (document.body.classList.contains('force-landscape')) {
+      const sx = x, sy = y;
+      x = sy; y = window.innerWidth - sx;
+    }
     for (let i = 0; i < n; i++) {
       const s = document.createElement('span');
       s.className = 'spark';
@@ -2543,8 +2822,12 @@
   }
   function staffGeo(svg) {
     const r = svg.getBoundingClientRect();
-    const W = Math.max(220, Math.round(r.width || 800));
-    const H = Math.max(46, Math.round(r.height || 64));
+    // v9: body.force-landscape(90° 회전)에서는 화면상 바운딩 박스의 가로·세로가 서로 바뀌므로 되돌린다.
+    const rotated = document.body.classList.contains('force-landscape');
+    const rw = rotated ? r.height : r.width;
+    const rh = rotated ? r.width : r.height;
+    const W = Math.max(220, Math.round(rw || 800));
+    const H = Math.max(46, Math.round(rh || 64));
     const ls = Math.max(4.0, Math.min(7.4, H * 0.07));
     const baseY = H * 0.56;
     const headRX = Math.max(3.4, ls * 0.95);
@@ -2810,11 +3093,12 @@
     btn.textContent = previewing ? '⏹ 멈추기' : '🔊 노래 듣기';
     btn.classList.toggle('playing', previewing);
   }
-  function stopPreview() {
+  function stopPreview(opts) {
+    const hardKill = !!(opts && opts.hardKill);
     previewToken++;
     previewTimers.forEach(function (t) { clearTimeout(t); });
     previewTimers = [];
-    // 예약된 Web Audio 오실레이터를 즉시 전부 정지하고 버스를 끊는다(이전 음이 남아 겹치지 않게)
+    // 예약된 Web Audio 오실레이터·샘플 버퍼 소스를 즉시 전부 정지하고 버스를 끊는다(이전 음이 남아 겹치지 않게)
     if (previewNodes.length) {
       previewNodes.forEach(function (o) {
         try { o.stop(0); } catch (e) {}
@@ -2832,6 +3116,22 @@
       } catch (e) {}
       previewBus = null;
     }
+    // v9 강제 차단(hardKill): 사용자가 '⏹ 멈추기'를 직접 눌렀을 때는 잔향(Convolver)·예약된 버퍼 소스까지
+    // 물리적으로 0이 되도록 마스터 게인을 0으로 잠그고 AudioContext 자체를 suspend() 한다.
+    // (샘플 버퍼 캐시는 그대로 남고, 다음 건반·노래 듣기 때 getCtx()가 게인 복구 + resume()을 자동으로 한다.)
+    if (hardKill && audioCtx) {
+      audioHardKilled = true;
+      try {
+        if (masterGain) {
+          masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+          masterGain.gain.setValueAtTime(0, audioCtx.currentTime);
+        }
+      } catch (e) {}
+      try {
+        const sp = audioCtx.suspend ? audioCtx.suspend() : null;
+        if (sp && sp.catch) sp.catch(function () {});
+      } catch (e) {}
+    }
     previewing = false;
     document.querySelectorAll('.key.playing').forEach(function (k) { k.classList.remove('playing'); });
     document.querySelectorAll('#songStaff .staff-note-grp.playing').forEach(function (g) { g.classList.remove('playing'); });
@@ -2839,7 +3139,7 @@
     if (currentMode === 'song') updateSongTarget();
   }
   function playSongPreview() {
-    if (previewing) { stopPreview(); return; }
+    if (previewing) { stopPreview({ hardKill: true }); return; }
     if (!store.soundOn) { showToast('🔇 소리를 켜야 노래가 들려요!'); return; }
     const ctx = getCtx();
     if (!ctx) { showToast('이 기기에서는 소리를 낼 수 없어요 🥲'); return; }
@@ -3428,6 +3728,7 @@
   });
 
   document.getElementById('btnListen').addEventListener('click', function () {
+    if (previewing) { stopPreview({ hardKill: true }); return; }
     getCtx();
     playSongPreview();
   });
@@ -3469,43 +3770,122 @@
     }
   });
 
-  // 전체화면 (+ 지원되면 가로 고정까지 안전하게 시도)
+  // ⛶ 버튼 하나로 무조건 가로 보기 (v9)
+  // ① APK 네이티브 브리지(window.SodalAndroid.setOrientation) → ② 전체화면 + screen.orientation.lock('landscape')
+  // → ③ 둘 다 막히면 CSS 90° 강제 가로(body.force-landscape) 로 반드시 넓은 가로 피아노 화면이 뜬다.
   const fsBtn = document.getElementById('fsBtn');
   function isFullscreen() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function isRealLandscape() { return window.innerWidth > window.innerHeight; }
+  function isForcedLandscape() { return document.body.classList.contains('force-landscape'); }
+  function sodalBridge() {
+    return (window.SodalAndroid && typeof window.SodalAndroid.setOrientation === 'function') ? window.SodalAndroid : null;
+  }
   function updateFsBtn() {
-    fsBtn.textContent = isFullscreen() ? '🗗' : '⛶';
-    fsBtn.setAttribute('aria-label', isFullscreen() ? '전체화면 끄기' : '전체화면으로 보기');
+    const exitLike = isForcedLandscape() || (!isRealLandscape() && isFullscreen());
+    fsBtn.textContent = exitLike ? '🗗' : '⛶';
+    fsBtn.setAttribute('aria-label', exitLike ? '세로 화면으로 되돌리기' : '가로로 크게 보기');
+    fsBtn.setAttribute('aria-pressed', (isForcedLandscape() || isFullscreen()) ? 'true' : 'false');
+    fsBtn.title = exitLike ? '세로 화면으로 되돌리기' : '가로로 크게 보기';
+  }
+  function setForceLandscape(on) {
+    document.body.classList.toggle('force-landscape', !!on);
+    document.documentElement.classList.toggle('fl-lock', !!on);
+    updateFsBtn();
+    clearTimeout(staffResizeTimer);
+    staffResizeTimer = setTimeout(refreshStaffs, 60);
   }
   function tryLockLandscape() {
     try {
       if (screen.orientation && screen.orientation.lock) {
-        const p = screen.orientation.lock('landscape');
-        if (p && p.catch) p.catch(function () {});
+        return screen.orientation.lock('landscape');
       }
     } catch (e) {}
+    return null;
   }
-  fsBtn.addEventListener('click', function () {
-    getCtx();
+  function unlockOrientation() {
+    try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+  }
+  let forceFallbackTimer = null;
+  function enterLandscapeView() {
+    const bridge = sodalBridge();
+    if (bridge) { try { bridge.setOrientation('landscape'); } catch (e) {} return; }
+    let reqPromise = null;
     try {
       if (!isFullscreen()) {
         const el = document.documentElement;
         const req = el.requestFullscreen || el.webkitRequestFullscreen;
-        if (!req) { showToast('이 화면에서는 전체화면을 쓸 수 없어요'); return; }
-        const p = req.call(el);
-        if (p && p.then) { p.then(function () { tryLockLandscape(); }).catch(function () {}); }
-        else { tryLockLandscape(); }
-      } else {
-        try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
-        const exit = document.exitFullscreen || document.webkitExitFullscreen;
-        if (exit) {
-          const p = exit.call(document);
-          if (p && p.catch) p.catch(function () {});
-        }
+        if (req) reqPromise = req.call(el);
       }
-    } catch (e) {}
+    } catch (e) { reqPromise = null; }
+    function afterFullscreen() {
+      const lp = tryLockLandscape();
+      if (lp && lp.then) {
+        lp.then(function () {
+          // 잠금이 성공해도 실제로 가로가 될 때까지 잠깐 기다렸다가, 여전히 세로면 CSS 강제 가로
+          clearTimeout(forceFallbackTimer);
+          forceFallbackTimer = setTimeout(function () {
+            if (!isRealLandscape() && !isForcedLandscape()) setForceLandscape(true);
+          }, 450);
+        }).catch(function () {
+          if (!isRealLandscape() && !isForcedLandscape()) setForceLandscape(true);
+        });
+      } else if (!isRealLandscape() && !isForcedLandscape()) {
+        setForceLandscape(true);
+      }
+    }
+    if (reqPromise && reqPromise.then) {
+      reqPromise.then(afterFullscreen).catch(function () {
+        if (!isRealLandscape() && !isForcedLandscape()) setForceLandscape(true);
+      });
+    } else { afterFullscreen(); }
+  }
+  function exitLandscapeView() {
+    const bridge = sodalBridge();
+    if (bridge) { try { bridge.setOrientation('portrait'); } catch (e) {} return; }
+    if (isForcedLandscape()) setForceLandscape(false);
+    unlockOrientation();
+    if (isFullscreen()) {
+      try {
+        const exit = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exit) { const p = exit.call(document); if (p && p.catch) p.catch(function () {}); }
+      } catch (e) {}
+    }
+    updateFsBtn();
+  }
+  fsBtn.addEventListener('click', function () {
+    getCtx();
+    if (sodalBridge()) {
+      // APK: 지금 가로(진짜 가로 또는 강제 가로)면 세로로, 세로면 가로로 — 네이티브 requestedOrientation 전환
+      if (isRealLandscape() || isForcedLandscape()) exitLandscapeView(); else enterLandscapeView();
+      return;
+    }
+    if (isForcedLandscape()) { exitLandscapeView(); return; }
+    if (isRealLandscape()) {
+      // 이미 진짜 가로: 기존처럼 전체화면만 토글
+      try {
+        if (!isFullscreen()) {
+          const el = document.documentElement;
+          const req = el.requestFullscreen || el.webkitRequestFullscreen;
+          if (req) { const p = req.call(el); if (p && p.catch) p.catch(function () {}); }
+        } else { exitLandscapeView(); }
+      } catch (e) {}
+      return;
+    }
+    enterLandscapeView();
   });
   document.addEventListener('fullscreenchange', updateFsBtn);
   document.addEventListener('webkitfullscreenchange', updateFsBtn);
+  // 진짜로 폰이 가로로 돌아가면 강제 가로 클래스는 자동으로 풀어 준다.
+  window.addEventListener('orientationchange', function () {
+    setTimeout(function () {
+      if (isForcedLandscape() && isRealLandscape()) setForceLandscape(false);
+      updateFsBtn();
+    }, 120);
+  });
+  window.addEventListener('resize', function () {
+    if (isForcedLandscape() && isRealLandscape()) setForceLandscape(false);
+    updateFsBtn();
+  });
 
   // 세로 모드: 가로 회전 안내 배너 (닫기 버튼)
   const rotateBanner = document.getElementById('rotateBanner');
@@ -3582,7 +3962,8 @@
       polyphony: { activePointers: activePointers.size, hasCompressor: !!compressor, masterGain: masterGain ? masterGain.gain.value : null },
       song: { idx: songIdx, id: song.id, title: song.title, level: song.level, pos: songPos, len: song.notes.length, done: songDone, mistakes: songMistakes, target: songDone ? null : song.notes[songPos], stars: readSongStars(song.id), previewing: previewing, bpm: song.bpm,
         targetShown: !!document.querySelector('.key.target'), arrowShown: !!(targetArrow && !targetArrow.hidden), pickerOpen: !songPicker.hidden, pickerLevel: pickerLevel },
-      preview: { timers: previewTimers.length, nodes: previewNodes.length, bus: !!previewBus },
+      version: 9,
+      preview: { timers: previewTimers.length, nodes: previewNodes.length, bus: !!previewBus, hardKilled: audioHardKilled, audioState: audioCtx ? audioCtx.state : 'none' },
       audio: {
         samples: {
           loaded: samplesLoadDone && samplesReadyCount() === SAMPLE_NOTES.length,
@@ -3594,7 +3975,17 @@
           fallbacks: sampleFallbacks,
           lastUsed: lastSampleUsed ? { id: lastSampleUsed.id, midi: lastSampleUsed.midi, rate: Number(lastSampleUsed.rate.toFixed(4)), targetMidi: Number(lastSampleUsed.targetMidi.toFixed(2)) } : null
         },
-        reverb: true
+        reverb: true,
+        ctxState: audioCtx ? audioCtx.state : 'none',
+        hardKilled: audioHardKilled,
+        masterGain: masterGain ? masterGain.gain.value : null
+      },
+      layout: {
+        forceLandscape: isForcedLandscape(),
+        realLandscape: isRealLandscape(),
+        bridge: !!sodalBridge(),
+        verText: (document.getElementById('verTag') || {}).textContent || '',
+        bodyBox: { w: document.body.offsetWidth, h: document.body.offsetHeight, screenW: window.innerWidth, screenH: window.innerHeight }
       },
       songs: SONGS.map(function (x) { return { id: x.id, level: x.level, title: x.title, len: x.notes.length, stars: readSongStars(x.id) }; }),
       quiz: { notes: quiz.notes.slice(), pressed: quiz.pressed.slice(), stage: quiz.stage, combo: quiz.combo, locked: quiz.locked, badge: quizSpec().badge, len: quizSpec().len }
@@ -3603,5 +3994,6 @@
   window.__pianoSetBpm = function (v) { SONGS[songIdx].bpm = v; };
 })();
 </script>
+<span class="ver-tag" id="verTag" aria-label="피아노 버전 9">v9</span>
 </body>
 </html>
