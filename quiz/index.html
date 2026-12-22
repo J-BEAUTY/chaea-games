@@ -175,7 +175,7 @@
   button.lv-pill-header.lv-open { cursor: pointer; min-height: 36px; touch-action: manipulation; }
   button.lv-pill-header.lv-open:active { transform: scale(0.95); }
 
-  /* ===== 레벨 고르기 패널 (v10) ===== */
+  /* ===== 레벨 고르기 패널 (v11) ===== */
   .level-modal {
     position: fixed; inset: 0; z-index: 140;
     display: none; align-items: center; justify-content: center; padding: 18px;
@@ -213,6 +213,7 @@
   .level-tile.locked .lt-num { opacity: 0.55; }
   .level-tile.locked .lt-lock { font-size: 13px; line-height: 1; }
   .level-msg { margin: 2px 0 0; min-height: 18px; font-size: 13px; font-weight: 700; color: #c2416e; word-break: keep-all; }
+  .level-hint { margin: 0; font-size: 12px; color: #6b6480; word-break: keep-all; }
 
   .game-stage {
     background: var(--card); border: 2px solid var(--border);
@@ -334,7 +335,7 @@
       <div class="brand-badge">🧩</div>
       <div>
         <h1 class="brand-title">채아의 반짝 두뇌 게임</h1>
-        <p class="brand-sub">🔊 스피커를 누르면 문제를 읽어 줘요! <span class="ver-tag">v10</span></p>
+        <p class="brand-sub">🔊 스피커를 누르면 문제를 읽어 줘요! <span class="ver-tag">v11</span></p>
       </div>
     </div>
     <div class="top-actions">
@@ -500,7 +501,7 @@
   </section>
 </div>
 
-<!-- 레벨 고르기 패널 (v10) -->
+<!-- 레벨 고르기 패널 (v11) -->
 <div class="level-modal" id="levelModal" role="dialog" aria-modal="true" aria-labelledby="levelTitle" aria-hidden="true">
   <div class="level-card">
     <h3 id="levelTitle">🎚️ 레벨 고르기</h3>
@@ -509,6 +510,7 @@
       <span id="levelBest">열린 최고 레벨 Lv.1</span>
     </div>
     <div class="level-grid" id="levelGrid"></div>
+    <p class="level-hint">한 번 도달한 레벨은 언제든 다시 고를 수 있어요.</p>
     <p class="level-msg" id="levelMsg" role="status" aria-live="polite"></p>
     <button class="primary-btn" id="levelClose" type="button" style="min-height:46px;padding:8px 22px;font-size:16px">닫기</button>
   </div>
@@ -523,7 +525,7 @@
   const LV_PAT_KEY = 'quiz_lv_pat';
   const LV_CNT_KEY = 'quiz_lv_cnt';
   const LV_SIM_KEY = 'quiz_lv_sim';
-  // v10: 레벨 고르기 — 고른 레벨(LEVEL_KEY)과 지금까지 열린 최고 레벨(LEVEL_MAX_KEY)
+  // v11: 자동 레벨업 + 되돌리기 — 지금 레벨(LEVEL_KEY)과 도달한 최고 레벨(LEVEL_MAX_KEY)
   const LEVEL_KEY = 'quiz_level';
   const LEVEL_MAX_KEY = 'quiz_level_max';
   const MAX_LEVEL = 4;
@@ -579,15 +581,17 @@
     document.getElementById('homeLvPattern').textContent = `Lv.${level}`;
     document.getElementById('homeLvCount').textContent = `Lv.${level}`;
     document.getElementById('homeLvSimon').textContent = `Lv.${level}`;
+    const activeBadge = levelBadgeEl();   // v11: 게임 화면의 Lv.N ▾ 배지도 지금 레벨로 맞춘다
+    if (activeBadge) activeBadge.textContent = `Lv.${level} ▾`;
   }
 
-  /* ---------------- 레벨 고르기 패널 (v10) ---------------- */
+  /* ---------------- 레벨 고르기 패널 (v11) ---------------- */
   function levelBadgeEl() {
     return document.querySelector('.screen.active .lv-pill-header.lv-open');
   }
   function renderLevelPanel() {
     document.getElementById('levelNow').textContent = `지금 레벨 Lv.${level}`;
-    document.getElementById('levelBest').textContent = `열린 최고 레벨 Lv.${levelMax}`;
+    document.getElementById('levelBest').textContent = `도달한 최고 레벨 Lv.${levelMax}`;
     const grid = document.getElementById('levelGrid');
     grid.innerHTML = '';
     for (let n = 1; n <= MAX_LEVEL; n++) {
@@ -639,17 +643,22 @@
     else if (document.getElementById('screen-count').classList.contains('active')) startCountGame();
     else if (document.getElementById('screen-simon').classList.contains('active')) { resetSimonUI(); }
   }
-  /* 게임이 끝난 뒤 결과 화면에서만 '열린 최고 레벨'을 올린다 (게임 중 자동 상승 없음) */
+  /* v11: 게임이 끝난 뒤 결과 화면에서만 레벨을 자동으로 올린다 (게임 도중에는 오르지 않음).
+     현재 레벨(quiz_level)이 다음 레벨로 오르고, 도달한 최고 레벨(quiz_level_max)도 함께 갱신된다.
+     레벨 버튼으로 낮은 레벨로 되돌려도 quiz_level_max는 그대로 남아 다시 고를 수 있다. */
   function tryUnlockNextLevel(ok) {
-    if (!ok) return 0;
+    if (!ok) return null;
     const next = Math.min(MAX_LEVEL, level + 1);
-    if (next > levelMax) {
-      levelMax = next;
+    if (next <= level) return null;           // 이미 최고 레벨(Lv.4)
+    const prevMax = levelMax;
+    level = next;                             // 현재 레벨 자동 상승
+    levelMax = Math.max(levelMax, level);     // 최고 도달 레벨 함께 갱신
+    try {
+      localStorage.setItem(LEVEL_KEY, String(level));
       localStorage.setItem(LEVEL_MAX_KEY, String(levelMax));
-      renderHeader();
-      return next;
-    }
-    return 0;
+    } catch (e) {}
+    renderHeader();
+    return { level, isNewMax: level > prevMax };
   }
   renderHeader();
   // 다른 게임에서 모은 보석·하트도 돌아오면 바로 새 잔액으로 보여 준다
@@ -804,10 +813,10 @@
               document.getElementById('memStatus').textContent = left > 0 ? `남은 짝: ${left}개` : '모두 찾았어요!';
               if (left === 0) {
                 let r = addStars(2);
-                const unlocked = tryUnlockNextLevel(mistakes <= pairs);
-                if (unlocked) { playLevelUp(); r = awardRandomGem() || r; }
-                document.getElementById('memCelTitle').textContent = unlocked ? `🎉 새 레벨 Lv.${unlocked} 열렸어요!` : '우와! 다 맞췄어요! 🎉';
-                document.getElementById('memCelDesc').textContent = unlocked ? `레벨 버튼을 눌러 Lv.${unlocked}을(를) 골라 보아요! 별 2개 ★★` : '채아 기억력이 최고예요! 별 2개 ★★';
+                const up = tryUnlockNextLevel(mistakes <= pairs);
+                if (up) { playLevelUp(); if (up.isNewMax) r = awardRandomGem() || r; }
+                document.getElementById('memCelTitle').textContent = up ? `🎉 레벨이 Lv.${up.level}으로 올라갔어요!` : '우와! 다 맞췄어요! 🎉';
+                document.getElementById('memCelDesc').textContent = up ? `다음 판부터 Lv.${up.level} 문제가 나와요! 별 2개 ★★` : '채아 기억력이 최고예요! 별 2개 ★★';
                 showGift('memRewardGift', r); renderHeader();
                 document.getElementById('memCelebrate').classList.add('show');
               }
@@ -877,10 +886,10 @@
             patIdx++; patLock = false;
             if (patIdx >= patQs.length) {
               let r = addStars(2);
-              const unlocked = tryUnlockNextLevel(patFirst >= 4);
-              if (unlocked) { playLevelUp(); r = awardRandomGem() || r; }
-              document.getElementById('patCelTitle').textContent = unlocked ? `🎉 새 레벨 Lv.${unlocked} 열렸어요!` : '관찰력 왕 채아! 🌟';
-              document.getElementById('patCelDesc').textContent = unlocked ? `레벨 버튼을 눌러 Lv.${unlocked}을(를) 골라 보아요! 별 2개 ★★` : '모두 척척 맞혔어요! 별 2개 ★★';
+              const up = tryUnlockNextLevel(patFirst >= 4);
+              if (up) { playLevelUp(); if (up.isNewMax) r = awardRandomGem() || r; }
+              document.getElementById('patCelTitle').textContent = up ? `🎉 레벨이 Lv.${up.level}으로 올라갔어요!` : '관찰력 왕 채아! 🌟';
+              document.getElementById('patCelDesc').textContent = up ? `다음 문제부터 Lv.${up.level} 문제가 나와요! 별 2개 ★★` : '모두 척척 맞혔어요! 별 2개 ★★';
               showGift('patRewardGift', r); renderHeader();
               document.getElementById('patCelebrate').classList.add('show');
             } else renderPatternQ();
@@ -968,10 +977,10 @@
             cntIdx++; cntLock = false;
             if (cntIdx >= 5) {
               let r = addStars(2);
-              const unlocked = tryUnlockNextLevel(cntFirst >= 4);
-              if (unlocked) { playLevelUp(); r = awardRandomGem() || r; }
-              document.getElementById('cntCelTitle').textContent = unlocked ? `🎉 새 레벨 Lv.${unlocked} 열렸어요!` : '숫자 척척박사! 🍓';
-              document.getElementById('cntCelDesc').textContent = unlocked ? `레벨 버튼을 눌러 Lv.${unlocked}을(를) 골라 보아요! 별 2개 ★★` : '5문제를 모두 맞혔어요! 별 2개 ★★';
+              const up = tryUnlockNextLevel(cntFirst >= 4);
+              if (up) { playLevelUp(); if (up.isNewMax) r = awardRandomGem() || r; }
+              document.getElementById('cntCelTitle').textContent = up ? `🎉 레벨이 Lv.${up.level}으로 올라갔어요!` : '숫자 척척박사! 🍓';
+              document.getElementById('cntCelDesc').textContent = up ? `다음 문제부터 Lv.${up.level} 문제가 나와요! 별 2개 ★★` : '5문제를 모두 맞혔어요! 별 2개 ★★';
               showGift('cntRewardGift', r); renderHeader();
               document.getElementById('cntCelebrate').classList.add('show');
             } else nextCountQ();
@@ -1040,10 +1049,10 @@
         simAccepting = false; playSuccess();
         if (simStep >= simGoal) {
           let r = addStars(3); simPlaying = false;
-          const unlocked = tryUnlockNextLevel(true);
-          if (unlocked) { playLevelUp(); r = awardRandomGem() || r; }
-          document.getElementById('simCelTitle').textContent = unlocked ? `🎉 새 레벨 Lv.${unlocked} 열렸어요!` : '순서 기억 천재 채아! 🌈';
-          document.getElementById('simCelDesc').textContent = unlocked ? `레벨 버튼을 눌러 Lv.${unlocked}을(를) 골라 보아요! 별 3개 ★★★` : '아주 잘했어요! 별 3개 ★★★';
+          const up = tryUnlockNextLevel(true);
+          if (up) { playLevelUp(); if (up.isNewMax) r = awardRandomGem() || r; }
+          document.getElementById('simCelTitle').textContent = up ? `🎉 레벨이 Lv.${up.level}으로 올라갔어요!` : '순서 기억 천재 채아! 🌈';
+          document.getElementById('simCelDesc').textContent = up ? `다음 판부터 Lv.${up.level} 문제가 나와요! 별 3개 ★★★` : '아주 잘했어요! 별 3개 ★★★';
           showGift('simRewardGift', r); renderHeader();
           document.getElementById('simCelebrate').classList.add('show');
         } else { simStep++; setTimeout(runSimonRound, 900); }
