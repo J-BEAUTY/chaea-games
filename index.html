@@ -336,6 +336,229 @@
     font-size: 11px; font-weight: 800; color: #c2416e; vertical-align: middle;
   }
 
+  /* 💾 저장 옮기기 (백업·복원) */
+  .backup-open {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    margin-top: 10px;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 14px;
+    color: #6b4b93;
+    background: #fff;
+    border: 2px solid #e2d4ff;
+    border-radius: 999px;
+    padding: 7px 16px;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(145, 112, 255, 0.12);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .backup-open:active { transform: scale(0.96); }
+
+  .backup-modal[hidden] { display: none; }
+  .backup-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding:
+      calc(14px + env(safe-area-inset-top))
+      calc(14px + env(safe-area-inset-right))
+      calc(14px + env(safe-area-inset-bottom))
+      calc(14px + env(safe-area-inset-left));
+    background: rgba(58, 45, 69, 0.45);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+  }
+  .backup-sheet {
+    width: min(100%, 470px);
+    max-height: calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background: linear-gradient(165deg, #fff9fd 0%, #f6f0ff 55%, #eef8ff 100%);
+    border: 3px solid #fff;
+    border-radius: 28px;
+    padding: 18px 16px 20px;
+    box-shadow: 0 18px 46px rgba(72, 46, 120, 0.3);
+    color: var(--text);
+  }
+  .backup-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .backup-head h2 {
+    margin: 0;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-weight: 400;
+    font-size: 24px;
+    color: #6b3f96;
+    letter-spacing: -0.3px;
+  }
+  .backup-x {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 2px solid #e6d7ff;
+    background: #fff;
+    color: #7a5a9c;
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .backup-intro {
+    margin: 8px 0 4px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--muted);
+    word-break: keep-all;
+  }
+  .backup-sec {
+    background: rgba(255, 255, 255, 0.84);
+    border: 2.5px solid #ffd6e7;
+    border-radius: 20px;
+    padding: 14px 14px 13px;
+    margin-top: 12px;
+  }
+  .backup-sec.import { border-color: #d9e8ff; }
+  .backup-sec h3 {
+    margin: 0 0 6px;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-weight: 400;
+    font-size: 17px;
+    color: #c2416e;
+  }
+  .backup-sec.import h3 { color: #3d6bb3; }
+  .backup-sec p {
+    margin: 0 0 10px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--muted);
+    word-break: keep-all;
+  }
+  .backup-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 17px;
+    padding: 12px 14px;
+    border-radius: 16px;
+    border: 2px solid #cfe0ff;
+    background: #eef5ff;
+    color: #2f5aa0;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(72, 46, 120, 0.1);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .backup-btn.primary {
+    border-color: #ffb3cf;
+    background: linear-gradient(135deg, #ff7fa8 0%, #ff9a6b 100%);
+    color: #fff;
+    box-shadow: 0 6px 14px rgba(255, 110, 156, 0.28);
+  }
+  .backup-btn:active { transform: scale(0.98); }
+  .backup-btn.ghost {
+    background: #fff;
+    color: #7d6b8c;
+    border-color: #e4daee;
+  }
+  .backup-code {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.45;
+    color: #4b3a5c;
+    background: #fff;
+    border: 2px solid #e7ddf4;
+    border-radius: 14px;
+    padding: 9px 10px;
+    resize: vertical;
+    word-break: break-all;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  .backup-code:focus { outline: none; border-color: #ff9cc0; }
+  .backup-summary {
+    margin-top: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #7a4a9c;
+  }
+  .backup-summary[hidden] { display: none; }
+  .backup-paste {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #4a72b8;
+    background: #fff;
+    border: 2px solid #d5e4ff;
+    border-radius: 999px;
+    padding: 6px 12px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .backup-msg {
+    margin: 9px 0 0;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.45;
+    word-break: keep-all;
+  }
+  .backup-msg.ok { color: #1d8a6f; }
+  .backup-msg.err { color: #d23c5a; }
+  .backup-msg[hidden] { display: none; }
+  .backup-confirm {
+    margin-top: 10px;
+    padding: 12px;
+    border-radius: 16px;
+    background: #fff5e6;
+    border: 2px dashed #ffbf66;
+  }
+  .backup-confirm[hidden] { display: none; }
+  .backup-confirm p {
+    margin: 0 0 10px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #8a5a12;
+    line-height: 1.45;
+  }
+  .backup-confirm-btns { display: flex; gap: 8px; }
+  .backup-confirm-btns .backup-btn { font-size: 15px; padding: 10px 8px; }
+  .backup-toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(22px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 12px);
+    z-index: 200;
+    background: rgba(58, 45, 69, 0.94);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 11px 18px;
+    border-radius: 999px;
+    box-shadow: 0 10px 26px rgba(40, 20, 70, 0.3);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    max-width: calc(100vw - 32px);
+    text-align: center;
+    word-break: keep-all;
+  }
+  .backup-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
   @media (max-width: 380px) {
     .card-emoji { width: 64px; height: 64px; font-size: 36px; border-radius: 20px; }
     .card-arrow { width: 38px; height: 38px; font-size: 15px; }
@@ -413,9 +636,47 @@
     <footer class="tip">
       📲 크롬 오른쪽 위 <b>⋮</b> → <b>‘홈 화면에 추가’</b>를 누르면<br>
       앱처럼 아이콘으로 열려요!
-      <span class="ver-tag">v12</span>
+      <span class="ver-tag">v13</span>
+      <br>
+      <button type="button" class="backup-open" id="btnBackupOpen" aria-haspopup="dialog" aria-controls="backupModal">💾 저장 옮기기</button>
     </footer>
   </div>
+
+  <!-- 💾 저장 옮기기 모달 -->
+  <div class="backup-modal" id="backupModal" role="dialog" aria-modal="true" aria-labelledby="backupTitle" hidden>
+    <div class="backup-sheet">
+      <div class="backup-head">
+        <h2 id="backupTitle">💾 저장 옮기기</h2>
+        <button type="button" class="backup-x" id="backupClose" aria-label="닫기">✕</button>
+      </div>
+      <p class="backup-intro">웹에서 하던 하트 · 옷장 · 레벨 · 피아노 기록을 앱으로 그대로 옮겨요.</p>
+
+      <section class="backup-sec" aria-labelledby="exportTitle">
+        <h3 id="exportTitle">📤 내보내기 (복사)</h3>
+        <p>지금 기록을 코드로 만들어요. 이 코드를 복사해서 앱에 붙여넣으면 돼요.</p>
+        <button type="button" class="backup-btn primary" id="btnExport">📤 내보내기 (복사)</button>
+        <div class="backup-summary" id="exportSummary" hidden></div>
+        <textarea class="backup-code" id="exportCode" rows="3" readonly placeholder="내보내기를 누르면 코드가 여기에 나타나요" aria-label="내보낸 코드"></textarea>
+      </section>
+
+      <section class="backup-sec import" aria-labelledby="importTitle">
+        <h3 id="importTitle">📥 가져오기 (복원)</h3>
+        <p>위 코드를 여기에 붙여넣고 가져오기를 누르면 그대로 복원돼요. <b>이 기기의 기록은 덮어써져요.</b></p>
+        <button type="button" class="backup-paste" id="btnPaste">📋 클립보드에서 붙여넣기</button>
+        <textarea class="backup-code" id="importCode" rows="3" placeholder="여기에 코드를 붙여넣으세요 (CHAEA1:...)" aria-label="가져올 코드" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+        <button type="button" class="backup-btn" id="btnImport" style="margin-top:10px;">📥 가져오기</button>
+        <p class="backup-msg" id="importMsg" role="status" aria-live="polite" hidden></p>
+        <div class="backup-confirm" id="importConfirm" hidden>
+          <p id="confirmText"></p>
+          <div class="backup-confirm-btns">
+            <button type="button" class="backup-btn primary" id="btnConfirmImport">✅ 네, 복원할게요</button>
+            <button type="button" class="backup-btn ghost" id="btnCancelImport">취소</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+  <div class="backup-toast" id="backupToast" role="status" aria-live="polite"></div>
 
 <script src="wallet.js"></script>
 <script>
@@ -430,6 +691,290 @@
     }
     if (window.ChaeaWallet) window.ChaeaWallet.subscribe(renderWallet);
     else renderWallet();
+  })();
+
+  /* 💾 저장 옮기기 — 내보내기(복사) / 가져오기(복원)
+     채아 놀이터 4개 게임이 쓰는 localStorage 키( chaea_ · quiz_ · piano_ · sodal_ )를
+     하나의 코드(CHAEA1: + base64 UTF-8 JSON)로 묶어 웹 ↔ 앱 사이에서 옮긴다. */
+  (function () {
+    'use strict';
+
+    var PREFIX = 'CHAEA1:';
+    var KEY_PREFIXES = ['chaea_', 'quiz_', 'piano_', 'sodal_'];
+
+    var modal = document.getElementById('backupModal');
+    var btnOpen = document.getElementById('btnBackupOpen');
+    var btnClose = document.getElementById('backupClose');
+    var btnExport = document.getElementById('btnExport');
+    var exportSummary = document.getElementById('exportSummary');
+    var exportCode = document.getElementById('exportCode');
+    var btnPaste = document.getElementById('btnPaste');
+    var importCode = document.getElementById('importCode');
+    var btnImport = document.getElementById('btnImport');
+    var importMsg = document.getElementById('importMsg');
+    var importConfirm = document.getElementById('importConfirm');
+    var confirmText = document.getElementById('confirmText');
+    var btnConfirmImport = document.getElementById('btnConfirmImport');
+    var btnCancelImport = document.getElementById('btnCancelImport');
+    var toastEl = document.getElementById('backupToast');
+
+    var pendingImport = null;
+    var toastTimer = null;
+
+    function isGameKey(k) {
+      for (var i = 0; i < KEY_PREFIXES.length; i++) {
+        if (k.indexOf(KEY_PREFIXES[i]) === 0) return true;
+      }
+      return false;
+    }
+
+    function gameKeys() {
+      var keys = [];
+      try {
+        for (var i = 0; i < localStorage.length; i++) {
+          var k = localStorage.key(i);
+          if (k && isGameKey(k)) keys.push(k);
+        }
+      } catch (e) {}
+      keys.sort();
+      return keys;
+    }
+
+    function collectData() {
+      var data = {};
+      var keys = gameKeys();
+      for (var i = 0; i < keys.length; i++) {
+        var v = localStorage.getItem(keys[i]);
+        if (typeof v === 'string') data[keys[i]] = v;
+      }
+      return data;
+    }
+
+    function summaryOf(data) {
+      var hearts = Number(data['chaea_wallet_hearts'] || 0);
+      if (!isFinite(hearts) || hearts < 0) hearts = 0;
+      return { hearts: Math.floor(hearts), count: Object.keys(data).length };
+    }
+
+    function utf8ToB64(str) {
+      var bin = '';
+      if (typeof TextEncoder !== 'undefined') {
+        var bytes = new TextEncoder().encode(str);
+        for (var i = 0; i < bytes.length; i += 0x8000) {
+          bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+        }
+      } else {
+        bin = unescape(encodeURIComponent(str));
+      }
+      return btoa(bin);
+    }
+
+    function b64ToUtf8(b64) {
+      var bin = atob(b64);
+      if (typeof TextDecoder !== 'undefined') {
+        var bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new TextDecoder().decode(bytes);
+      }
+      return decodeURIComponent(escape(bin));
+    }
+
+    function buildCode() {
+      var data = collectData();
+      var payload = { v: 1, app: 'chaea-playground', t: new Date().toISOString(), data: data };
+      return { code: PREFIX + utf8ToB64(JSON.stringify(payload)), data: data };
+    }
+
+    function parseCode(raw) {
+      if (typeof raw !== 'string') throw new Error('empty');
+      var s = raw.replace(/\s+/g, '');
+      if (s.indexOf(PREFIX) !== 0) throw new Error('prefix');
+      var body = s.slice(PREFIX.length);
+      if (!body) throw new Error('empty');
+      var json;
+      try { json = JSON.parse(b64ToUtf8(body)); } catch (e) { throw new Error('decode'); }
+      if (!json || typeof json !== 'object' || !json.data || typeof json.data !== 'object' || Array.isArray(json.data)) {
+        throw new Error('shape');
+      }
+      var keys = Object.keys(json.data);
+      if (!keys.length) throw new Error('empty-data');
+      var out = {};
+      for (var i = 0; i < keys.length; i++) {
+        var k = keys[i];
+        var v = json.data[k];
+        if (!isGameKey(k) || typeof v !== 'string') throw new Error('entry');
+        out[k] = v;
+      }
+      return out;
+    }
+
+    function showToast(text) {
+      toastEl.textContent = text;
+      toastEl.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2600);
+    }
+
+    function setMsg(text, kind) {
+      if (!text) {
+        importMsg.hidden = true;
+        importMsg.textContent = '';
+        importMsg.className = 'backup-msg';
+        return;
+      }
+      importMsg.hidden = false;
+      importMsg.textContent = text;
+      importMsg.className = 'backup-msg ' + (kind || '');
+    }
+
+    function legacyCopy(el, text) {
+      var wasReadonly = el.readOnly;
+      try {
+        el.readOnly = false;
+        el.focus();
+        el.select();
+        el.setSelectionRange(0, text.length);
+        var ok = document.execCommand('copy');
+        el.readOnly = wasReadonly;
+        return !!ok;
+      } catch (e) {
+        el.readOnly = wasReadonly;
+        return false;
+      }
+    }
+
+    function copyToClipboard(text, el, done) {
+      function fallback() { done(legacyCopy(el, text)); }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, fallback);
+      } else {
+        fallback();
+      }
+    }
+
+    function cancelConfirm() {
+      pendingImport = null;
+      importConfirm.hidden = true;
+      confirmText.textContent = '';
+    }
+
+    function openModal() {
+      modal.hidden = false;
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      modal.hidden = true;
+      document.body.style.overflow = '';
+      cancelConfirm();
+      setMsg('', '');
+    }
+
+    btnOpen.addEventListener('click', openModal);
+    btnClose.addEventListener('click', closeModal);
+    modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !modal.hidden) closeModal();
+    });
+
+    btnExport.addEventListener('click', function () {
+      var built;
+      try {
+        built = buildCode();
+      } catch (e) {
+        showToast('❌ 기록을 읽지 못했어요');
+        return;
+      }
+      exportCode.value = built.code;
+      var sm = summaryOf(built.data);
+      exportSummary.hidden = false;
+      exportSummary.textContent = '💖 하트 ' + sm.hearts + '개 · 저장 항목 ' + sm.count + '개';
+      copyToClipboard(built.code, exportCode, function (ok) {
+        if (ok) {
+          showToast('✅ 복사됐어요! 앱에 붙여넣으세요');
+        } else {
+          try { exportCode.focus(); exportCode.select(); exportCode.setSelectionRange(0, built.code.length); } catch (e) {}
+          showToast('코드를 길게 눌러 복사해 주세요');
+        }
+      });
+    });
+
+    btnPaste.addEventListener('click', function () {
+      cancelConfirm();
+      setMsg('', '');
+      if (navigator.clipboard && navigator.clipboard.readText) {
+        navigator.clipboard.readText().then(function (t) {
+          if (t && t.trim()) {
+            importCode.value = t.trim();
+            showToast('📋 붙여넣었어요');
+          } else {
+            setMsg('클립보드가 비어 있어요. 코드 칸을 길게 눌러 붙여넣어 주세요.', 'err');
+          }
+        }, function () {
+          setMsg('클립보드에서 읽을 수 없어요. 코드 칸을 길게 눌러 붙여넣어 주세요.', 'err');
+        });
+      } else {
+        setMsg('코드 칸을 길게 눌러 붙여넣어 주세요.', 'err');
+      }
+    });
+
+    importCode.addEventListener('input', function () {
+      cancelConfirm();
+      setMsg('', '');
+    });
+
+    btnImport.addEventListener('click', function () {
+      cancelConfirm();
+      var raw = importCode.value;
+      if (!raw || !raw.trim()) {
+        setMsg('❌ 코드를 먼저 붙여넣어 주세요.', 'err');
+        return;
+      }
+      var data;
+      try {
+        data = parseCode(raw);
+      } catch (e) {
+        setMsg('❌ 코드가 올바르지 않아요. 내보내기에서 복사한 코드를 그대로 붙여넣어 주세요.', 'err');
+        return;
+      }
+      pendingImport = data;
+      var sm = summaryOf(data);
+      setMsg('', '');
+      confirmText.textContent = '💖 하트 ' + sm.hearts + '개 · 항목 ' + sm.count + '개로 덮어쓸까요?';
+      importConfirm.hidden = false;
+    });
+
+    btnCancelImport.addEventListener('click', function () {
+      cancelConfirm();
+      setMsg('', '');
+    });
+
+    btnConfirmImport.addEventListener('click', function () {
+      if (!pendingImport) { importConfirm.hidden = true; return; }
+      var data = pendingImport;
+      var oldKeys = gameKeys();
+      var prev = {};
+      for (var p = 0; p < oldKeys.length; p++) prev[oldKeys[p]] = localStorage.getItem(oldKeys[p]);
+      try {
+        // 이 기기의 게임 저장값을 먼저 비워서 백업과 똑같은 상태로 만든다.
+        for (var i = 0; i < oldKeys.length; i++) localStorage.removeItem(oldKeys[i]);
+        var keys = Object.keys(data);
+        for (var j = 0; j < keys.length; j++) localStorage.setItem(keys[j], data[keys[j]]);
+      } catch (e) {
+        // 쓰다가 실패하면 원래 상태로 되돌린다.
+        try {
+          for (var k = 0; k < oldKeys.length; k++) localStorage.setItem(oldKeys[k], prev[oldKeys[k]]);
+        } catch (e2) {}
+        setMsg('❌ 저장하지 못했어요. 잠시 뒤 다시 해 주세요.', 'err');
+        return;
+      }
+      cancelConfirm();
+      var sm = summaryOf(data);
+      setMsg('🎉 복원 완료! 이제 게임에 들어가면 그대로 보여요. (💖 하트 ' + sm.hearts + '개 · 항목 ' + sm.count + '개)', 'ok');
+      importCode.value = '';
+      try { window.dispatchEvent(new CustomEvent('chaea-wallet-change')); } catch (e) {}
+      showToast('🎉 복원 완료!');
+    });
   })();
 
   if ('serviceWorker' in navigator) {
