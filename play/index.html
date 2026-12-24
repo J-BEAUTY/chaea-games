@@ -818,16 +818,25 @@
     flex: 1 1 auto; min-height: 0;
     display: flex; flex-direction: column;
     padding-top: env(safe-area-inset-top);
+    /* v12: 오른쪽 아이템 패널(태블릿)이나 좁은 화면에서 studio-top 자체가 좁아져도
+       상단 바를 컨테이너 폭 기준으로 압축하기 위해 컨테이너로 둔다 */
+    container-type: inline-size;
+    container-name: studio-top;
     background:
       radial-gradient(circle at 12% 8%, var(--pink-soft) 0%, transparent 34%),
       radial-gradient(circle at 88% 12%, var(--yellow-soft) 0%, transparent 30%),
       var(--bg);
   }
   .studio-bar {
-    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px 8px;
     padding: 5px 8px 2px; flex-shrink: 0;
+    /* v12: 자리가 모자라면 줄을 바꿔서라도 완료·나가기 버튼이 화면 밖으로 밀리지 않게 */
+    flex-wrap: wrap; row-gap: 4px; min-width: 0;
   }
-  .studio-title { margin: 0; font-family: 'Jua', sans-serif; font-size: 16px; color: var(--text); }
+  .studio-title {
+    margin: 0; font-family: 'Jua', sans-serif; font-size: 16px; color: var(--text);
+    flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
   .studio-wallet {
     display: inline-flex; align-items: center; gap: 3px;
     font-family: 'Jua', sans-serif; font-size: 12px;
@@ -835,16 +844,19 @@
     background: var(--yellow-soft); border: 1.5px solid var(--yellow);
     color: var(--text); white-space: nowrap; flex-shrink: 0;
   }
-  .studio-bar-btns { display: flex; align-items: center; gap: 5px; }
+  .studio-bar-btns {
+    display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap;
+    gap: 5px; flex: 0 1 auto; min-width: 0; max-width: 100%; margin-left: auto;
+  }
   .studio-reset-btn {
-    min-height: 34px;
+    min-height: 34px; flex-shrink: 0;
     border: 2px solid var(--border); background: var(--card); color: var(--text);
     font-family: 'Jua', sans-serif; font-size: 13px;
     padding: 3px 7px; border-radius: 11px; cursor: pointer; touch-action: manipulation;
   }
   .studio-reset-btn:active { transform: scale(0.95); }
   .studio-edit-btn, .studio-sheet-btn {
-    min-height: 34px;
+    min-height: 34px; flex-shrink: 0;
     border: 2px solid var(--border); background: var(--card); color: var(--text);
     font-family: 'Jua', sans-serif; font-size: 12px;
     padding: 3px 7px; border-radius: 11px; cursor: pointer; touch-action: manipulation;
@@ -855,27 +867,38 @@
   .studio-edit-btn:active, .studio-sheet-btn:active { transform: scale(0.95); }
   .studio-overlay.mode-view .studio-reset-btn { display: none; }
   .studio-done-btn {
-    min-height: 34px;
+    min-height: 34px; flex-shrink: 0;
     border: none; background: linear-gradient(135deg, #ff6e9c, #ff9a5a); color: #fff;
     font-family: 'Jua', sans-serif; font-size: 14px;
     padding: 3px 11px; border-radius: 12px; cursor: pointer; touch-action: manipulation;
     box-shadow: 0 5px 12px rgba(255, 110, 156, 0.4); white-space: nowrap;
   }
   .studio-done-btn:active { transform: scale(0.95); }
-  @media (max-width: 430px) {
-    .studio-bar { gap: 3px; padding: 4px 6px 2px; }
-    .studio-title { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-    .studio-wallet { font-size: 10.5px; padding: 3px 5px; }
-    .studio-bar-btns { gap: 3px; }
-    .studio-reset-btn { padding: 3px 5px; font-size: 12px; }
-    .studio-edit-btn, .studio-sheet-btn { padding: 3px 5px; font-size: 11px; }
-    .studio-done-btn { padding: 3px 8px; font-size: 13px; }
-  }
-  /* 아주 좁은 폰(360급)에서는 제목을 숨겨 버튼들이 온전히 보이게 */
-  @media (max-width: 380px) {
+  .lbl-short { display: none; }
+  /* v12: 폰 폭(<=560px)에서는 제목을 숨기고 '✅ 완료' 짧은 라벨을 써서
+     ✅ 완료 · 🛋️ 아이템창 · 나가기 버튼이 여유 있게 한 줄에 들어오게 한다. */
+  @media (max-width: 560px) {
+    .studio-bar { gap: 4px 6px; padding: 4px 6px 2px; }
     .studio-title { display: none; }
-    .studio-bar { justify-content: space-between; }
-    .studio-bar-btns { margin-left: auto; }
+    .studio-wallet { font-size: 11px; padding: 3px 6px; }
+    .studio-bar-btns { gap: 4px; }
+    .studio-reset-btn { padding: 3px 5px; font-size: 12px; }
+    .studio-edit-btn, .studio-sheet-btn { padding: 3px 6px; font-size: 11.5px; }
+    .studio-done-btn { padding: 3px 9px; font-size: 13px; }
+    .lbl-full { display: none; }
+    .lbl-short { display: inline; }
+  }
+  /* 태블릿에서 오른쪽 아이템 패널이 열려 studio-top이 560px 이하로 좁아질 때도 같은 압축 적용 */
+  @container studio-top (max-width: 560px) {
+    .studio-bar { gap: 4px 6px; padding: 4px 6px 2px; }
+    .studio-title { display: none; }
+    .studio-wallet { font-size: 11px; padding: 3px 6px; }
+    .studio-bar-btns { gap: 4px; }
+    .studio-reset-btn { padding: 3px 5px; font-size: 12px; }
+    .studio-edit-btn, .studio-sheet-btn { padding: 3px 6px; font-size: 11.5px; }
+    .studio-done-btn { padding: 3px 9px; font-size: 13px; }
+    .lbl-full { display: none; }
+    .lbl-short { display: inline; }
   }
   .studio-space-tabs { padding: 2px 6px 0; flex-shrink: 0; }
   .studio-space-tabs .space-tabs { gap: 4px; }
@@ -1146,7 +1169,7 @@
       <div class="brand-icon">🎀</div>
       <div>
         <h1 class="brand-title">채아의 방 &amp; 옷장 꾸미기</h1>
-        <p class="brand-sub">문제를 풀거나 하트로 열어요! <span class="ver-tag">v11</span></p>
+        <p class="brand-sub">문제를 풀거나 하트로 열어요! <span class="ver-tag">v12</span></p>
       </div>
     </div>
     <div class="top-stats">
@@ -1209,7 +1232,7 @@
     </section>
 
     <div class="footer-note">
-      새로운 옷·가구나 다른 문제 유형을 추가하고 싶다면 소달에게 부탁해 주세요! <span class="ver-tag">v11</span>
+      새로운 옷·가구나 다른 문제 유형을 추가하고 싶다면 소달에게 부탁해 주세요! <span class="ver-tag">v12</span>
     </div>
   </main>
 
@@ -1254,7 +1277,7 @@
       <span class="studio-wallet" id="studioWallet" title="모든 게임 공통 지갑" aria-label="공통 지갑 잔액">💖 <span id="studioHearts">0</span></span>
       <div class="studio-bar-btns">
         <button class="studio-reset-btn" id="studioResetBtn" type="button" aria-label="원래대로" title="원래대로">↩️</button>
-        <button class="studio-edit-btn" id="studioEditToggle" type="button" aria-pressed="false">✏️ 옮기기</button>
+        <button class="studio-edit-btn" id="studioEditToggle" type="button" aria-pressed="false"><span class="lbl-full">✏️ 옮기기</span><span class="lbl-short">✏️ 옮기기</span></button>
         <button class="studio-sheet-btn active" id="studioSheetBtn" type="button" aria-pressed="true">🛋️ 아이템창</button>
         <button class="studio-done-btn" id="studioDoneBtn" type="button">나가기</button>
       </div>
@@ -2200,7 +2223,9 @@
     if (title) title.textContent = editMode ? '✏️ 방꾸미기' : '🏡 꾸민 방';
     const eb = document.getElementById('studioEditToggle');
     if (eb) {
-      eb.textContent = editMode ? '✅ 편집 완료' : '✏️ 옮기기';
+      eb.innerHTML = editMode
+        ? '<span class="lbl-full">✅ 편집 완료</span><span class="lbl-short">✅ 완료</span>'
+        : '<span class="lbl-full">✏️ 옮기기</span><span class="lbl-short">✏️ 옮기기</span>';
       eb.classList.toggle('active', editMode);
       eb.setAttribute('aria-pressed', editMode ? 'true' : 'false');
     }

@@ -3,7 +3,7 @@
 // HTML pages (index.html, piano/index.html, ...) bypass the browser HTTP cache with
 // `cache: 'no-store'`, so a newly deployed version is never hidden behind a stale copy.
 // Offline: fall back to the last saved copy.
-const CACHE = 'chaea-games-v11';
+const CACHE = 'chaea-games-v12';
 const CORE = [
   './',
   './index.html',
