@@ -1975,6 +1975,64 @@
   /* 강제 가로: 모달 높이는 회전된 본문(100%) 기준 */
   body.force-landscape .picker-card { max-height: min(92%, 640px); }
 
+  /* =========================================================
+     v14 — 가로 ↔ 세로 회전 토글 버튼 (헤더, 최소 44px 터치 영역)
+     세로일 때는 금색 “↔ 가로로”, 가로일 때는 파란 “↕ 세로로”로 바뀐다.
+     ========================================================= */
+  .orient-btn {
+    position: relative;
+    flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    min-height: 44px; min-width: 44px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 2px solid #fff3d6;
+    background: linear-gradient(135deg, #ffd76e, #ff9a5c);
+    color: #4a2300;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-weight: 400;
+    font-size: 14px; line-height: 1;
+    white-space: nowrap;
+    cursor: pointer; touch-action: manipulation;
+    box-shadow: 0 3px 0 #b9741f, 0 0 12px rgba(255, 190, 90, 0.45);
+    transition: transform 0.08s ease, box-shadow 0.12s ease, background 0.15s ease;
+  }
+  .orient-btn .orient-ico { font-size: 16px; line-height: 1; font-weight: 900; }
+  .orient-btn .orient-txt { display: inline-block; }
+  .orient-btn:active { transform: scale(0.94); }
+  .orient-btn.is-landscape {
+    border-color: #fff;
+    background: linear-gradient(135deg, #9ee6ff, #7b8cff);
+    color: #0d2c52;
+    box-shadow: 0 3px 0 #3e58b5, 0 0 12px rgba(120, 170, 255, 0.5);
+  }
+  @media (max-width: 430px) {
+    .orient-btn { padding: 0 9px; font-size: 12.5px; gap: 3px; }
+    .orient-btn .orient-ico { font-size: 14px; }
+  }
+  @media (max-width: 380px) {
+    .orient-btn { padding: 0 7px; font-size: 12px; }
+  }
+  /* 진짜 가로(폰) — 헤더 한 줄: 토글 버튼을 44px로 유지하고 폭에 맞게 압축 */
+  @media (orientation: landscape) and (max-height: 540px) {
+    .orient-btn { min-height: 44px; height: 44px; padding: 0 10px; font-size: 12.5px; gap: 3px; }
+    .orient-btn .orient-ico { font-size: 14px; }
+  }
+  @media (orientation: landscape) and (max-height: 540px) and (max-width: 860px) {
+    .brand h1 { display: none; }
+  }
+  @media (orientation: landscape) and (max-height: 540px) and (max-width: 700px) {
+    .brand { display: none; }
+    .mode-tab { font-size: 11px; padding: 2px 2px; }
+  }
+  /* CSS 90° 강제 가로(세로로 잠긴 폰)에서도 같은 한 줄 헤더 유지 */
+  body.force-landscape .orient-btn { min-height: 44px; height: 44px; padding: 0 10px; font-size: 12.5px; gap: 3px; }
+  body.force-landscape .orient-btn .orient-ico { font-size: 14px; }
+  body.force-landscape .brand h1 { display: none; }
+  @media (max-width: 700px) {
+    body.force-landscape .brand { display: none; }
+    body.force-landscape .mode-tab { font-size: 11px; padding: 2px 2px; }
+  }
 </style>
 </head>
 <body>
@@ -1988,7 +2046,7 @@
       <div class="stats">
         <span class="pill lv" id="levelPill" title="레벨">Lv.<span id="lvlVal">1</span></span>
         <span class="pill" id="heartPill" title="하트">💖 <span id="heartVal">0</span></span>
-        <button class="icon-btn" id="fsBtn" type="button" aria-label="전체화면으로 보기" title="전체화면">⛶</button>
+        <button class="orient-btn" id="fsBtn" type="button" aria-label="가로로 크게 보기" title="가로로 크게 보기" aria-pressed="false"><span class="orient-ico" aria-hidden="true">↔</span><span class="orient-txt" id="fsBtnTxt">가로로</span></button>
       </div>
       <div class="sound-toggles" role="group" aria-label="소리와 반주 켜기 끄기">
         <button class="toggle-btn sound-toggle" id="soundToggle" type="button" aria-pressed="true" title="전체 소리 켜기/끄기">🔊 소리 ON</button>
@@ -2004,7 +2062,7 @@
   </div>
 
   <div class="rotate-banner" id="rotateBanner" role="note">
-    <span class="rotate-text">📱 폰을 가로로 돌리거나 오른쪽 위 ⛶ 눌러 주세요!</span>
+    <span class="rotate-text">📱 폰을 가로로 돌리거나 위의 <b>↔ 가로로</b> 버튼을 눌러 주세요!</span>
     <button class="rotate-close" id="btnCloseRotate" type="button" aria-label="가로 회전 안내 닫기">✕</button>
   </div>
 
@@ -3772,19 +3830,28 @@
   // ⛶ 버튼 하나로 무조건 가로 보기 (v9)
   // ① APK 네이티브 브리지(window.SodalAndroid.setOrientation) → ② 전체화면 + screen.orientation.lock('landscape')
   // → ③ 둘 다 막히면 CSS 90° 강제 가로(body.force-landscape) 로 반드시 넓은 가로 피아노 화면이 뜬다.
+  // v14: 가로 ↔ 세로 회전 토글 버튼 (헤더의 큰 버튼)
+  // ① APK 네이티브 브리지(window.SodalAndroid.setOrientation('landscape'|'portrait'))
+  // ② 전체화면 + screen.orientation.lock('landscape'|'portrait') / unlock + exitFullscreen
+  // ③ 둘 다 막히면 CSS 90° 강제 가로(body.force-landscape) 를 켜고/끈다.
   const fsBtn = document.getElementById('fsBtn');
   function isFullscreen() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
   function isRealLandscape() { return window.innerWidth > window.innerHeight; }
   function isForcedLandscape() { return document.body.classList.contains('force-landscape'); }
+  function isLandscapeMode() { return isForcedLandscape() || isRealLandscape(); }
   function sodalBridge() {
     return (window.SodalAndroid && typeof window.SodalAndroid.setOrientation === 'function') ? window.SodalAndroid : null;
   }
   function updateFsBtn() {
-    const exitLike = isForcedLandscape() || (!isRealLandscape() && isFullscreen());
-    fsBtn.textContent = exitLike ? '🗗' : '⛶';
-    fsBtn.setAttribute('aria-label', exitLike ? '세로 화면으로 되돌리기' : '가로로 크게 보기');
-    fsBtn.setAttribute('aria-pressed', (isForcedLandscape() || isFullscreen()) ? 'true' : 'false');
-    fsBtn.title = exitLike ? '세로 화면으로 되돌리기' : '가로로 크게 보기';
+    const land = isLandscapeMode();
+    const ico = fsBtn.querySelector('.orient-ico');
+    const txt = document.getElementById('fsBtnTxt');
+    if (ico) ico.textContent = land ? '↕' : '↔';
+    if (txt) txt.textContent = land ? '세로로' : '가로로';
+    fsBtn.classList.toggle('is-landscape', land);
+    fsBtn.setAttribute('aria-label', land ? '세로 화면으로 돌리기' : '가로로 크게 보기');
+    fsBtn.setAttribute('aria-pressed', land ? 'true' : 'false');
+    fsBtn.title = land ? '세로 화면으로 돌리기' : '가로로 크게 보기';
   }
   function setForceLandscape(on) {
     document.body.classList.toggle('force-landscape', !!on);
@@ -3793,21 +3860,29 @@
     clearTimeout(staffResizeTimer);
     staffResizeTimer = setTimeout(refreshStaffs, 60);
   }
-  function tryLockLandscape() {
+  function tryLockOrientation(mode) {
     try {
       if (screen.orientation && screen.orientation.lock) {
-        return screen.orientation.lock('landscape');
+        return screen.orientation.lock(mode);
       }
     } catch (e) {}
     return null;
   }
+  function tryLockLandscape() { return tryLockOrientation('landscape'); }
   function unlockOrientation() {
     try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
   }
   let forceFallbackTimer = null;
   function enterLandscapeView() {
     const bridge = sodalBridge();
-    if (bridge) { try { bridge.setOrientation('landscape'); } catch (e) {} return; }
+    if (bridge) {
+      try { bridge.setOrientation('landscape'); } catch (e) {}
+      try { showToast('🔄 가로로 크게 볼게요!'); } catch (e) {}
+      setTimeout(updateFsBtn, 80);
+      setTimeout(updateFsBtn, 350);
+      return;
+    }
+    try { showToast('🔄 가로로 크게 볼게요!'); } catch (e) {}
     let reqPromise = null;
     try {
       if (!isFullscreen()) {
@@ -3824,9 +3899,11 @@
           clearTimeout(forceFallbackTimer);
           forceFallbackTimer = setTimeout(function () {
             if (!isRealLandscape() && !isForcedLandscape()) setForceLandscape(true);
+            updateFsBtn();
           }, 450);
         }).catch(function () {
           if (!isRealLandscape() && !isForcedLandscape()) setForceLandscape(true);
+          updateFsBtn();
         });
       } else if (!isRealLandscape() && !isForcedLandscape()) {
         setForceLandscape(true);
@@ -3835,12 +3912,12 @@
     if (reqPromise && reqPromise.then) {
       reqPromise.then(afterFullscreen).catch(function () {
         if (!isRealLandscape() && !isForcedLandscape()) setForceLandscape(true);
+        updateFsBtn();
       });
     } else { afterFullscreen(); }
   }
   function exitLandscapeView() {
     const bridge = sodalBridge();
-    if (bridge) { try { bridge.setOrientation('portrait'); } catch (e) {} return; }
     if (isForcedLandscape()) setForceLandscape(false);
     unlockOrientation();
     if (isFullscreen()) {
@@ -3849,27 +3926,36 @@
         if (exit) { const p = exit.call(document); if (p && p.catch) p.catch(function () {}); }
       } catch (e) {}
     }
+    if (bridge) { try { bridge.setOrientation('portrait'); } catch (e) {} }
     updateFsBtn();
+    setTimeout(updateFsBtn, 120);
+    setTimeout(updateFsBtn, 420);
   }
   fsBtn.addEventListener('click', function () {
     getCtx();
-    if (sodalBridge()) {
-      // APK: 지금 가로(진짜 가로 또는 강제 가로)면 세로로, 세로면 가로로 — 네이티브 requestedOrientation 전환
-      if (isRealLandscape() || isForcedLandscape()) exitLandscapeView(); else enterLandscapeView();
+    const bridge = sodalBridge();
+    if (isLandscapeMode()) {
+      // 지금 가로(진짜 가로 또는 CSS 강제 가로) → 세로로!
+      if (!bridge && isRealLandscape() && !isForcedLandscape() && !isFullscreen()) {
+        // 브라우저에서 폰을 실제로 돌려 가로로 놓은 상태: 세로 잠금을 먼저 시도
+        const p = tryLockOrientation('portrait');
+        if (p && p.then) {
+          p.then(function () {
+            showToast('📱 세로 화면으로 돌렸어요!');
+            setTimeout(updateFsBtn, 120);
+          }).catch(function () {
+            showToast('📱 폰을 세로로 돌려 주세요!');
+          });
+          return;
+        }
+        showToast('📱 폰을 세로로 돌려 주세요!');
+        return;
+      }
+      exitLandscapeView();
+      showToast('📱 세로 화면으로 돌렸어요!');
       return;
     }
-    if (isForcedLandscape()) { exitLandscapeView(); return; }
-    if (isRealLandscape()) {
-      // 이미 진짜 가로: 기존처럼 전체화면만 토글
-      try {
-        if (!isFullscreen()) {
-          const el = document.documentElement;
-          const req = el.requestFullscreen || el.webkitRequestFullscreen;
-          if (req) { const p = req.call(el); if (p && p.catch) p.catch(function () {}); }
-        } else { exitLandscapeView(); }
-      } catch (e) {}
-      return;
-    }
+    // 지금 세로 → 가로로!
     enterLandscapeView();
   });
   document.addEventListener('fullscreenchange', updateFsBtn);
@@ -3983,6 +4069,7 @@
         forceLandscape: isForcedLandscape(),
         realLandscape: isRealLandscape(),
         bridge: !!sodalBridge(),
+        orientBtn: { text: (fsBtn.textContent || '').trim(), aria: fsBtn.getAttribute('aria-label') || '', landscapeClass: fsBtn.classList.contains('is-landscape') },
         verText: (document.getElementById('verTag') || {}).textContent || '',
         bodyBox: { w: document.body.offsetWidth, h: document.body.offsetHeight, screenW: window.innerWidth, screenH: window.innerHeight }
       },
@@ -3993,6 +4080,6 @@
   window.__pianoSetBpm = function (v) { SONGS[songIdx].bpm = v; };
 })();
 </script>
-<span class="ver-tag" id="verTag" aria-label="피아노 버전 13">v13</span>
+<span class="ver-tag" id="verTag" aria-label="피아노 버전 14">v14</span>
 </body>
 </html>
