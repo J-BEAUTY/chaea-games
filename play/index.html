@@ -1161,7 +1161,7 @@
     100% { opacity: 0; transform: translate(var(--bx), var(--by)) scale(1.35) rotate(var(--br)); }
   }
 
-  /* ===== v14: 수납 가구(서랍장 · 드레스장 · 화장대) 열기 버튼 & 모달 ===== */
+  /* ===== v14/v15: 수납 가구(서랍장 · 드레스장 · 화장대) 열기 버튼 & 열리는 수납장 연출 ===== */
   .decor-slot.is-storage { cursor: pointer; z-index: 7; }
   .slot-open {
     position: absolute; left: 50%; bottom: 0;
@@ -1182,6 +1182,8 @@
   body.storage-open { overflow: hidden; }
   /* 편집 모드에서는 수납 가구의 📂 열기 버튼이 캐릭터·다른 가구에 가리지 않게 맨 위에 */
   .room-scene.edit-scene .decor-slot.is-storage { z-index: 9; }
+
+  /* ----- v15: 모달 껍데기 (열리고 닫히는 시트 애니메이션 포함) ----- */
   .storage-modal {
     position: fixed; inset: 0; z-index: 130;
     display: none; align-items: flex-end; justify-content: center;
@@ -1189,20 +1191,25 @@
     -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
   }
   .storage-modal.open { display: flex; }
+  .storage-modal.closing { animation: storageFadeOut 0.4s ease forwards; }
+  @keyframes storageFadeOut { from { opacity: 1; } to { opacity: 0; } }
   .storage-sheet {
     width: min(560px, 100%);
-    height: 88dvh; max-height: 88dvh;
+    height: 90dvh; max-height: 90dvh;
     background: var(--card);
     border: 3px solid var(--border); border-bottom: none;
     border-radius: 26px 26px 0 0;
     box-shadow: 0 -10px 30px rgba(58, 30, 60, 0.25);
     display: flex; flex-direction: column; gap: 6px;
-    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
     animation: sheetUp 0.24s ease;
   }
+  .storage-modal.closing .storage-sheet { animation: sheetDown 0.4s ease forwards; }
+  @keyframes sheetUp { from { transform: translateY(26px); opacity: 0.5; } to { transform: none; opacity: 1; } }
+  @keyframes sheetDown { from { transform: none; opacity: 1; } to { transform: translateY(30px); opacity: 0; } }
   @media (min-width: 780px) {
     .storage-modal { align-items: center; padding: 14px; }
-    .storage-sheet { border-radius: 26px; border-bottom: 3px solid var(--border); height: min(88dvh, 780px); }
+    .storage-sheet { border-radius: 26px; border-bottom: 3px solid var(--border); height: min(90dvh, 780px); }
   }
   .storage-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; }
   .storage-head h3 { margin: 0; font-family: 'Jua', sans-serif; font-size: 19px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1212,43 +1219,287 @@
     font-size: 16px; cursor: pointer; display: grid; place-items: center; touch-action: manipulation;
   }
   .storage-close:active { transform: scale(0.92); }
-  .storage-hero {
-    display: flex; align-items: center; gap: 8px; flex-shrink: 0;
-    background: var(--pink-soft); border: 2px solid var(--border); border-radius: 16px; padding: 6px 10px;
-  }
-  .storage-hero img { width: 54px; height: 54px; object-fit: contain; flex-shrink: 0; filter: drop-shadow(0 3px 4px rgba(70, 35, 50, 0.2)); }
-  .storage-hero-txt { margin: 0; font-size: 12px; font-weight: 700; color: var(--text); line-height: 1.35; word-break: keep-all; min-width: 0; }
+
+  /* ----- v15: 스크롤 영역 · 무대(열리는 가구 클로즈업) · 아래 트레이 ----- */
   .storage-scroll {
     flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
-    display: flex; flex-direction: column; gap: 10px; padding: 0 2px 4px;
+    display: flex; flex-direction: column; gap: 8px; padding: 2px 2px 2px;
   }
-  .storage-comps { display: flex; flex-direction: column; gap: 8px; }
-  .storage-comp { background: var(--bg); border: 2px solid var(--border); border-radius: 18px; padding: 6px 8px 8px; }
-  .storage-comp-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 5px; }
-  .storage-comp-name { font-family: 'Jua', sans-serif; font-size: 14.5px; }
+  .storage-stage {
+    position: relative; flex-shrink: 0;
+    container-type: inline-size;
+    --f-pink-1: #ffe9f0; --f-pink-2: #ffc9db; --f-pink-3: #ffa9c3; --f-pink-edge: #e0718f;
+    --f-gold: #f6c453; --f-gold-deep: #c98d2c;
+    --f-wood-1: #fff0e0; --f-wood-2: #ffdfc6;
+    --open-ease: cubic-bezier(0.34, 1.28, 0.64, 1);
+  }
+  .furn-frame {
+    position: relative;
+    border-radius: 20px 20px 16px 16px;
+    padding: 6px 6px 8px;
+    background: linear-gradient(180deg, #ffe9f0 0%, #ffd2e2 55%, #ffbdd4 100%);
+    border: 3px solid #fff;
+    box-shadow: 0 10px 20px rgba(190, 90, 130, 0.28), inset 0 2px 0 rgba(255, 255, 255, 0.85), 0 0 0 2px var(--f-pink-edge);
+  }
+  .furn-frame::after {
+    content: ''; position: absolute; left: 9%; right: 9%; bottom: -8px; height: 8px; border-radius: 0 0 10px 10px;
+    background: linear-gradient(180deg, #f3b7cb, #e39ab5); box-shadow: 0 2px 4px rgba(140, 60, 90, 0.3); z-index: -1;
+  }
+
+  /* 공통: 칸(슬롯) */
+  .storage-comps { display: flex; flex-direction: column; gap: 5px; }
+  .storage-comp-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
+  .storage-comp-name { font-family: 'Jua', sans-serif; font-size: clamp(12px, 3.6cqw, 15px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .storage-comp-count {
-    font-size: 11px; font-weight: 800; color: var(--muted); background: var(--card);
-    border: 1.5px solid var(--border); border-radius: 999px; padding: 1px 8px; white-space: nowrap;
+    font-size: clamp(10px, 2.9cqw, 12px); font-weight: 800; color: #8a5a70; background: rgba(255, 255, 255, 0.92);
+    border: 1.5px solid #f0b7c9; border-radius: 999px; padding: 1px 7px; white-space: nowrap; flex-shrink: 0;
   }
-  .comp-slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-  @media (min-width: 560px) { .comp-slots { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+  .comp-slots { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: 4px; }
   .comp-slot {
-    position: relative; min-height: 62px; border-radius: 13px; border: 2px solid var(--border);
-    background: var(--card); display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 1px; padding: 3px 2px; color: var(--text); font-family: 'Pretendard', sans-serif;
-    touch-action: manipulation; min-width: 0;
+    position: relative; min-height: clamp(38px, 11.5cqw, 50px); min-width: 0;
+    border-radius: 10px; border: 1.5px solid transparent;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 2px 1px 1px; color: var(--text); font-family: 'Pretendard', sans-serif;
+    touch-action: manipulation;
   }
-  .comp-slot.filled { border-color: var(--pink); background: var(--pink-soft); cursor: pointer; }
+  .comp-slot.empty {
+    background: rgba(255, 255, 255, 0.3);
+    box-shadow: inset 0 3px 5px rgba(120, 70, 80, 0.22), inset 0 -1px 0 rgba(255, 255, 255, 0.5);
+    border: 1.5px dashed rgba(190, 120, 140, 0.4);
+    opacity: 0.9;
+  }
+  .comp-slot .cs-empty-ico { font-size: clamp(12px, 3.7cqw, 16px); line-height: 1; opacity: 0.35; pointer-events: none; }
+  .comp-slot.filled {
+    cursor: pointer;
+    background: linear-gradient(180deg, #ffffff 0%, #fff1f6 100%);
+    border-color: #fff;
+    box-shadow: 0 2px 5px rgba(120, 50, 80, 0.25), inset 0 -2px 0 rgba(240, 170, 195, 0.45);
+  }
   .comp-slot.filled:active { transform: scale(0.94); }
-  .comp-slot.empty { border-style: dashed; background: transparent; opacity: 0.55; }
-  .comp-slot .cs-empty-ico { font-size: 16px; line-height: 1; }
-  .comp-slot img { width: 36px; height: 36px; object-fit: contain; pointer-events: none; display: block; }
-  .comp-slot .cs-name { font-size: 9.5px; font-weight: 800; line-height: 1.1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; }
-  .comp-slot .cs-out {
-    position: absolute; top: -7px; right: -3px; font-size: 9px; font-weight: 800; line-height: 1.1;
-    background: var(--pink); color: #fff; border-radius: 999px; padding: 1px 5px; pointer-events: none;
-    box-shadow: 0 1px 3px rgba(255, 93, 143, 0.4);
+  .comp-slot img {
+    width: 100%; max-width: clamp(28px, 8.5cqw, 40px); height: clamp(24px, 7.6cqw, 34px);
+    object-fit: contain; pointer-events: none; display: block;
+    filter: drop-shadow(0 2px 2px rgba(80, 40, 50, 0.25));
   }
+  .cs-name {
+    font-size: clamp(7.5px, 2.5cqw, 10px); font-weight: 800; line-height: 1.05;
+    max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; pointer-events: none;
+  }
+  .cs-out {
+    position: absolute; top: -6px; right: -4px; font-size: clamp(7.5px, 2.4cqw, 9.5px); font-weight: 800; line-height: 1.1;
+    background: var(--pink); color: #fff; border-radius: 999px; padding: 1px 5px; pointer-events: none;
+    box-shadow: 0 1px 3px rgba(255, 93, 143, 0.45); white-space: nowrap;
+  }
+  /* 문/뚜껑/서랍앞판이 닫힌 동안에는 안쪽 칸이 눌리지 않게 */
+  .storage-stage:not(.is-open) .storage-comp { pointer-events: none; }
+  .storage-stage:not(.is-open) .comp-slot.filled { pointer-events: none; }
+
+  /* 넣기(쏙!) · 꺼내기(톡!) 칸 애니메이션 */
+  .comp-slot.just-in { animation: slotDropIn 0.5s var(--open-ease) both; z-index: 1; }
+  @keyframes slotDropIn {
+    0% { transform: translateY(-26px) scale(0.5) rotate(-8deg); opacity: 0; }
+    60% { transform: translateY(3px) scale(1.12) rotate(3deg); opacity: 1; }
+    100% { transform: translateY(0) scale(1) rotate(0); opacity: 1; }
+  }
+  .comp-slot.just-out { animation: slotPuffOut 0.45s ease both; }
+  @keyframes slotPuffOut {
+    0% { transform: scale(1.1); box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.75); }
+    100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+  }
+
+  /* ----- 서랍장: 3단 서랍 앞판이 차례로 앞으로 스르륵 당겨지며 열림 ----- */
+  .drawer-frame { padding-top: 6px; }
+  .drawer-top {
+    height: clamp(14px, 4.4cqw, 21px); border-radius: 10px; margin-bottom: 5px;
+    background: linear-gradient(180deg, #ffffff, #ffe4ee);
+    border: 2px solid var(--f-pink-edge);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: inset 0 -2px 0 rgba(224, 113, 143, 0.35);
+  }
+  .drawer-top span { font-size: clamp(13px, 4.2cqw, 19px); line-height: 1; transform: translateY(-1px); }
+  .drawer-stack { gap: 5px; }
+  .drawer-unit {
+    --unit-closed: clamp(36px, 11cqw, 48px);
+    --unit-inner: clamp(94px, 29cqw, 120px);
+    position: relative; height: var(--unit-closed); overflow: hidden;
+    border-radius: 12px;
+    background: #ffe3ec;
+    box-shadow: 0 0 0 2px rgba(224, 113, 143, 0.4);
+    transition: height 0.46s var(--open-ease);
+    transition-delay: calc(var(--i, 0) * 75ms);
+  }
+  .storage-stage.is-open .drawer-unit { height: calc(var(--unit-closed) + var(--unit-inner)); }
+  .drawer-inner {
+    position: absolute; left: 3px; right: 3px; top: 3px; height: calc(var(--unit-inner) - 4px);
+    border-radius: 10px; padding: 3px;
+    background: repeating-linear-gradient(90deg, var(--f-wood-1) 0 16px, var(--f-wood-2) 16px 32px);
+    box-shadow: inset 0 5px 9px rgba(150, 75, 85, 0.3), inset 0 -2px 5px rgba(255, 255, 255, 0.65);
+  }
+  .drawer-unit .comp-slots { height: 100%; grid-template-rows: repeat(2, minmax(0, 1fr)); }
+  .drawer-unit .comp-slot { min-height: 0; height: 100%; }
+  .drawer-front {
+    position: absolute; left: 0; right: 0; bottom: 0; height: var(--unit-closed); z-index: 2;
+    display: flex; align-items: center; gap: 7px; padding: 0 9px;
+    border-radius: 13px;
+    background: linear-gradient(180deg, #ffffff 0%, #ffe2ed 46%, #ffc9dc 100%);
+    border: 2px solid #fff;
+    box-shadow: 0 3px 0 #e58ba7, 0 6px 9px rgba(150, 60, 90, 0.28), inset 0 2px 0 #fff;
+    transform-origin: top center;
+    transition: transform 0.46s var(--open-ease), box-shadow 0.46s ease;
+    transition-delay: calc(var(--i, 0) * 75ms);
+    pointer-events: none;
+  }
+  .storage-stage.is-open .drawer-front {
+    transform: perspective(560px) rotateX(9deg) scale(0.99);
+    box-shadow: 0 5px 0 #e58ba7, 0 12px 16px rgba(150, 60, 90, 0.34), inset 0 2px 0 #fff;
+  }
+  .drawer-handle {
+    flex-shrink: 0; width: clamp(20px, 6.2cqw, 28px); height: clamp(9px, 2.8cqw, 13px); border-radius: 999px;
+    background: linear-gradient(180deg, #ffe89a, var(--f-gold) 55%, var(--f-gold-deep));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 1px 2px rgba(120, 70, 0, 0.4);
+  }
+  .drawer-front .storage-comp-head { flex: 1 1 auto; }
+
+  /* ----- 드레스장: 양쪽 문짝이 3D(rotateY)로 활짝 열리고 옷걸이 봉에 드레스가 걸림 ----- */
+  .wardrobe-frame { padding: 0 14px 7px; }
+  .wardrobe-crown {
+    height: clamp(20px, 6cqw, 30px); border-radius: 16px 16px 4px 4px;
+    background: linear-gradient(180deg, #ffffff, #ffe0eb);
+    border: 2px solid var(--f-pink-edge); border-top: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: clamp(14px, 4.4cqw, 20px); line-height: 1;
+  }
+  .wardrobe-body { position: relative; margin: 0; border-radius: 12px; overflow: hidden; perspective: 620px; perspective-origin: 50% 45%; }
+  .wardrobe-interior {
+    border-radius: 12px; padding: 5px 6px 7px;
+    background:
+      radial-gradient(circle at 25% 20%, rgba(255, 255, 255, 0.8) 0 2px, transparent 2.6px) 0 0 / 24px 24px,
+      linear-gradient(180deg, #f3ebff 0%, #ffe8f2 100%);
+    box-shadow: inset 0 6px 12px rgba(110, 70, 130, 0.28), inset 0 -3px 8px rgba(255, 255, 255, 0.6);
+    display: flex; flex-direction: column; gap: 5px;
+  }
+  .wardrobe-door {
+    position: absolute; top: 0; bottom: 0; width: 50.4%; z-index: 4; pointer-events: none;
+    border: 2px solid #fff;
+    background: linear-gradient(180deg, #fff7fa 0%, #ffd9e6 42%, #ffc1d7 100%);
+    box-shadow: inset 0 0 0 2px #ef9bb6, inset 0 0 14px rgba(255, 255, 255, 0.7), 3px 0 8px rgba(120, 50, 80, 0.22);
+    transition: transform 0.6s cubic-bezier(0.22, 0.9, 0.3, 1);
+  }
+  .door-left { left: 0; border-radius: 12px 0 0 12px; transform-origin: left center; }
+  .door-right { right: 0; border-radius: 0 12px 12px 0; transform-origin: right center; }
+  .storage-stage.is-open .door-left { transform: rotateY(-84deg); }
+  .storage-stage.is-open .door-right { transform: rotateY(84deg); }
+  .wardrobe-door::before {
+    content: ''; position: absolute; left: 50%; top: 44%; width: 44%; aspect-ratio: 1;
+    transform: translate(-50%, -50%); border-radius: 50%;
+    border: 2px dashed rgba(246, 196, 83, 0.85);
+  }
+  .wardrobe-door::after {
+    content: ''; position: absolute; top: 50%; width: clamp(9px, 2.8cqw, 13px); height: clamp(9px, 2.8cqw, 13px);
+    border-radius: 50%; transform: translateY(-50%);
+    background: radial-gradient(circle at 35% 30%, #fff5c2, var(--f-gold) 60%, var(--f-gold-deep));
+    box-shadow: 0 1px 2px rgba(120, 70, 0, 0.45);
+  }
+  .door-left::after { right: 5px; }
+  .door-right::after { left: 5px; }
+
+  .wardrobe-hang { border-radius: 10px; padding: 3px 3px 4px; background: rgba(255, 255, 255, 0.42); box-shadow: inset 0 2px 5px rgba(110, 70, 130, 0.16); }
+  .wardrobe-hang .storage-comp-head { padding: 0 3px 2px; }
+  .hang-slots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); row-gap: 3px; column-gap: 0; }
+  .comp-slot.hang-slot {
+    position: relative; min-height: clamp(58px, 18cqw, 80px); min-width: 0;
+    padding: 11px 1px 1px; border: 0; border-radius: 8px; background: transparent; box-shadow: none;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    color: var(--text); font-family: inherit; touch-action: manipulation;
+  }
+  .comp-slot.hang-slot::before {
+    content: ''; position: absolute; left: 0; right: 0; top: 7px; height: 4px; border-radius: 2px;
+    background: linear-gradient(180deg, #ffe19a 0%, #d99a2b 100%);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
+  }
+  .comp-slot.hang-slot.empty { opacity: 0.75; }
+  .comp-slot.hang-slot.filled {
+    cursor: pointer;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 238, 245, 0.9));
+    border: 1.5px solid #fff;
+    box-shadow: 0 2px 5px rgba(120, 50, 80, 0.18);
+  }
+  .comp-slot.hang-slot.filled:active { transform: scale(0.95); }
+  .hang-slot .hanger-svg { width: clamp(26px, 8cqw, 38px); height: auto; display: block; margin-top: -3px; pointer-events: none; }
+  .hang-slot.empty .hanger-svg { opacity: 0.3; }
+  .hang-slot img {
+    width: auto; max-width: 100%; height: clamp(26px, 8.4cqw, 38px); object-fit: contain; display: block;
+    margin-top: -12px; pointer-events: none; filter: drop-shadow(0 2px 2px rgba(80, 40, 50, 0.25));
+  }
+
+  .wardrobe-shelves { display: flex; flex-direction: column; gap: 5px; }
+  .shelf-comp { border-radius: 10px; padding: 3px 4px 4px; background: linear-gradient(180deg, #fff3e6 0%, #ffe0cb 100%); box-shadow: inset 0 2px 5px rgba(140, 90, 60, 0.2), inset 0 -1px 0 rgba(255, 255, 255, 0.7); }
+  .shelf-comp .storage-comp-head { padding: 0 1px 2px; }
+  .shelf-comp .comp-slot { min-height: clamp(36px, 10.5cqw, 46px); background: rgba(255, 255, 255, 0.68); }
+  .shelf-comp .comp-slot.empty { background: rgba(255, 255, 255, 0.3); }
+  .shelf-comp .comp-slot.filled { background: linear-gradient(180deg, #ffffff, #fff0f6); }
+
+  /* ----- 화장대(보석함): 뚜껑이 위로 젖혀지고 벨벳 보석 트레이가 열림 ----- */
+  .vanity-frame { padding: 0 0 7px; }
+  .vanity-crown {
+    height: clamp(18px, 5.4cqw, 26px); border-radius: 16px 16px 4px 4px;
+    background: linear-gradient(180deg, #ffffff, #ffe0eb);
+    border: 2px solid var(--f-pink-edge); border-top: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: clamp(11px, 3.4cqw, 15px); line-height: 1; font-family: 'Jua', sans-serif; color: #b04a7a;
+  }
+  .vanity-box { position: relative; margin: 0 5px; border-radius: 13px; overflow: hidden; perspective: 700px; perspective-origin: 50% 0%; }
+  .vanity-interior { display: flex; flex-direction: column; gap: 5px; padding: 6px; border-radius: 13px; background: linear-gradient(180deg, #8f2d63, #b03a74); }
+  .tray-comp {
+    border-radius: 10px; padding: 3px 4px 4px;
+    background: linear-gradient(180deg, #ff9cc4 0%, #e8709f 55%, #d4568a 100%);
+    box-shadow: inset 0 3px 7px rgba(90, 10, 50, 0.4), inset 0 -2px 4px rgba(255, 255, 255, 0.25), 0 0 0 2px #f6c453;
+  }
+  .tray-comp .storage-comp-head { padding: 0 2px 2px; }
+  .tray-comp .storage-comp-name { color: #fff; text-shadow: 0 1px 2px rgba(90, 20, 60, 0.55); }
+  .tray-comp .storage-comp-count { color: #a63a6d; border-color: var(--f-gold); }
+  .tray-comp .comp-slot {
+    min-height: clamp(36px, 10.5cqw, 46px); border-radius: 8px; border: 1.5px solid rgba(255, 255, 255, 0.32);
+    background: radial-gradient(circle at 50% 35%, #ffb8d6 0%, #e36d9e 70%, #c94e83 100%);
+    box-shadow: inset 0 3px 6px rgba(90, 10, 50, 0.35), inset 0 -2px 3px rgba(255, 255, 255, 0.3);
+  }
+  .tray-comp .comp-slot.empty { border-style: dashed; }
+  .tray-comp .comp-slot.filled {
+    border-color: #fff;
+    background: radial-gradient(circle at 50% 35%, #ffe1ee 0%, #ffb0d0 75%, #ef82af 100%);
+  }
+  .tray-comp .comp-slot.filled img { filter: drop-shadow(0 0 6px rgba(255, 240, 180, 0.9)) drop-shadow(0 2px 2px rgba(90, 10, 50, 0.45)); }
+  .tray-comp .comp-slot.filled[data-cat="gem"] img { animation: gemTwinkle 2.4s ease-in-out infinite; }
+  @keyframes gemTwinkle {
+    0%, 100% { filter: drop-shadow(0 0 4px rgba(255, 240, 180, 0.7)) drop-shadow(0 2px 2px rgba(90, 10, 50, 0.45)); }
+    50% { filter: drop-shadow(0 0 11px rgba(255, 250, 200, 1)) drop-shadow(0 2px 2px rgba(90, 10, 50, 0.45)); }
+  }
+  .vanity-lid {
+    position: absolute; inset: 0; z-index: 5; border-radius: 12px; pointer-events: none;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(180deg, #fff4f8 0%, #ffd6e4 45%, #ffb5cd 100%);
+    border: 3px solid #fff;
+    box-shadow: inset 0 0 0 3px #ef9bb6, 0 6px 14px rgba(120, 40, 70, 0.3);
+    transform-origin: top center; transform: rotateX(0deg);
+    transition: transform 0.52s cubic-bezier(0.3, 1.05, 0.45, 1);
+    -webkit-backface-visibility: hidden; backface-visibility: hidden;
+  }
+  .storage-stage.is-open .vanity-lid { transform: rotateX(-98deg); }
+  .vanity-lid-inner {
+    width: 62%; aspect-ratio: 2.2; border-radius: 50% / 46%;
+    background: linear-gradient(160deg, #ffffff 0%, #d9f0ff 45%, #ffe7f3 100%);
+    border: 3px solid var(--f-gold);
+    box-shadow: inset 0 0 0 2px #fff, 0 2px 6px rgba(120, 50, 80, 0.25);
+    display: grid; place-items: center; font-size: clamp(18px, 6cqw, 28px);
+  }
+  .vanity-lid-inner::after {
+    content: ''; width: 44%; height: 58%; border-radius: 50%;
+    background: linear-gradient(120deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.25) 45%, rgba(255, 255, 255, 0) 70%);
+    transform: rotate(-14deg) translateX(-10%);
+  }
+  .vanity-lid-bow { position: absolute; top: -2px; left: 50%; transform: translateX(-50%); font-size: clamp(15px, 4.8cqw, 22px); line-height: 1; text-shadow: 0 1px 2px rgba(150, 70, 100, 0.35); }
+
+  /* 아래 트레이("내 물건") */
   .storage-tray-title { margin: 0; font-family: 'Jua', sans-serif; font-size: 15px; }
   .storage-hint { margin: 0; font-size: 11.5px; color: var(--muted); font-weight: 600; line-height: 1.3; }
   .storage-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-top: 4px; }
@@ -1273,6 +1524,13 @@
     box-shadow: 0 6px 14px rgba(255, 110, 156, 0.4); touch-action: manipulation;
   }
   .storage-done-btn:active { transform: scale(0.97); }
+  /* 닫히는 동안에는 조금 더 빠르게 되감는다 */
+  .storage-modal.closing .storage-stage * { transition-duration: 0.3s !important; transition-delay: 0s !important; }
+  @media (prefers-reduced-motion: reduce) {
+    .storage-sheet, .storage-modal.closing, .storage-modal.closing .storage-sheet { animation: none; }
+    .storage-stage *, .storage-stage *::before, .storage-stage *::after { transition: none !important; animation: none !important; }
+    .sparkle-burst { display: none; }
+  }
   .act-chip.open { background: var(--lavender-soft); border-color: var(--lavender); color: #5d43b8; }
 
   /* ===== v14: 새로 추가한 악세서리를 채아에게 착용했을 때의 위치 ===== */
@@ -1292,7 +1550,7 @@
       <div class="brand-icon">🎀</div>
       <div>
         <h1 class="brand-title">채아의 방 &amp; 옷장 꾸미기</h1>
-        <p class="brand-sub">문제를 풀거나 하트로 열어요! <span class="ver-tag">v14</span></p>
+        <p class="brand-sub">문제를 풀거나 하트로 열어요! <span class="ver-tag">v15</span></p>
       </div>
     </div>
     <div class="top-stats">
@@ -1355,7 +1613,7 @@
     </section>
 
     <div class="footer-note">
-      새로운 옷·가구나 다른 문제 유형을 추가하고 싶다면 소달에게 부탁해 주세요! <span class="ver-tag">v14</span>
+      새로운 옷·가구나 다른 문제 유형을 추가하고 싶다면 소달에게 부탁해 주세요! <span class="ver-tag">v15</span>
     </div>
   </main>
 
@@ -1468,19 +1726,15 @@
   </div>
 </div>
 
-<!-- v14: 수납 가구(서랍장 · 드레스장 · 화장대) 열기 모달 -->
+<!-- v15: 열리는 수납장(서랍장 · 드레스장 · 화장대) 클로즈업 모달 -->
 <div class="storage-modal" id="storageModal" role="dialog" aria-modal="true" aria-labelledby="storageTitle" aria-hidden="true">
   <div class="storage-sheet">
     <div class="storage-head">
       <h3 id="storageTitle">🗄️ 분홍 서랍장</h3>
       <button class="storage-close" id="storageClose" type="button" aria-label="수납장 닫기">✕</button>
     </div>
-    <div class="storage-hero">
-      <img id="storageHeroImg" src="assets/furn_drawer.png" alt="" draggable="false">
-      <p class="storage-hero-txt">아래 <b>내 물건</b>을 누르면 알맞은 칸에 쏙! 칸 안의 물건을 누르면 다시 꺼내요.</p>
-    </div>
     <div class="storage-scroll" id="storageScroll">
-      <div class="storage-comps" id="storageComps"></div>
+      <div class="storage-stage" id="storageStage" data-state="closed"></div>
       <div class="storage-tray">
         <h4 class="storage-tray-title" id="storageTrayTitle">🧺 내 물건 넣기</h4>
         <p class="storage-hint" id="storageHint"></p>
@@ -1791,9 +2045,10 @@
     localStorage.setItem(GEMS_KEY, JSON.stringify(unlockedGems));
   }
 
-  /* ---------------- v14: 수납 가구(서랍장 · 드레스장 · 화장대) ----------------
-     - 수납 가구를 열면 칸(구역)마다 옷 · 머리장식 · 소품 · 반짝이를 넣고 꺼낸다.
-     - 저장: chaea_storage_<가구 id> → { 칸 id: [물건 id, ...] } (JSON)
+  /* ---------------- v14/v15: 수납 가구(서랍장 · 드레스장 · 화장대) ----------------
+     - v15 '열리는 수납장 연출': 가구를 크게 클로즈업해 서랍·문짝·뚜껑이 실제로 열리는 애니메이션과
+       안쪽 칸에 물건이 놓여 있는 모습을 보여 준다. 넣기·꺼내기는 원탭(tap)으로 동작한다.
+     - 저장: chaea_storage_<가구 id> → { 칸 id: [물건 id, ...] } (JSON) — v14와 100% 동일
        · chaea_ 접두사라서 💾 저장 옮기기(CHAEA1:) 백업에도 그대로 포함된다. */
   const STORAGE_PREFIX = 'chaea_storage_';
   const STORAGE_TYPES = {
@@ -1819,8 +2074,18 @@
       ]
     }
   };
+  const STORAGE_OPEN_MS = 760;     // 열림 애니메이션(가장 늦은 칸까지)이 끝나는 시간
+  const STORAGE_CLOSE_MS = 460;    // 닫힘 애니메이션이 끝나는 시간
   let storageOpen = false;
   let storageFurnId = null;
+  let storageClosing = false;
+  let storageOpenTimer = null;
+  let storageCloseTimer = null;
+  let storageRenderOpts = null;    // refreshAllUI 안에서 renderStorageModal로 넘길 표시(방금 넣은/꺼낸 칸)
+
+  function storagePrefersReduced() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
 
   function stowCategoryOf(id) {
     if (GEM_CATALOG.some(g => g.id === id)) return 'gem';
@@ -1870,6 +2135,7 @@
   }
 
   function stowItemToStorage(furnId, itemId) {
+    if (storageClosing) return;
     const def = STORAGE_TYPES[furnId];
     const cat = stowCategoryOf(itemId);
     const it = ALL_ITEMS_BY_ID[itemId];
@@ -1901,19 +2167,23 @@
       if (equipped[slot] === itemId) equipped[slot] = '';
     });
     saveAll();
-    playTone(659.25, 0.08); playTone(783.99, 0.08, 0.07);
+    storageRenderOpts = { justIn: { comp: comp.id, item: itemId } };
+    playStorageSfx('put');
     showToast(`📦 ${it.name}을(를) ${comp.label}에 넣었어요!`);
     refreshAllUI();
   }
 
   function takeOutItemFromStorage(furnId, compId, itemId) {
+    if (storageClosing) return;
     const data = loadStorage(furnId);
     if (!data[compId] || !data[compId].includes(itemId)) return;
+    const removedIdx = data[compId].indexOf(itemId);
     data[compId] = data[compId].filter(x => x !== itemId);
     saveStorage(furnId, data);
     saveAll();
+    storageRenderOpts = { justOut: { comp: compId, index: Math.min(removedIdx, data[compId].length) } };
     const it = ALL_ITEMS_BY_ID[itemId];
-    playTone(523.25, 0.09);
+    playStorageSfx('out');
     showToast(`✨ ${it ? it.name : '물건'}을(를) 꺼냈어요! 옷장에서 입거나 방에 놓을 수 있어요`);
     refreshAllUI();
   }
@@ -1921,93 +2191,291 @@
   function openStorageCabinet(furnId) {
     if (!STORAGE_TYPES[furnId]) return;
     if (!ownedItems.includes(furnId)) { playOops(); showToast('먼저 수납 가구를 열어 주세요!'); return; }
+    if (storageCloseTimer) { clearTimeout(storageCloseTimer); storageCloseTimer = null; }
+    if (storageOpenTimer) { clearTimeout(storageOpenTimer); storageOpenTimer = null; }
+    storageClosing = false;
     storageFurnId = furnId;
     storageOpen = true;
+    storageRenderOpts = null;
     const modal = document.getElementById('storageModal');
+    modal.classList.remove('closing');
     modal.classList.add('open');
     modal.setAttribute('aria-hidden', 'false');
     document.body.classList.add('storage-open');
-    renderStorageModal();
-    playTone(659.25, 0.1);
+    renderStorageModal({ animateOpen: true });
   }
-  function closeStorageCabinet() {
-    if (!storageOpen) return;
-    storageOpen = false;
+
+  function closeStorageCabinet(immediate) {
+    if (!storageOpen || storageClosing) return;
+    if (storageOpenTimer) { clearTimeout(storageOpenTimer); storageOpenTimer = null; }
     const modal = document.getElementById('storageModal');
-    modal.classList.remove('open');
-    modal.setAttribute('aria-hidden', 'true');
-    document.body.classList.remove('storage-open');
-    storageFurnId = null;
-    refreshAllUI();
+    const stage = document.getElementById('storageStage');
+    const finish = () => {
+      storageCloseTimer = null;
+      storageClosing = false;
+      storageOpen = false;
+      storageFurnId = null;
+      modal.classList.remove('open', 'closing');
+      modal.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('storage-open');
+      if (stage) { stage.classList.remove('is-open'); stage.dataset.state = 'closed'; }
+      refreshAllUI();
+    };
+    if (immediate === true || storagePrefersReduced()) { finish(); return; }
+    storageClosing = true;
+    modal.classList.add('closing');
+    if (stage) { stage.classList.remove('is-open'); stage.dataset.state = 'closing'; }
+    playStorageSfx('close');
+    storageCloseTimer = setTimeout(finish, STORAGE_CLOSE_MS);
   }
+
   function storageThumbSrc(id) {
     const it = ALL_ITEMS_BY_ID[id];
     if (it && it.img) return it.img;
     return `assets/${id}.png`;
   }
-  function renderStorageModal() {
-    if (!storageOpen || !storageFurnId) return;
-    const def = STORAGE_TYPES[storageFurnId];
-    const furnItem = ALL_ITEMS_BY_ID[storageFurnId];
-    const data = loadStorage(storageFurnId);
+
+  /* 서랍장 · 드레스장 · 화장대 가구별 무대(클로즈업) 만들기 */
+  function stEl(tag, cls, text) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = text;
+    return n;
+  }
+
+  const STORAGE_HANGER_SVG = '<svg class="hanger-svg" viewBox="0 0 48 30" aria-hidden="true">' +
+    '<path d="M24 11 V8.4 a3.4 3.4 0 1 1 3.4 -3.4" fill="none" stroke="#c98d2c" stroke-width="2.6" stroke-linecap="round"/>' +
+    '<path d="M24 11 L4 25 H44 Z" fill="none" stroke="#e0718f" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+
+  function storageCompHead(comp, items) {
+    const head = stEl('div', 'storage-comp-head');
+    head.appendChild(stEl('span', 'storage-comp-name', `${comp.emoji} ${comp.label}`));
+    head.appendChild(stEl('span', 'storage-comp-count', `${items.length} / ${comp.cap}`));
+    return head;
+  }
+
+  function buildStorageSlots(comp, items, opts, hangStyle) {
+    const slots = stEl('div', 'comp-slots' + (hangStyle ? ' hang-slots' : ''));
+    if (!hangStyle) slots.style.setProperty('--cols', '4');
+    const justIn = opts && opts.justIn;
+    const justOut = opts && opts.justOut;
+    for (let i = 0; i < comp.cap; i++) {
+      const id = items[i];
+      if (id) {
+        const it = ALL_ITEMS_BY_ID[id];
+        const b = stEl('button', 'comp-slot ' + (hangStyle ? 'hang-slot ' : '') + 'filled');
+        b.type = 'button';
+        b.dataset.itemId = id;
+        b.dataset.comp = comp.id;
+        b.dataset.act = 'takeout';
+        b.dataset.cat = comp.id;
+        b.setAttribute('aria-label', `${it ? it.name : id} 꺼내기`);
+        if (hangStyle) b.insertAdjacentHTML('beforeend', STORAGE_HANGER_SVG);
+        const im = document.createElement('img');
+        im.src = storageThumbSrc(id); im.alt = ''; im.draggable = false;
+        b.appendChild(im);
+        b.appendChild(stEl('span', 'cs-name', it ? it.name : id));
+        b.appendChild(stEl('span', 'cs-out', '꺼내기'));
+        if (justIn && justIn.comp === comp.id && justIn.item === id) b.classList.add('just-in');
+        b.addEventListener('click', () => takeOutItemFromStorage(storageFurnId, comp.id, id));
+        slots.appendChild(b);
+      } else {
+        const e = stEl('div', 'comp-slot ' + (hangStyle ? 'hang-slot ' : '') + 'empty');
+        e.dataset.comp = comp.id;
+        e.dataset.slotIndex = String(i);
+        e.setAttribute('aria-hidden', 'true');
+        if (hangStyle) e.insertAdjacentHTML('beforeend', STORAGE_HANGER_SVG);
+        else e.appendChild(stEl('span', 'cs-empty-ico', comp.emoji));
+        if (justOut && justOut.comp === comp.id && justOut.index === i) e.classList.add('just-out');
+        slots.appendChild(e);
+      }
+    }
+    return slots;
+  }
+
+  function buildStorageStage(furnId, def, data, opts) {
+    const frame = stEl('div', 'furn-frame ' + furnId.replace('furn_', '') + '-frame');
+    const comps = stEl('div', 'storage-comps');
+    if (furnId === 'furn_drawer') {
+      frame.classList.add('drawer-frame');
+      const top = stEl('div', 'drawer-top');
+      top.appendChild(stEl('span', '', '🎀'));
+      frame.appendChild(top);
+      comps.classList.add('drawer-stack');
+      def.comps.forEach((comp, idx) => {
+        const items = data[comp.id] || [];
+        const unit = stEl('section', 'storage-comp drawer-unit');
+        unit.dataset.comp = comp.id;
+        unit.style.setProperty('--i', String(idx));
+        const inner = stEl('div', 'drawer-inner');
+        inner.appendChild(buildStorageSlots(comp, items, opts, false));
+        const front = stEl('div', 'drawer-front');
+        front.appendChild(stEl('span', 'drawer-handle'));
+        front.appendChild(storageCompHead(comp, items));
+        unit.appendChild(inner);
+        unit.appendChild(front);
+        comps.appendChild(unit);
+      });
+      frame.appendChild(comps);
+    } else if (furnId === 'furn_wardrobe') {
+      frame.classList.add('wardrobe-frame');
+      const crown = stEl('div', 'wardrobe-crown');
+      crown.appendChild(stEl('span', '', '🎀'));
+      frame.appendChild(crown);
+      const body = stEl('div', 'wardrobe-body');
+      const interior = stEl('div', 'wardrobe-interior');
+      const hangs = [];
+      const shelves = stEl('div', 'wardrobe-shelves');
+      def.comps.forEach(comp => {
+        const items = data[comp.id] || [];
+        if (comp.id === 'dress') {
+          const hang = stEl('section', 'storage-comp wardrobe-hang');
+          hang.dataset.comp = comp.id;
+          hang.appendChild(storageCompHead(comp, items));
+          hang.appendChild(buildStorageSlots(comp, items, opts, true));
+          hangs.push(hang);
+        } else {
+          const shelf = stEl('section', 'storage-comp shelf-comp');
+          shelf.dataset.comp = comp.id;
+          shelf.appendChild(storageCompHead(comp, items));
+          shelf.appendChild(buildStorageSlots(comp, items, opts, false));
+          shelves.appendChild(shelf);
+        }
+      });
+      hangs.forEach(h => interior.appendChild(h));
+      interior.appendChild(shelves);
+      body.appendChild(interior);
+      const dl = stEl('div', 'wardrobe-door door-left'); dl.setAttribute('aria-hidden', 'true');
+      const dr = stEl('div', 'wardrobe-door door-right'); dr.setAttribute('aria-hidden', 'true');
+      body.appendChild(dl);
+      body.appendChild(dr);
+      frame.appendChild(body);
+    } else {   // furn_vanity — 뚜껑이 위로 젖혀지는 벨벳 보석함
+      frame.classList.add('vanity-frame');
+      const crown = stEl('div', 'vanity-crown', '💎 벨벳 보석함');
+      frame.appendChild(crown);
+      const box = stEl('div', 'vanity-box');
+      const interior = stEl('div', 'vanity-interior');
+      def.comps.forEach(comp => {
+        const items = data[comp.id] || [];
+        const tray = stEl('section', 'storage-comp tray-comp');
+        tray.dataset.comp = comp.id;
+        tray.appendChild(storageCompHead(comp, items));
+        tray.appendChild(buildStorageSlots(comp, items, opts, false));
+        interior.appendChild(tray);
+      });
+      box.appendChild(interior);
+      const lid = stEl('div', 'vanity-lid');
+      lid.setAttribute('aria-hidden', 'true');
+      lid.appendChild(stEl('div', 'vanity-lid-inner'));
+      lid.appendChild(stEl('span', 'vanity-lid-bow', '🎀'));
+      box.appendChild(lid);
+      frame.appendChild(box);
+    }
+    return frame;
+  }
+
+  function fireStorageSparkles(stage, opts) {
+    if (!stage) return;
+    let cell = null;
+    if (opts.justIn) {
+      cell = stage.querySelector(`.comp-slot.filled[data-comp="${opts.justIn.comp}"][data-item-id="${opts.justIn.item}"]`);
+    } else if (opts.justOut) {
+      cell = stage.querySelector(`.comp-slot.empty.just-out[data-comp="${opts.justOut.comp}"]`);
+    }
+    if (!cell) return;
+    const r = cell.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) return;
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const emojis = opts.justIn ? ['✨', '💖', '⭐', '🌟', '💫'] : ['💨', '✨', '🫧', '💨'];
+    const n = opts.justIn ? 7 : 4;
+    for (let i = 0; i < n; i++) {
+      const s = document.createElement('span');
+      s.className = 'sparkle-burst';
+      s.textContent = emojis[i % emojis.length];
+      s.style.left = (cx + (Math.random() * 26 - 13)) + 'px';
+      s.style.top = (cy + (Math.random() * 20 - 10)) + 'px';
+      const ang = (Math.PI * 2 * i) / n + Math.random() * 0.5;
+      const dist = 26 + Math.random() * 34;
+      s.style.setProperty('--bx', (Math.cos(ang) * dist).toFixed(1) + 'px');
+      s.style.setProperty('--by', (Math.sin(ang) * dist - 14).toFixed(1) + 'px');
+      s.style.setProperty('--br', (Math.random() * 200 - 100).toFixed(0) + 'deg');
+      s.style.fontSize = (17 + Math.round(Math.random() * 8)) + 'px';
+      document.body.appendChild(s);
+      setTimeout(() => s.remove(), 950);
+    }
+  }
+
+  function playStorageSfx(kind) {
+    if (!soundOn) return;
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    if (kind === 'put') {          // 쏙!
+      playTone(587.33, 0.09, 0);
+      playTone(880, 0.16, 0.07);
+    } else if (kind === 'out') {   // 톡 꺼내기
+      playTone(880, 0.09, 0);
+      playTone(587.33, 0.14, 0.06);
+    } else {                       // 서랍/문 스르륵 (whoosh)
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      const f0 = kind === 'open' ? 280 : 640;
+      const f1 = kind === 'open' ? 640 : 280;
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(f0, now);
+      osc.frequency.exponentialRampToValueAtTime(f1, now + 0.34);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.07, now + 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.38);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.4);
+    }
+  }
+
+  function renderStorageModal(opts) {
+    opts = opts || {};
+    if (!storageOpen || !storageFurnId || storageClosing) return;
+    const furnId = storageFurnId;
+    const def = STORAGE_TYPES[furnId];
+    const furnItem = ALL_ITEMS_BY_ID[furnId];
+    const data = loadStorage(furnId);
     document.getElementById('storageTitle').textContent = `${furnItem.emoji || '🗄️'} ${furnItem.name}`;
-    const hero = document.getElementById('storageHeroImg');
-    hero.src = `assets/${storageFurnId}.png`;
-    hero.alt = furnItem.name;
+    const sheet = document.querySelector('.storage-sheet');
+    if (sheet) sheet.dataset.furn = furnId;
     const scroll = document.getElementById('storageScroll');
     const keepScroll = scroll ? scroll.scrollTop : 0;
-    const compsEl = document.getElementById('storageComps');
-    compsEl.innerHTML = '';
-    def.comps.forEach(comp => {
-      const items = data[comp.id] || [];
-      const box = document.createElement('section');
-      box.className = 'storage-comp';
-      box.dataset.comp = comp.id;
-      const head = document.createElement('div');
-      head.className = 'storage-comp-head';
-      const nm = document.createElement('span');
-      nm.className = 'storage-comp-name';
-      nm.textContent = `${comp.emoji} ${comp.label}`;
-      const ct = document.createElement('span');
-      ct.className = 'storage-comp-count';
-      ct.textContent = `${items.length} / ${comp.cap}`;
-      head.appendChild(nm); head.appendChild(ct);
-      box.appendChild(head);
-      const slots = document.createElement('div');
-      slots.className = 'comp-slots';
-      // 빈 칸은 최대 4개까지만 보여 주고(가득 차면 0개), 나머지는 ‘n / cap’ 숫자로 알려 준다
-      const freeCells = comp.cap - items.length;
-      const emptyShown = freeCells > 0 ? Math.min(4, freeCells) : 0;
-      const totalCells = items.length + emptyShown;
-      for (let i = 0; i < totalCells; i++) {
-        const id = items[i];
-        if (id) {
-          const it = ALL_ITEMS_BY_ID[id];
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.className = 'comp-slot filled';
-          b.dataset.itemId = id;
-          b.dataset.comp = comp.id;
-          b.dataset.act = 'takeout';
-          b.setAttribute('aria-label', `${it.name} 꺼내기`);
-          const im = document.createElement('img');
-          im.src = storageThumbSrc(id); im.alt = ''; im.draggable = false;
-          const sn = document.createElement('span'); sn.className = 'cs-name'; sn.textContent = it.name;
-          const so = document.createElement('span'); so.className = 'cs-out'; so.textContent = '꺼내기';
-          b.appendChild(im); b.appendChild(sn); b.appendChild(so);
-          b.addEventListener('click', () => takeOutItemFromStorage(storageFurnId, comp.id, id));
-          slots.appendChild(b);
-        } else {
-          const e = document.createElement('div');
-          e.className = 'comp-slot empty';
-          e.setAttribute('aria-hidden', 'true');
-          e.innerHTML = '<span class="cs-empty-ico">🫧</span>';
-          slots.appendChild(e);
-        }
+    const stage = document.getElementById('storageStage');
+    stage.dataset.furn = furnId;
+    stage.innerHTML = '';
+    const frame = buildStorageStage(furnId, def, data, opts);
+    if (opts.animateOpen) {
+      stage.classList.remove('is-open');
+      stage.dataset.state = 'closed';
+      stage.appendChild(frame);
+      void stage.offsetWidth;   // 닫힌 모습을 먼저 그려야 열리는 전환이 보인다
+      if (storagePrefersReduced()) {
+        stage.classList.add('is-open');
+        stage.dataset.state = 'open';
+      } else {
+        stage.classList.add('is-open');
+        stage.dataset.state = 'opening';
+        playStorageSfx('open');
+        if (storageOpenTimer) clearTimeout(storageOpenTimer);
+        storageOpenTimer = setTimeout(() => {
+          storageOpenTimer = null;
+          if (storageOpen && !storageClosing && storageFurnId === furnId) stage.dataset.state = 'open';
+        }, STORAGE_OPEN_MS);
       }
-      box.appendChild(slots);
-      compsEl.appendChild(box);
-    });
+    } else {
+      stage.appendChild(frame);
+      stage.classList.add('is-open');
+      stage.dataset.state = 'open';
+    }
 
     // 아래 "내 물건": 이 수납장에 넣을 수 있고 아직 어느 수납장에도 없는 내 물건
     const accepted = {};
@@ -2027,7 +2495,7 @@
     }
     candidates.sort((a, b) => b.ord - a.ord);   // 새로 얻은 물건이 위로
     document.getElementById('storageTrayTitle').textContent = `🧺 ${furnItem.name}에 넣을 수 있는 내 물건 (${candidates.length})`;
-    document.getElementById('storageHint').textContent = '물건을 누르면 알맞은 칸에 쏙 들어가요! 칸 안의 물건을 누르면 다시 꺼내요.';
+    document.getElementById('storageHint').textContent = '물건을 누르면 열린 칸에 쏙 들어가요! 칸 안의 물건을 누르면 다시 꺼내요.';
     const grid = document.getElementById('storageGrid');
     grid.innerHTML = '';
     if (!candidates.length) {
@@ -2053,10 +2521,13 @@
         grid.appendChild(b);
       });
     }
-    if (scroll) scroll.scrollTop = keepScroll;
+    if (scroll) scroll.scrollTop = opts.animateOpen ? 0 : keepScroll;
+    if (!opts.animateOpen && (opts.justIn || opts.justOut)) {
+      requestAnimationFrame(() => fireStorageSparkles(stage, opts));
+    }
   }
-  document.getElementById('storageClose').addEventListener('click', closeStorageCabinet);
-  document.getElementById('storageDoneBtn').addEventListener('click', closeStorageCabinet);
+  document.getElementById('storageClose').addEventListener('click', () => closeStorageCabinet());
+  document.getElementById('storageDoneBtn').addEventListener('click', () => closeStorageCabinet());
   document.getElementById('storageModal').addEventListener('click', (e) => {
     if (e.target === e.currentTarget) closeStorageCabinet();
   });
@@ -2657,7 +3128,11 @@
   function refreshAllUI() {
     if (studioOpen) { renderStudioRoom(); renderStudioTray(); }
     if (closetOpen) renderClosetModal();
-    if (storageOpen) renderStorageModal();
+    if (storageOpen) {
+      const o = storageRenderOpts || null;
+      storageRenderOpts = null;
+      renderStorageModal(o || {});
+    }
     renderHome();
   }
 
