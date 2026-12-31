@@ -1280,7 +1280,8 @@
   .char-slot > img.char-acc-ear { position: absolute; width: 11%; left: 58.5%; top: 18.5%; z-index: 4; }
   .char-slot > img.char-acc-ring { position: absolute; width: 9%; left: 76%; top: 36.5%; z-index: 4; }
   .char-slot > img.char-acc-shoes { position: absolute; width: 33%; left: 50%; top: 76%; transform: translateX(-50%); z-index: 4; }
-  .char-slot > img.char-acc-glasses { position: absolute; width: 27%; left: 50%; top: 12.5%; transform: translateX(-50%); z-index: 4; }
+  /* v14 QA fix: 두 별 렌즈가 양쪽 눈(43.7% · 59.7%, y 20.5%)에 맞도록 크기·위치 보정 */
+  .char-slot > img.char-acc-glasses { position: absolute; width: 34%; left: 51.8%; top: 8.7%; transform: translateX(-50%); z-index: 4; }
   .char-slot > img.char-acc-head.acc-head-star { width: 23%; left: 62%; top: 1%; }
 </style>
 </head>

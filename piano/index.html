@@ -3831,7 +3831,7 @@
   // ① APK 네이티브 브리지(window.SodalAndroid.setOrientation) → ② 전체화면 + screen.orientation.lock('landscape')
   // → ③ 둘 다 막히면 CSS 90° 강제 가로(body.force-landscape) 로 반드시 넓은 가로 피아노 화면이 뜬다.
   // v14: 가로 ↔ 세로 회전 토글 버튼 (헤더의 큰 버튼)
-  // ① APK 네이티브 브리지(window.SodalAndroid.setOrientation('landscape'|'portrait'))
+  // ① APK 네이티브 브리지(window.SodalAndroid.setOrientation('landscape'|'portrait'|'unspecified'))
   // ② 전체화면 + screen.orientation.lock('landscape'|'portrait') / unlock + exitFullscreen
   // ③ 둘 다 막히면 CSS 90° 강제 가로(body.force-landscape) 를 켜고/끈다.
   const fsBtn = document.getElementById('fsBtn');
@@ -3842,6 +3842,13 @@
   function sodalBridge() {
     return (window.SodalAndroid && typeof window.SodalAndroid.setOrientation === 'function') ? window.SodalAndroid : null;
   }
+  // v14: 피아노를 떠나면(놀이터로 돌아가면) APK의 회전 잠금을 풀어 원래 자동 회전(unspecified)으로 되돌린다.
+  function releaseOrientationOnLeave() {
+    const bridge = sodalBridge();
+    if (bridge) { try { bridge.setOrientation('unspecified'); } catch (e) {} }
+  }
+  window.addEventListener('pagehide', releaseOrientationOnLeave);
+  window.addEventListener('beforeunload', releaseOrientationOnLeave);
   function updateFsBtn() {
     const land = isLandscapeMode();
     const ico = fsBtn.querySelector('.orient-ico');
